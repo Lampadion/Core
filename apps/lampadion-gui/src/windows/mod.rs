@@ -2,8 +2,8 @@ use dioxus::desktop::Config;
 use dioxus::prelude::*;
 
 mod common;
-pub mod main;
 pub mod input_hint;
+pub mod main;
 pub mod mode_picker;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

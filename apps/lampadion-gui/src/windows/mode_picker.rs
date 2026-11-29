@@ -3,12 +3,15 @@ use lampadion_assets::styles::{RESET, WINDOW_MODE_PICKER};
 use lampadion_ui::desktop::shared::controls::WindowControls;
 use lampadion_ui::desktop::windows::mode_picker::DesktopModePickerLayout;
 
-use dioxus::desktop::{use_window, Config, LogicalSize};
+use dioxus::desktop::{Config, LogicalSize, use_window};
 use dioxus::prelude::*;
 
 pub fn config() -> Config {
 	let size = LogicalSize::new(800.0, 900.0);
-	base_config("desktop-application__mode-picker-window-root", frameless("Lampadion — Mode selection", size).with_min_inner_size(size))
+	base_config(
+		"desktop-application__mode-picker-window-root",
+		frameless("Lampadion — Mode selection", size).with_min_inner_size(size),
+	)
 }
 
 #[component]
@@ -32,7 +35,12 @@ pub fn Root() -> Element {
 		move |_: ()| w.close()
 	});
 
-	use_context_provider(|| WindowControls { drag, minimize, maximize, close });
+	use_context_provider(|| WindowControls {
+		drag,
+		minimize,
+		maximize,
+		close,
+	});
 
 	rsx! {
 		document::Stylesheet { href: RESET }
