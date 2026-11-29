@@ -1,0 +1,50 @@
+{
+	"editor.wordWrap": "on",
+	"editor.formatOnSave": true,
+	"rust-analyzer.procMacro.enable": true,
+	"rust-analyzer.checkOnSave": true,
+	"rust-analyzer.check.command": "clippy",
+	"[rust]": {
+		"editor.semanticHighlighting.enabled": true
+	},
+    "explorer.fileNesting.enabled": true,
+    "explorer.fileNesting.expand": false,
+    "explorer.fileNesting.patterns": {
+        // Cargo
+        "Cargo.toml": "Cargo.lock, Cargo.toml.orig",
+
+        // Rust toolchain and configuration
+        "rust-toolchain.toml": "rust-toolchain, rust-toolchain.lock",
+        ".cargo/config.toml": "config",
+        "clippy.toml": "clippy.yaml",
+        "deny.toml": "deny.yml",
+        "rustfmt.toml": ".rustfmt.toml",
+
+        // Rust project metadata
+        "build.rs": "build.yaml",
+        "lib.rs": "lib_test.rs",
+        "main.rs": "main_test.rs",
+
+        // Git
+        ".gitignore": ".gitattributes, .gitmodules, .gitkeep, .git-blame-ignore-revs",
+
+        // REUSE and licensing
+        "about.toml": "about.hbs, THIRD-PARTY-LICENSES.html",
+        "REUSE.toml": "LICENSE, NOTICE",
+
+        // Documentation
+        "README.md": "README.*, README-*",
+        "CHANGELOG.md": "CHANGES.md, HISTORY.md",
+        "CONTRIBUTING.md": "CODE_OF_CONDUCT.md, SECURITY.md",
+
+        // Localization
+        "*.ftl": "${capture}.*.ftl",
+
+        // Editor configuration
+        ".editorconfig": ".editorconfig-*",
+
+        // Build and generated artifacts
+        "Makefile": "GNUmakefile, makefile",
+    },
+  "makefile.configureOnOpen": false
+}

@@ -325,7 +325,20 @@ The project is at the design stage: the character database format (revision 2) i
 
 ## License
 
-To be determined.
+Lampadion is free and open-source software distributed under the
+Mozilla Public License 2.0 (MPL-2.0).
+
+The project is developed independently. Voluntary donations may be
+introduced in the future as an optional way to support its development.
+They will never affect access to the software or its features.
+
+## Community
+
+- [Code of Conduct](https://github.com/Lampadion/.github/blob/main/CODE_OF_CONDUCT.md)
+- [Terms of Use](https://github.com/Lampadion/.github/blob/main/TERMS_OF_USE.md)
+- [Contributing](https://github.com/Lampadion/Core/blob/main/CONTRIBUTING.md)
+- [Security](https://github.com/Lampadion/Core/blob/main/SECURITY.md)
+- [Support](https://github.com/Lampadion/Core/blob/main/SUPPORT.md)
 
 ## Contributors
 

@@ -1,5 +1,5 @@
 //! `cargo xtask web-dev` и `web-dist`: разработка и сборка веб-сайта.
-use std::fs;
+use std::{fs, process::Command};
 
 use crate::util::{dx, workspace_root, Res};
 
@@ -7,6 +7,13 @@ const WEB_APP_DIR: &str = "apps/lampadion-website";
 const WEB_PACKAGE: &str = "lampadion-website";
 const WEB_PROFILE: &str = "web-release";
 const WEB_PUBLIC_DIR: &str = "target/dx/lampadion-website/release/web/public";
+
+// Конфиг и шаблон лежат в самом крейте сайта.
+const ABOUT_CONFIG: &str = "apps/lampadion-website/about.toml";
+const ABOUT_TEMPLATE: &str = "about.hbs";
+const ABOUT_MANIFEST: &str = "apps/lampadion-website/Cargo.toml";
+const LICENSES_FILE: &str = "licenses.html";
+
 
 pub fn help() -> String {
     "cargo xtask web-dev [аргументы dx]\n\
@@ -42,5 +49,37 @@ pub fn dist(args: impl Iterator<Item = String>) -> Res<()> {
         &app_dir,
         &["bundle", "--web", "--package", WEB_PACKAGE, "--profile", WEB_PROFILE],
         args,
-    )
+    )?;
+
+    generate_licenses()
+}
+
+/// Генерирует страницу со сторонними лицензиями прямо в dist сайта.
+fn generate_licenses() -> Res<()> {
+    let root = workspace_root()?;
+    let public = root.join(WEB_PUBLIC_DIR);
+
+    // dx мог положить результат в другое место или не создать public.
+    if !public.is_dir() {
+        return Err(format!("нет каталога {}: dx bundle не создал dist", public.display()).into());
+    }
+
+    let out = public.join(LICENSES_FILE);
+    let status = Command::new("cargo")
+        .current_dir(&root)
+        .args(["about", "generate"])
+        .args(["--manifest-path", ABOUT_MANIFEST])
+        .args(["--config", ABOUT_CONFIG])
+        .arg("--output-file")
+        .arg(&out)
+        .arg(ABOUT_TEMPLATE)
+        .status()
+        .map_err(|e| format!("не удалось запустить cargo-about (cargo install cargo-about): {e}"))?;
+
+    if !status.success() {
+        return Err(format!("cargo about завершился с кодом {status}").into());
+    }
+
+    println!("Лицензии записаны в {}", out.display());
+    Ok(())
 }

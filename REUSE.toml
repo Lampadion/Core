@@ -1,0 +1,48 @@
+version = 1
+
+# Default license for Lampadion project files.
+[[annotations]]
+path = [
+  ".cargo/**",
+  ".vscode/**",
+  "apps/**",
+  "crates/**",
+  "data/**",
+  "docs/**",
+  "fuzz/**",
+  "locale/**",
+  "xtask/**",
+
+  ".browserslistrc",
+  ".editorconfig",
+  ".gitattributes",
+  ".gitignore",
+  ".gitmodules",
+  ".rustfmt.toml",
+  "about.hbs",
+  "about.toml",
+  "Cargo.lock",
+  "Cargo.toml",
+  "CHANGELOG.md",
+  "CODE_OF_CONDUCT.md",
+  "CONTRIBUTING.md",
+  "deny.toml",
+  "Makefile",
+  "README.md",
+  "SECURITY.md",
+  "clippy.toml",
+  "rust-toolchain.toml",
+]
+SPDX-FileCopyrightText = "© 2026 Yalla Nkardaz"
+SPDX-License-Identifier = "MPL-2.0"
+precedence = "aggregate"
+
+# Graphics assets.
+[[annotations]]
+path = [
+  "crates/lampadion-assets/assets/graphics/design/**",
+  "crates/lampadion-assets/assets/graphics/icons/**",
+]
+SPDX-FileCopyrightText = "© 2026 Yalla Nkardaz"
+SPDX-License-Identifier = "CC-BY-NC-SA-4.0"
+precedence = "override"

@@ -5,6 +5,11 @@ use crate::desktop::shared::components::buttons::WindowControlButtons;
 use crate::desktop::shared::controls::use_window_controls;
 use lampadion_assets::icons::App;
 
+// dioxus::html::define_elements! {
+//     #[element(name = "titlebar")]
+//     titlebar {}
+// } Dioxus 0.8 alpha
+
 #[component]
 pub fn Titlebar() -> Element {
 	let controls = use_window_controls();
