@@ -23,9 +23,8 @@ $$
 <br>
 	<img src="https://img.shields.io/badge/core-Rust-b7410e?logo=rust" alt="Core: Rust"/>
 	<img src="https://img.shields.io/badge/input_domains-25%2B_planned-yellow" alt="Input domains: 25+ planned"/>
-	<img src="https://img.shields.io/badge/license-TBD-lightgrey" alt="License: TBD"/>
+	<img src="https://img.shields.io/badge/license-MPL--2.0-blue" alt="License: MPL-2.0"/>
 </p>
-
 
 <p align="center">
 🜁🜃🜂🜄🝞🝟🜲🜅🜆🜊🜍🝁🝆🝗🝘🜬🝩⚶⚴☊♉︎☄︎⚲⛤☤⚚☥♕♔♥♣⅍℆⌬⮃⬱⇶‽⁗⅝≋∰∜ …<br>☰☱☲☳☯︎☴☵☶☷
@@ -49,9 +48,9 @@ Lampadion continues the idea of an earlier AutoHotkey project. It is written fro
 
 Key bindings depend on the active layout set, so the same physical gesture can produce different results in different languages.
 
-| Set | Binding | Result |
-|---|---|---|
-| Latin | `RAlt + A` / `RAlt + Z` | `Ă` / `Ż` |
+| Set      | Binding                       | Result          |
+| -------- | ----------------------------- | --------------- |
+| Latin    | `RAlt + A` / `RAlt + Z`   | `Ă` / `Ż` |
 | Cyrillic | `RAlt + Ф` / `RAlt + Я` | `Ѳ` / `Ѧ` |
 
 ```mermaid
@@ -95,7 +94,7 @@ flowchart LR
     classDef io fill:#f3f4f6,stroke:#6b7280,color:#111827
 ```
 
-Recipes can reference other entries, so `A` + the combining acute accent is written as a reference rather than a literal. User-defined recipes are supported.
+Recipes can reference other entries, so `A` + the combining acute accent is written as a reference (`A${diacritic:acute}`) rather than as a literal. User-defined recipes are supported.
 
 ### Unicode composition
 
@@ -127,8 +126,8 @@ Some writing systems cannot be typed with single key combinations or fixed seque
 
 The modes are modelled on Vietnamese Telex and VNI. In a Telex-style scheme, a letter followed by a marker key turns into an accented letter, and the earlier output is replaced by the new result:
 
-| Typed | Result |
-|---|---|
+| Typed       | Result |
+| ----------- | ------ |
 | `a` `a` | `â` |
 | `d` `d` | `đ` |
 | `a` `s` | `á` |
@@ -154,7 +153,7 @@ Modes are planned for Vietnamese, Hànyǔ Pīnyīn, Jarai and romanization syste
 A character is data with several representations, not only a `char`:
 
 ```
-Ă  →  &Abreve;  →  &#258;  →  \u{A}  →  \breve{A}
+A →  &Abreve;  →  (&#258; OR &#x102;)  →  \u{0102}  →  \breve{A}
 ```
 
 Where available, Lampadion can output the character itself, an HTML entity, a numeric reference or a LaTeX command.
@@ -177,13 +176,13 @@ Everything extensible is meant to be user-extensible: bindings, recipes, layouts
 
 ## Architecture
 
-| Layer | Technology |
-|---|---|
-| Core | Rust |
-| GUI | Dioxus Desktop + SCSS |
-| Mod scripting | Rune |
+| Layer             | Technology                  |
+| ----------------- | --------------------------- |
+| Core              | Rust                        |
+| GUI               | Dioxus Desktop + SCSS       |
+| Mod scripting     | Rune                        |
 | Non-compiled data | RON (Rusty Object Notation) |
-| Localization | Fluent (`.ftl`) |
+| Localization      | Fluent (`.ftl`)             |
 
 Principles:
 
@@ -251,21 +250,29 @@ Lampadion/
 
 ## Character database
 
-Characters are described in RON files. Each entry is one character together with everything attached to it: collections, GUI groups, key bindings, Forge sequences and variation links. There are three kinds of entry:
+Characters are described in RON files (format revision 2). A file has a `metadata` block (`id`, `namespace`, `name`, `order`, `description`, `schema_version`, `requires`) and a flat list of `entries`. Every entry is a **source**, which defines the values it produces, plus a common set of **properties** (collections, recipes, GUI groups, options, variation links and so on) that look the same for every source type and can be overridden locally.
 
-- `CharacterEntry` is a single character;
-- `CharactersEntry` takes the same fields, but holds several code points (`codepoints`) and characters (`characters`) in one entry;
-- `TemplateEntry` generates a family of entries from an `id_template` and a list of `members`; fields set at the root act as the base for every member.
+| Source                                           | What it describes                                                                                                        |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| Single entry (`value`)                         | One independent character or sequence                                                                                    |
+| Variation entry (`members` + `variation_of`) | Alternative forms of a parent character                                                                                  |
+| List entry (`members`)                         | An explicit list of independent characters                                                                               |
+| Matrix (`matrix` + `calculation_rule`)       | Regular grids such as alphabets, with `overrides` and `exclude` for Unicode gaps                                     |
+| Mixed matrix (`Fixed` / `Computed` cells)    | A matrix with hand-set or computed cells                                                                                 |
+| Referenced matrix (`referenced_matrix`)        | Composite characters assembled from existing entries, for example a base letter + every diacritic, collapsed through NFC |
+| Packed range (`PackedRange`)                   | A group of characters split by Unicode into separate physical ranges                                                     |
 
 ```ron
-// Illustrative example
-CharacterEntry(
+// A single entry: diacritic:acute
+Entry(
 	id: "acute",
-	codepoint: 0x0301,
+	value: Cp(0x0301),
 	collections: [Diacritic],
+	recipes: ["acute"],
 	ui: (
 		display_groups: [
-			DisplayGroup(tab: Forge, target: Diacritic),
+			(Forge, [Diacritic]),
+			(FastKeys, [DiacriticPrimary]),
 		],
 	),
 	binds: [
@@ -273,39 +280,39 @@ CharacterEntry(
 			Bind(
 				id: "acute_default",
 				key: A,
-				modifiers: [RightAlt],
+				modifiers: [LeftCtrl, LeftAlt],
 			),
 		]),
 	],
-	forge: (
-		force_suggest_at_end: false,
-		sequences: [
-			Sequence(sequence: "acute", shown_sequence: "acute"),
-		],
-	),
-	hidden: false,
 )
 ```
 
 ```ron
-// A family of entries from one template
-TemplateEntry(
+// A family of entries from one template: code points run in sequence,
+// {name} placeholders are filled from each member's variables
+Entry(
 	id_template: "ipa_n_let_tone_bar_{level}",
+	value_sequence: (start: Cp(0x02E5)),
+	recipes: ["tn {abbr}"],
 	members: [
-		Member(level: "extra_high", codepoint: Some(0x02E5)),
-		Member(level: "high",       codepoint: Some(0x02E6)),
+		Member(level: "extra_high", abbr: "eh"),   // U+02E5, recipe "tn eh"
+		Member(level: "high",       abbr: "h"),    // U+02E6, recipe "tn h"
+		// ...
 	],
 )
 ```
 
 Highlights of the format:
 
-- **Bindings live in the entry, grouped by mode.** `Mode(Default, …)` is always active, `Mode(Domain(…), …)` belongs to an activable input domain (for example, Germanic runes), and `Mode(IME(…), …)` to an IME-like mode (for example, Vietnamese or Hànyǔ Pīnyīn). A bind is a key plus a list of modifiers, where left and right variants are distinct (`RightAlt`, `LeftAlt`, `RightControl`, and so on).
-- **Binds can also be stored separately.** A bind has its own `id`, so a dedicated bind file can override it, and there it must name its `target_entry` explicitly. Inside an entry, the target is inferred.
-- **Forge sequences.** `sequences` lists what must be typed in Forge mode to reach the character; `shown_sequence` is what the GUI displays.
-- **Variations.** `variation_of` marks an entry as a variant of another one, and `hidden` keeps it out of the main lists.
-- **Phantoms.** `phantoms` create duplicates of an entry under a different id and with different parameters, for example a dedicated entry for an IPA character inside the IPA input domain.
-- **Templates remove repetition.** Members of a `TemplateEntry` only state what differs between them.
+- **Namespaces.** The full id is `namespace:local_id`, for example `diacritic:acute`. Inside a namespace the prefix can be omitted; from outside, references use the full id. User files and mods live in their own namespaces. The characters `:` and `+` are reserved in hand-written ids.
+- **Value is not a `char`.** `Cp(0x0301)` is one code point, `Seq([...])` a sequence of code points, `RawTxt("...")` an arbitrary string. Normalization (`Preserve`, `Nfc`, `Nfd`, `Auto`) is a property of the entry, and the numeric code point stays directly accessible.
+- **Recipes live in the entry.** A recipe is the string a user types to get the entry's value. It may reference other entries with `${id}`, which is replaced by that entry's value (`$$` is a literal `$`). Duplicate recipes across entries are a validation error.
+- **Bindings live in the entry, grouped by mode.** All key bindings, input domains and IME modes use one `binds` system. `Mode(Default, …)` is always active (formerly "Fast Keys" in DSL-KeyPad), `Mode(Domain(…), …)` belongs to an activable input domain (for example `Domain::GermanicRunes`), and `Mode(IME(…), …)` to an IME-like mode (for example `IME::Vietnamese` or `IME::HanyuPinyin`). A `Bind` is a logical `key` plus a list of `modifiers`, where left and right variants are distinct (`RightAlt`, `LeftAlt`, `RightControl`, `LeftControl`, `RightShift`, `LeftShift`, `RightSuper`, `LeftSuper`).
+- **Binds can also be stored separately.** A bind has its own `id`, so a dedicated bind file can override it. There it must name its `target_entry` explicitly; inside an entry the target is inferred.
+- **Variations.** `variation_of` links an entry to its parent and `hidden` keeps it out of the main lists. Regular variation sets (mathematical alphabets, fullwidth, circled, and so on) are one matrix that gives only the start code point of each form; irregular ones (modifier letters, small capitals, subscripts) are `members` lists.
+- **Templates remove repetition.** `{name}` placeholders, `value_sequence` (with a positive, negative or larger step) and `${id}` references mean that members only state what differs between them. A member's own property replaces the entry's.
+- **Unicode facts come from ICU.** Official names, categories, scripts and Unicode versions are not duplicated in the database. It stores only what ICU does not have: recipes, bindings, grouping, variations, HTML/LaTeX representations and search tokens.
+- **Loading pipeline.** Declarations are parsed, expanded into flat entries (referenced matrices last, in dependency order), resolved into `Symbol` records stored as `full id → Symbol`, validated (duplicate ids and values, unassigned code points, unresolved references, cycles) and indexed by value, search tokens and recipes.
 
 ## Platforms
 
@@ -316,7 +323,15 @@ Global keyboard hooks, input injection, active-layout detection, IME and keycode
 
 ## Status and roadmap
 
-The project is at the design stage: the character database format (revision 2) is drafted and under discussion. Open questions include the modifier syntax in key bindings, recipe processing modes, a `patch` mode for modifying base entries, and shared axis sets for matrices.
+The project is at the design stage: the character database format (revision 2) is drafted and under discussion. Open questions:
+
+- the identifier set for keys and modifiers in `binds`, and how binds are parametrised by template members (the old `{key}` shorthand of `alt_layout_key` is gone);
+- whether recipes are matched against text produced by the system layout, while bindings work at the key level;
+- recipe processing modes (case, order, special modes for Vietnamese and Pinyin);
+- a `patch` mode for modifying base entries from user files and mods;
+- a matrix instead of four separate entries for the IPA tone bars;
+- shared, named axis sets for matrices (for example the `a`-`z` axis);
+- whether `schema_version` and `requires` are needed in file metadata.
 
 ## Notes
 
@@ -327,6 +342,8 @@ The project is at the design stage: the character database format (revision 2) i
 
 Lampadion is free and open-source software distributed under the
 Mozilla Public License 2.0 (MPL-2.0).
+
+Graphics assets (`crates/lampadion-assets/assets/graphics/design/` and `.../icons/`) are licensed separately under CC-BY-NC-SA-4.0, see `REUSE.toml`.
 
 The project is developed independently. Voluntary donations may be
 introduced in the future as an optional way to support its development.
