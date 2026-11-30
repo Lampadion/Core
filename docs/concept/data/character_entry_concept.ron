@@ -1,34 +1,139 @@
 // SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
 // SPDX-License-Identifier: MPL-2.0
-
-// Legend: “name“ with “?” (“name?”) just marks optional field for concept, not a ron syntax
-//         The field is optional because it has a default value (empty string, None, false/true or other)
 //
-//         “name” with “~” (“name~”) marks field that extending from its source structure, but unusable in character entries, written only for source context
+// Revision 3 2026/11/30
+//
+// =============================================================================
+// General conventions
+// =============================================================================
+//
+// Optional fields:
+// A field marked with “?” (e.g. name?) is conceptually optional. This notation
+// is used for documentation purposes only and is not part of RON syntax.
+//
+// A field is considered optional when it has a default value, such as an empty
+// string, None, false, true, or another predefined value.
+//
+// Inherited fields:
+// A field marked with “~” (e.g. name~) is inherited from the source structure.
+// Such fields provide contextual information but cannot be used in
+// CharacterEntry definitions.
+//
+// Data available from ICU:
+// Information that can be retrieved directly from ICU does not need to be
+// explicitly stored in CharacterEntry.
+//
+// =============================================================================
+// CharacterEntry
+// =============================================================================
 
-// Data that can be extracted from ICU does not need to be presented in CharacterEntry
 CharacterEntry(
 	metadata: (
 		case?: None, // Capital, Small, Mixed, None
-		type?: Character, // Letter, Logogram, Ligature, Digraph etc.
-		domain?: None, // Domain(GermanicRunes), Domain(Parthian) etc.
-		modifiers?: [], // ["acute", "circumflex"]
+		type?: None, // Character, Symbol, Letter, Logogram, Ligature, Digraph etc.
+		name?: None, // “ae” “mannaz”
+		subdomain?: None, // “elder_futhark”
 	),
+
 	id: "character_entry_identifier",
-	// Note: raw id can looks like "namespace:case-type-common_name+modifier+modifier" during process
-	// after handling it will be "namespace:case_type_letter_modifier_modifier"
-	// for example: "germanic_runic:n-rune-m-(elder_futhark:mannaz)" → "germanic_runic:n_rune_m_elder_futhark_mannaz"
-	//              runes has some special data in id, like Subnamespace (Elder Futhark) or Name (Mannaz)
-	//              it equals to locale like “Germanic rune Elder Fuþark Mannaz” (namespace, type, subnamespace, name)
-	//              "latin:c-lig-ae+acute" → "latin:c_lig_ae_acute"
-	// syntax with “-” required for parts separation on raw and handling stage
-	value: Cp(0x0032), // Seq([...]), RawTxt("..."), RefTxt("...")
+
+	// -------------------------------------------------------------------------
+	// Character identifier
+	// -------------------------------------------------------------------------
+	//
+	// The raw identifier may contain multiple hyphen-separated components,
+	// optionally supplemented by modifiers introduced with “+”.
+	//
+	// Raw identifiers follow the general form:
+	// “namespace:case-type-common_name+modifier+modifier”
+	//
+	// During processing, the identifier is normalized into a single
+	// underscore-separated form:
+	// “namespace:case_type_letter_modifier_modifier”
+	//
+	// Examples:
+	// “germanic_runic:n-rune-m-(elder_futhark:mannaz)”
+	//     → “germanic_runic:n_rune_m_elder_futhark_mannaz”
+	//
+	// “latin:c-lig-ae+acute”
+	//     → “latin:c_lig_ae_acute”
+	//
+	// The hyphen-based syntax is required at both the raw and processing
+	// stages, as it allows individual identifier components to be parsed
+	// consistently.
+	//
+	// Raw identifiers may also encode additional metadata, such as a
+	// subnamespace or a character name. This is particularly relevant to
+	// writing systems with named subsets, such as Germanic runes.
+	//
+	// For example, the first identifier above contains:
+	// - Namespace: Germanic runic
+	// - Type: Rune
+	// - Subnamespace: Elder Futhark
+	// - Name: Mannaz
+	//
+	// These components correspond to the information used to generate a
+	// localized description, such as:
+	// “Germanic rune Elder Fuþark Mannaz”
+	//
+	// Retaining structured information in raw identifiers allows the
+	// processing pipeline to derive metadata and other auxiliary data
+	// required for search, locale generation, and related operations.
+	// This reduces the need to enter the same information manually when
+	// creating datasets and avoids repetitive work.
+
+	value: Cp(0x0032),
+
+	// -------------------------------------------------------------------------
+	// Character value
+	// -------------------------------------------------------------------------
+	//
+	// The character value defines the actual content represented by this
+	// entry. Depending on its nature, it can be expressed as a single code
+	// point, a sequence of code points, raw text, or text containing references.
+	//
+	// Supported value types:
+	//
+	// Cp(0x0032)
+	//     A single Unicode code point.
+	//
+	// Seq([...])
+	//     A sequence of code points.
+	//
+	// RawTxt("...")
+	//     Literal text without reference resolution.
+	//
+	// RefTxt("...")
+	//     Text supporting references to other character entries.
+	//
+	// Examples:
 	//     Cp(0x01E3),
 	//     Seq([Cp(0x0061), Cp(0x0304)]),
 	//     RawTxt("æ\u{0304}"),
-	//     RefTxt("${latin:capital_ligature_ae}${diacritic:macron}") // RefTxt is a extended version of RawTxt with referencing support
-	//     RefTxt cab contain both of text and references, not only references, RefTxt("a${diacritic:acute}")
-	//     RefTxt("a${diacritic:acute}b${diacritic:macron}") === Text("a") Ref("diacritic:acute") Text("b") Ref("diacritic:macron")
+	//     RefTxt("${latin:capital_ligature_ae}${diacritic:macron}")
+	//
+	// RefTxt is an extended form of RawTxt. It supports references to other
+	// entries while also allowing ordinary text to be included in the same
+	// expression.
+	//
+	// References use the ${namespace:identifier} notation.
+	//
+	// For example:
+	// RefTxt("a${diacritic:acute}")
+	//
+	// A RefTxt expression may contain any combination of literal text and
+	// references. It is not limited to expressions consisting entirely of
+	// references.
+	//
+	// The following expression:
+	// RefTxt("a${diacritic:acute}b${diacritic:macron}")
+	//
+	// is resolved as a sequence of text and references:
+	//     Text("a")
+	//     Ref("diacritic:acute")
+	//     Text("b")
+	//     Ref("diacritic:macron")
+
 	repr?: [
 		HtmlCharacterReference(Dec("&#8212;")),
 		HtmlCharacterReference(Hex("&#x2014")),
@@ -38,65 +143,229 @@ CharacterEntry(
 		Typst("..."),
 		MsWindowsAltCode("0151", code_pages?: [Windows1250, Windows1251, Windows1253, ...]),
 	],
+
+	// -------------------------------------------------------------------------
+	// Collections and tags
+	// -------------------------------------------------------------------------
+
 	collections?: [CollectionIdentifier, CollectionIdentifier],
+
+	// Tags are localized labels associated with an entry.
+	// Multiple tags may be defined for the same locale.
+	//
+	// The hidden flag affects GUI presentation only. Hidden tags remain part
+	// of the entry and can still be used by other application components.
+	//
 	tags?: [
 		Tag("en-US", "tag text", hidden?: false),
-		Tag("en-US", "tag text 2", hidden?: true), // Multiple tag/title at one locale can be set, “hidden” only affects shown in GUI
+		Tag("en-US", "tag text 2", hidden?: true),
 		Tag("ru-RU", "текст тега", hidden?: false),
 		Tag("zh-CN", "标签文本", hidden?: false)
 	],
+
+	// -------------------------------------------------------------------------
+	// Localized titles
+	// -------------------------------------------------------------------------
+	//
+	// Titles provide localized names and alternative textual representations
+	// of an entry.
+	//
+	// Multiple titles of different kinds may be defined for the same locale.
+	//
+	// The kind field determines how a title is used:
+	//
+	// - Default:
+	//   The primary title for the given locale.
+	//
+	// - Preview:
+	//   A title specifically intended for the character preview panel.
+	//
+	// - Alternative:
+	//   An alternative title or name.
+	//
+	// GUI title selection:
+	// If a Preview title exists for the current locale, it is used as the
+	// title in the character preview panel.
+	//
+	// Otherwise, the first Default title available for the current locale
+	// is used instead.
+	//
 	titles?: [
 		Title("en-US", "title text", kind?: Default, hidden?: false),
 		Title("en-US", "text", kind?: Preview, hidden?: false),
 		Title("en-US", "another variation of title", kind?: Alternative, hidden?: false),
-		Title("ru-RU", "текст заголовка", kind?: Default, hidden?: false)
+		Title("ru-RU", "текст заголовка", kind?: Default, hidden?: false),
 		Title("zh-CN", "标题文本", kind?: Default, hidden?: false)
-		// About kind: if kind: Preview presented, then GUI uses this text for current locale to show as title on the character’s preview panel
-		// If Preview not be set, then it gets first text of current locale with Default kind
 	],
+
+	// -------------------------------------------------------------------------
+	// Locale generation
+	// -------------------------------------------------------------------------
+
 	locale?: (
-		reference_locale?: "locale_identifier", // use another idenfirier for locale generation, entry with this id does not need to exists, this is just instruction for locale generator
+		// Specifies an alternative identifier to use when generating localized
+		// information for this entry.
+		//
+		// The referenced identifier does not need to correspond to an existing
+		// CharacterEntry. It serves as an instruction to the locale generator
+		// and does not establish a direct entry dependency.
+		//
+		reference_locale?: "locale_identifier",
 	),
+
+	// -------------------------------------------------------------------------
+	// User interface
+	// -------------------------------------------------------------------------
+
 	ui?: (
-		display_value?: Cp(0x0032), // Seq([...]) RawTxt("...") RefTxt("...") // UI must show different text than root value
+		// Overrides the value displayed in the GUI without changing the
+		// underlying character value.
+		//
+		// This is useful when the character’s actual value differs from the
+		// representation that should be presented to the user.
+		//
+		display_value?: Cp(0x0032), // Seq([...]) RawTxt("...") RefTxt("...")
+
+		// Optional presentation settings for the displayed character.
+		style?: (
+			font_family?: None, // or string, e.g. “Noto Sans Old North Arabian”
+			font_size?: None, // Em(...) Rem(...) Px(...) Pt(...)
+			weight?: None, // 400
+			italic?: None, // true false
+			color?: None, // Hex(...) RGB(...)
+			text_decoration?: None, // underscore
+			line_height?: None, // Em(...) Rem(...) Px(...) Pt(...)
+		),
+
+		// Assigns the entry to one or more display groups.
+		// A display group associates an entry with a specific GUI tab and
+		// a target group within that tab.
+		//
+		// For example, Compose is a UI tab and Latin is a target group.
+		//
 		display_groups?: [
 			DisplayGroup(
 				tab: UITabIdentifier, // e.g. Compose
 				target: DisplayGroupTargetIdentifier, // e.g Latin
 			)
-		]
+		],
 	),
-	binds?: [
+
+	// -------------------------------------------------------------------------
+	// Input bindings
+	// -------------------------------------------------------------------------
+	//
+	// Defines the input methods through which this character can be produced.
+	// Each Mode represents a distinct input context and contains its own
+	// collection of bindings or input sequences.
+	//
+	// Available mode types:
+	//
+	// Default:
+	//     The always-active default input mode. Formerly known as “Fast Keys”
+	//     in the DSL KeyPad project.
+	//
+	// Domain:
+	//     An activable input mode associated with a particular input domain.
+	//     Formerly known as “Alternative Modes” of “Scripter” in the
+	//     DSK KeyPad Project.
+	//
+	// IME:
+	//     An activable input mode associated with a particular input method
+	//     editor (IME). Formerly known as “TELEX/VNI-like input mode”
+	//     in the DSL KeyPad Project.
+	//
+	// Compose:
+	//     A composition mode that produces characters through typed sequences.
+	//     Formerly known as “Forge” in the DSL KeyPad Project.
+	//
+	input?: [
+
+		// ---------------------------------------------------------------------
+		// Default mode
+		// ---------------------------------------------------------------------
+		//
+		// Bindings defined here are always active and do not require switching
+		// to another input mode.
+		//
 		Mode(
 			Default, (
-				list:[ // Target always active default mode, formerly known as “Fast Keys” in DSL KeyPad
+				list: [
 					Bind(
-						id: "bind_identifier", // Can be used for overwrite existing identified bind in dedicated bind files
-						target_entry~: "character_entry_identifier", // Automatically inferred from the entry this bind is in, however, in dedicated bind files, this field is required
-						trigger: Key(Latin("A")), // required
-						//       Key(Cyrillic("Ф"))
-						//       Key(Cyrillic("Л"))
-						//       Key(Hellenic("Ω"))
-						//       Key(Hellenic("Σ"))
-						//       Key(Latin("Left Bracket"))
-						//       Key(Latin("Grave"))
-						//       Key(Latin("1"))
-						//       Key(Cyrillic("Точка"))
-						//       Key(Latin("F1")) // Triggers on F1 only on Latin layouts
-						//       Key(Common("F2")) // Triggers on F2 on every layouts
-						//       All is a ref to logical key, Latin Letter A means Logical key Latin A on keyboard, not a symbol value
-						modifiers?: [ModifierIdentifier], // [RightAlt, LeftAlt, RightControl, LeftControl, RightShift, LeftShift, RightSuper, LeftSuper]
-						state?: [StateIdentifier], // [CapsLock(true || false), NumLock(true || false), ScrollLock(true || false)]
+						id: "bind_identifier",
+
+						// The physical/logical keyboard key that activates this
+						// binding. The key identifier refers to a logical key,
+						// not to the character produced by that key.
+						//
+						// For example, Latin("A") identifies the logical A key
+						// on a Latin keyboard layout.
+						//
+						trigger: Key(Latin("A")),
+
+						// Examples of supported key identifiers:
+						//
+						// Key(Cyrillic("Ф"))
+						// Key(Cyrillic("Л"))
+						// Key(Hellenic("Ω"))
+						// Key(Hellenic("Σ"))
+						// Key(Latin("Left Bracket"))
+						// Key(Latin("Grave"))
+						// Key(Latin("1"))
+						// Key(Cyrillic("Точка"))
+						//
+						// Physical USB HID Usage ID (layout- and OS-independent):
+						// Key(Hid(0x04))     // Physical 'A' key (Page 0x07, Usage 0x04)
+						//
+						// Internally, Hid(...) is mapped per platform from native OS codes
+						// (WinAPI ScanCode, macOS CGKeyCode, Linux evdev) using standard
+						// USB HID translation tables (e.g. Chromium’s dom_code_data.inc):
+						//   Hid(0x04) <-> Win: 0x001E | macOS: 0x0000 | Linux evdev: 0x001E (“KeyA”)
+						//
+						// Layout-specific function keys:
+						// Key(Latin("F1"))   // F1 on Latin layouts only
+						//
+						// Layout-independent function keys:
+						// Key(Common("F2"))  // F2 on every layout
+						//
+						// Common refers to a logical key that is independent
+						// of the active keyboard layout.
+						//
+						modifiers?: [ModifierIdentifier],
+
+						// Optional keyboard modifiers required to activate
+						// this binding.
+						//
+						// Available modifiers:
+						// RightAlt, LeftAlt, RightControl, LeftControl,
+						// RightShift, LeftShift, RightSuper, LeftSuper
+						//
+						state?: [StateIdentifier],
+
+						// Optional keyboard state requirements.
+						// Available states:
+						// CapsLock(true || false)
+						// NumLock(true || false)
+						// ScrollLock(true || false)
 					),
 				]
 			)
 		),
+
+		// ---------------------------------------------------------------------
+		// Domain input mode
+		// ---------------------------------------------------------------------
+		//
+		// Defines bindings available when a specific input domain is active.
+		//
+		// Example:
+		// Domain::GermanicRunes
+		//
 		Mode(
-			Domain(DomainName), ( // Target activable mode of Domain Input Mode. Example of domain: Domain::GermanicRunes
+			Domain(DomainName), (
 				list: [
 					Bind(
 						id: "bind_identifier",
-						target_entry~: "character_entry_identifier",
 						trigger: Key(Latin("B")),
 						modifiers?: [ModifierIdentifier],
 						state?: [StateIdentifier],
@@ -104,69 +373,171 @@ CharacterEntry(
 				]
 			)
 		),
+
+		// ---------------------------------------------------------------------
+		// IME input mode
+		// ---------------------------------------------------------------------
+		//
+		// Defines bindings and input sequences associated with a specific IME.
+		//
+		// Examples:
+		// IME::Vietnamese
+		// IME::HanyuPinyin
+		//
+		// A character can be assigned either a regular key binding or a
+		// textual input sequence, depending on whether it can be produced
+		// through sequential text input.
+		//
+		// Characters that cannot be produced through an input sequence use
+		// the common key binding system.
+		//
 		Mode(
-			IME(IMEName), ( // Target activable mode of IME Mode. Example of IME: IME::Vietnamese, IME::HanyuPinyin
+			IME(IMEName), (
 				list: [
 					Bind(
 						id: "bind_identifier",
-						target_entry~: "character_entry_identifier",
 
-						trigger: Key(Latin("C")), // if character non-sequentable it uses common bind system
-						// OR
-						trigger: InputSequence( // if character sequentable (typing several characters triggers IME replacing) it uses textual sequence
-							id: "IME:sequence_identifier",
-							sequence: RawTxt("abc"), // Cp(...) Seq([...]) RefTxt("...")
-							display_sequence?: RawTxt("abc"), // Cp(...) Seq([...]) RefTxt("...")
-						),
+						// Regular key binding.
+						// Used when the character is not sequence-based.
+						//
+						trigger: Key(Latin("C")),
 
-						// key and text_trigger cannot be set at once
+						// Alternatively, an input sequence can be used for
+						// characters produced by typing a sequence of text
+						// that the IME recognizes and replaces.
+						//
+						// The key trigger and text sequence trigger are
+						// mutually exclusive and cannot be defined together.
+						//
+						// Example:
+						//
+						// trigger: InputSequence(
+						//     id: "IME:sequence_identifier",
+						//     sequence: RawTxt("abc"),
+						//     display_sequence?: RawTxt("abc"),
+						// ),
+						//
+						// sequence defines the actual text sequence recognized
+						// by the IME.
+						//
+						// display_sequence optionally defines the sequence
+						// shown in the GUI instead of the actual input sequence.
+						//
 						modifiers?: [ModifierIdentifier],
 						state?: [StateIdentifier],
 					),
 				]
 			)
 		),
+
+		// ---------------------------------------------------------------------
+		// Compose mode
+		// ---------------------------------------------------------------------
+		//
+		// Defines textual sequences used to produce characters in Compose mode.
+		// Unlike Default, Domain, and IME modes, Compose uses InputSequence
+		// entries directly rather than Bind entries.
+		//
 		Mode(
 			Compose, (
+				// When enabled, suggestions are forcibly displayed at the
+				// end of input hint
+				//
 				force_suggest_at_end?: false,
+
 				list: [
 					InputSequence(
 						id: "Compose:sequence_identifier",
-						sequence: RawTxt("abc"), // Cp(...) Seq([...]) RefTxt("...") // Sequence that must be typed in forge (compose) mode to access this character
-						display_sequence?: RawTxt("abc"), // Cp(...) Seq([...]) RefTxt("...") // Sequence that is shown in GUI
+
+						// The actual sequence that must be typed in Compose
+						// mode to produce this character.
+						//
+						sequence: RawTxt("abc"),
+
+						// Optional alternative representation of the sequence
+						// shown in the GUI.
+						//
+						display_sequence?: RawTxt("abc"),
 					),
 				]
 			)
 		)
 	],
+
+	// -------------------------------------------------------------------------
+	// Relations
+	// -------------------------------------------------------------------------
+	//
+	// Defines relationships between this entry and other character entries.
+	//
+	// VariationOf:
+	//     Indicates that this entry represents a variation of another entry.
+	//
+	// Available relation types:
+	//     VariationOf,
+	//     DerivedFrom,
+	//     ComposedFrom,
+	//     EquivalentTo,
+	//     RelatedTo
+	//
 	relations?: [
-    Relation(
-			type: VariationOf, // For entries with variations, marks this entry as a variation of another entry
+		Relation(
+			type: VariationOf,
 			target: "character_entry_identifier",
-    ),
-		// enum RelationType {
-		// 		VariationOf,
-		// 		DerivedFrom,
-		// 		ComposedFrom,
-		// 		EquivalentTo,
-		// 		RelatedTo,
-		// }
+		),
 	],
+
+	// -------------------------------------------------------------------------
+	// Entry options
+	// -------------------------------------------------------------------------
+	//
+	// Additional settings that control how the entry is handled by the
+	// application.
+	//
 	options?: (
+		// Whether this entry is included in character totals.
 		count_in_total?: true,
-		hidden?: false, // affects only GUI
-		has_legend?: false, // currently concept of representation not defined
+
+		// Whether this entry is hidden in the GUI.
+		// This setting affects GUI presentation only.
+		hidden?: false,
+
+		// Whether this entry has an associated legend.
+		// The representation and handling of legends have not yet been defined.
+		has_legend?: false,
 	),
-	phantoms?: [ // Creates phantom “duplicates” with required identifiers and parameters
-	// Example of use: Creating dedicated entry for IPA character to be added in IPA Domain Input Mode
-		Phantom(
-			id: "character_entry_identifier_phantom",
-			overrides: (
-				locale: (...),
-				ui: (...),
-				binds: [...],
-			),
-		)
-	],
 )
 
+// =============================================================================
+// PhantomEntry
+// =============================================================================
+//
+// Creates a phantom entry based on an existing CharacterEntry.
+//
+// A phantom entry does not introduce an independent character definition.
+// Instead, it reuses the source entry while providing a dedicated identifier
+// and allowing selected properties to be overridden.
+//
+// This is useful when the same character needs to be exposed as a separate
+// entry in a particular input context.
+//
+// Example:
+// Creating a dedicated entry for an IPA character so that it can be included
+// in the IPA Domain Input Mode.
+//
+
+PhantomEntry(
+	id: "...",
+	of: "character_entry_identifier",
+
+	// Properties that override the corresponding values inherited from
+	// the source CharacterEntry.
+	//
+	// Only the properties required for the phantom entry need to be specified.
+	//
+	overrides: (
+		locale: (...),
+		ui: (...),
+		binds: [...],
+	),
+)
