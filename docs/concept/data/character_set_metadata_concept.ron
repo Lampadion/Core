@@ -1,0 +1,13 @@
+(
+	metadata: (
+		id: "character_set_identifier",
+		namespace: "character_set_namespace",
+		name: "Character Set Name",
+		order: 0, // Order during handling proccess
+		description: "Character Set Description",
+		requires: [],
+	),
+
+	entries: [
+	],
+)

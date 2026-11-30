@@ -9,6 +9,7 @@ Cargo.lock
 dist/
 *.pdb
 *.exe
+.tmp/
 
 .DS_Store
 Thumbs.db

@@ -12,6 +12,10 @@ homepage.workspace = true
 repository.workspace = true
 
 [dependencies]
+lampadion-encoding.workspace = true
+
+serde.workspace = true
+ron.workspace = true
 
 
 [dev-dependencies]

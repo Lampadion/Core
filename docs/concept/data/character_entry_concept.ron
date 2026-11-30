@@ -33,6 +33,10 @@ CharacterEntry(
 		type?: None, // Character, Symbol, Letter, Logogram, Ligature, Digraph etc.
 		name?: None, // “ae” “mannaz”
 		subdomain?: None, // “elder_futhark”
+		copy_number?: None,   // 1, 2: «regulus-2»
+		qualifiers?: [],      // ["white"], ["reversed"], ["red"] (beforeType и beforeLetter)
+		aliases?: [],         // ["vapor"]: additional names of one character (tagAdditive)
+		number?: None, // 1, 2
 	),
 
 	id: "character_entry_identifier",
@@ -97,6 +101,9 @@ CharacterEntry(
 	// Cp(0x0032)
 	//     A single Unicode code point.
 	//
+	// Chr(char)
+	//     A single character, cast to Cp(...)
+	//
 	// Seq([...])
 	//     A sequence of code points.
 	//
@@ -159,12 +166,12 @@ CharacterEntry(
 		),
 		Representation(
 			type: Typst,
-			value: "...",
+			value: Typst("..."),
 			packages?: [],
 		),
 		Representation(
 			type: MsWindowsAltCode,
-			value: "0151",
+			value: AltCode("0151"),
 			code_pages?: [Windows1250, Windows1251, Windows1253, ...],
 		),
 	],
@@ -182,10 +189,26 @@ CharacterEntry(
 	// of the entry and can still be used by other application components.
 	//
 	tags?: [
-		Tag("en-US", "tag text", hidden?: false),
-		Tag("en-US", "tag text 2", hidden?: true),
-		Tag("ru-RU", "текст тега", hidden?: false),
-		Tag("zh-CN", "标签文本", hidden?: false)
+		Tag(
+			locale: "en-US",
+			content: "tag text",
+			hidden?: false
+		),
+		Tag(
+			locale: "en-US",
+			content: "tag text 2",
+			hidden?: true
+		),
+		Tag(
+			locale: "ru-RU",
+			content: "текст тега",
+			hidden?: false
+		),
+		Tag(
+			locale: "zh-CN",
+			content: "标签文本",
+			hidden?: false
+		),
 	],
 
 	// -------------------------------------------------------------------------
@@ -208,6 +231,9 @@ CharacterEntry(
 	// - Alternative:
 	//   An alternative title or name.
 	//
+	// - Meaning:
+	//   A meaning of current character or character’s title.
+	//
 	// GUI title selection:
 	// If a Preview title exists for the current locale, it is used as the
 	// title in the character preview panel.
@@ -216,11 +242,36 @@ CharacterEntry(
 	// is used instead.
 	//
 	titles?: [
-		Title("en-US", "title text", kind?: Default, hidden?: false),
-		Title("en-US", "text", kind?: Preview, hidden?: false),
-		Title("en-US", "another variation of title", kind?: Alternative, hidden?: false),
-		Title("ru-RU", "текст заголовка", kind?: Default, hidden?: false),
-		Title("zh-CN", "标题文本", kind?: Default, hidden?: false)
+		Title(
+			locale: "en-US",
+			content: "title text",
+			kind?: Default,
+			hidden?: false
+		),
+		Title(
+			locale: "en-US",
+			content: "text",
+			kind?: Preview,
+			hidden?: false
+		),
+		Title(
+			locale: "en-US",
+			content: "another variation of title",
+			kind?: Alternative,
+			hidden?: false
+		),
+		Title(
+			locale: "ru-RU",
+			content: "текст заголовка",
+			kind?: Default,
+			hidden?: false
+		),
+		Title(
+			locale: "zh-CN",
+			content: "标题文本",
+			kind?: Default,
+			hidden?: false
+		),
 	],
 
 	// -------------------------------------------------------------------------
@@ -258,7 +309,7 @@ CharacterEntry(
 			weight?: None, // 400
 			italic?: None, // true false
 			color?: None, // Hex(...) RGB(...)
-			text_decoration?: None, // underscore
+			text_decoration?: None, // underline
 			line_height?: None, // Em(...) Rem(...) Px(...) Pt(...)
 		),
 
@@ -364,6 +415,12 @@ CharacterEntry(
 						// Available modifiers:
 						// RightAlt, LeftAlt, RightControl, LeftControl,
 						// RightShift, LeftShift, RightSuper, LeftSuper
+						// Alt, Control, Shift, Super
+						//
+						// Note: RightAlt means both of RAlt and AltGr by default
+						//
+						// A modifier without a side specification means both sides,
+						// but has lower priority than a modifier with a side specification.
 						//
 						state?: [StateIdentifier],
 
@@ -438,6 +495,7 @@ CharacterEntry(
 						//
 						// trigger: InputSequence(
 						//     id: "IME:sequence_identifier",
+						//     case: None,
 						//     sequence: RawTxt("abc"),
 						//     display_sequence?: RawTxt("abc"),
 						// ),
@@ -473,6 +531,25 @@ CharacterEntry(
 				list: [
 					InputSequence(
 						id: "Compose:sequence_identifier",
+
+            // Defines how the case of the input sequences is adjusted
+            // to match the case of the source CharacterEntry.
+            //
+            // Available values:
+            //
+            // Follow:
+            //     Adjusts the case of the entire sequence.
+            //
+            // PartialFollow(u8):
+            //     Adjusts the case of the first n characters.
+            //
+            // SelectiveFollow([u8]):
+            //     Adjusts the case of characters at the specified positions.
+            //
+            // None:
+            //     Preserves the original case of the sequences.
+            //
+            case: Follow,
 
 						// The actual sequence that must be typed in Compose
 						// mode to produce this character.
@@ -514,10 +591,25 @@ CharacterEntry(
 	//     EquivalentTo,
 	//     RelatedTo
 	//
+	// Examples:
+	//
+	//    Relation(type: VariationOf, target: "latin:c_let_a", kind: "math_bold"),   // 𝐀
+	//    Relation(type: VariationOf, target: "latin:c_let_a", kind: "circled"),    // Ⓐ
+	//    Relation(type: ComposedFrom, target: "latin:c_lig_ae", kind: "base"),
+	//    Relation(type: ComposedFrom, target: "diacritic:acute", kind: "mark"),
+	//
+	// cyrillic:c-let-z-dzelo-reversed
+	//    → Relation(type: DerivedFrom, target: "cyrillic:c-let-z-dzelo", kind: "reversed")
+	//
+	// yijing:n-sym-monogram-1-yin
+	//    → Relation(type: EquivalentTo, target: "taixuanjing:n-monogram-1-di", exists: false)
+	//
+	//
 	relations?: [
 		Relation(
 			type: VariationOf,
 			target: "character_entry_identifier",
+			kind?: None,
 		),
 	],
 
@@ -539,6 +631,10 @@ CharacterEntry(
 		// Whether this entry has an associated legend.
 		// The representation and handling of legends have not yet been defined.
 		has_legend?: false,
+
+		// Whether need suppress the repr declaration for this entry
+		// Example: supress_repr: [LaTeX]
+		suppress_repr?: []
 	),
 )
 

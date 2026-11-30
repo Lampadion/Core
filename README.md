@@ -211,10 +211,14 @@ crates/
     lampadion-compose
     lampadion-core
     lampadion-config
+    lampadion-data
     lampadion-db
+    lampadion-encoding
     lampadion-extensions
+    lampadion-ffi          # status undecided, Rust + Kotlin android keyboard app
     lampadion-ipc
     lampadion-keyboard
+    lampadion-l10n
     lampadion-layout
     lampadion-model
     lampadion-modes
@@ -222,7 +226,6 @@ crates/
     lampadion-search
     lampadion-ui           # components shared by GUI and website
     lampadion-unicode
-    lampadion-l10n
 data/                      # .ron
     characters/
     simulated_layout/      # latin/, cyrillic/, hellenic/
