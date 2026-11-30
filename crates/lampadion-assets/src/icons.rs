@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+// SPDX-License-Identifier: MPL-2.0
+
 use dioxus::prelude::*;
 use lampadion_model::gui::IconRef;
 
@@ -69,7 +72,8 @@ icons! {
 }
 
 pub fn builtin_svg(id: &str) -> Option<&'static str> {
-	App::from_id(id).map(|i| i.svg())
+	App::from_id(id)
+		.map(|i| i.svg())
 		.or_else(|| Control::from_id(id).map(|i| i.svg()))
 		.or_else(|| TabIcon::from_id(id).map(|i| i.svg()))
 }

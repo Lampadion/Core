@@ -1,12 +1,12 @@
+// SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+// SPDX-License-Identifier: MPL-2.0
+
 use dioxus::prelude::*;
 
 #[macro_export]
 macro_rules! scss {
 	($name:ident, $path:literal) => {
-		pub const $name: Asset = asset!(concat!(
-			"/assets/styles/",
-			$path
-		));
+		pub const $name: Asset = asset!(concat!("/assets/styles/", $path));
 	};
 }
 

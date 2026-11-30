@@ -1,5 +1,5 @@
+// SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+// SPDX-License-Identifier: MPL-2.0
+
 mod build;
 mod format;
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
-}

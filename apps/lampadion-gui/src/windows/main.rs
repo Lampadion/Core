@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+// SPDX-License-Identifier: MPL-2.0
+
 use crate::runtime::{context::AppContext, window_manager};
 use crate::windows::WindowKind;
 use crate::windows::common::{base_config, frameless};
@@ -12,6 +15,7 @@ pub fn config() -> Config {
 	let size = LogicalSize::new(1280.0, 900.0);
 	base_config(
 		"desktop-application__main-window-root",
+		"Lampadion Main Window",
 		frameless("Lampadion", size).with_min_inner_size(size),
 	)
 }

@@ -1,3 +1,8 @@
+<!--
+  SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+  SPDX-License-Identifier: MPL-2.0
+-->
+
 # Lampadion terms and concepts
 
 This document describes what the main words mean in the project: in the documentation, in the interface and in the code. It exists so that everyone (contributors, mod authors, translators) calls the same things by the same names.

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+// SPDX-License-Identifier: MPL-2.0
+
 use std::sync::Arc;
 
 #[derive(Clone)]
@@ -11,6 +14,8 @@ struct Inner {
 
 impl AppContext {
 	pub fn init() -> Self {
-		Self { inner: Arc::new(Inner {}) }
+		Self {
+			inner: Arc::new(Inner {}),
+		}
 	}
 }

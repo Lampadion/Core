@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+// SPDX-License-Identifier: MPL-2.0
+
 use crate::windows::common::{base_config, frameless};
 use lampadion_assets::styles::{RESET, WINDOW_MODE_PICKER};
 use lampadion_ui::desktop::shared::controls::WindowControls;
@@ -10,6 +13,7 @@ pub fn config() -> Config {
 	let size = LogicalSize::new(800.0, 900.0);
 	base_config(
 		"desktop-application__mode-picker-window-root",
+		"Lampadion Mode Picker Window",
 		frameless("Lampadion — Mode selection", size).with_min_inner_size(size),
 	)
 }

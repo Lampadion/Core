@@ -1,6 +1,9 @@
+// SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+// SPDX-License-Identifier: MPL-2.0
+
 use dioxus::prelude::*;
 
-use super::{use_window_context, DesktopApplicationLayout, MainWindowActions};
+use super::{DesktopApplicationLayout, MainWindowActions, use_window_context};
 use crate::desktop::shared::controls::WindowControls;
 use lampadion_assets::styles::WINDOW_MAIN;
 

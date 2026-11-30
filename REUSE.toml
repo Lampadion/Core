@@ -30,6 +30,7 @@ path = [
   "Makefile",
   "README.md",
   "SECURITY.md",
+  "NOTICE",
   "clippy.toml",
   "rust-toolchain.toml",
 ]

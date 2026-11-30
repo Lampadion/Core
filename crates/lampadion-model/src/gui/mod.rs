@@ -1,13 +1,18 @@
+// SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+// SPDX-License-Identifier: MPL-2.0
+
 use std::sync::Arc;
 
 #[derive(Debug)]
 pub struct IdError(pub String);
 
 fn validate_id(s: &str) -> Result<Arc<str>, IdError> {
-	let ok = s.matches(':').count() == 1
-		&& !s.contains('+')
-		&& s.split(':').all(|p| !p.is_empty());
-	if ok { Ok(s.into()) } else { Err(IdError(format!("bad id: {s}"))) }
+	let ok = s.matches(':').count() == 1 && !s.contains('+') && s.split(':').all(|p| !p.is_empty());
+	if ok {
+		Ok(s.into())
+	} else {
+		Err(IdError(format!("bad id: {s}")))
+	}
 }
 
 macro_rules! id_type {
@@ -19,7 +24,9 @@ macro_rules! id_type {
 			pub fn new(s: impl AsRef<str>) -> Result<Self, IdError> {
 				validate_id(s.as_ref()).map(Self)
 			}
-			pub fn as_str(&self) -> &str { &self.0 }
+			pub fn as_str(&self) -> &str {
+				&self.0
+			}
 		}
 	};
 }

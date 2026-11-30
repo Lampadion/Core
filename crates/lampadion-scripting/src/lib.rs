@@ -1,9 +1,9 @@
-mod modules;
-mod values;
+// SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+// SPDX-License-Identifier: MPL-2.0
+
+mod api;
 mod compiler;
 mod engine;
-mod api;
 mod host;
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
-}
+mod modules;
+mod values;

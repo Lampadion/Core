@@ -1,95 +1,172 @@
+// SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+// SPDX-License-Identifier: MPL-2.0
+
+// Legend: “name“ with “?” (“name?”) just marks optional field for concept, not a ron syntax
+//         The field is optional because it has a default value (empty string, None, false/true or other)
+//
+//         “name” with “~” (“name~”) marks field that extending from its source structure, but unusable in character entries, written only for source context
+
+// Data that can be extracted from ICU does not need to be presented in CharacterEntry
 CharacterEntry(
+	metadata: (
+		case?: None, // Capital, Small, Mixed, None
+		type?: Character, // Letter, Logogram, Ligature, Digraph etc.
+		domain?: None, // Domain(GermanicRunes), Domain(Parthian) etc.
+		modifiers?: [], // ["acute", "circumflex"]
+	),
 	id: "character_entry_identifier",
-	codepoint: 0x0032,
-	character: "",
-	collections: [CollectionIdentifier, CollectionIdentifier],
-	ui: (
-		display_groups: [
-			DisplayGroup(
-				tab: UITabIdentifier,
-				target: DisplayGroupTargetIdentifier,
-			)
-		]
-	),
-	binds: [
-		Mode(Default, [ // Target always active default mode, formerly known as “Fast Keys” in DSL KeyPad
-			Bind(
-				id: "bind_identifier", // Can be used for overwrite existing identified bind in dedicated bind files
-				target_entry: "character_entry_identifier", // Automatically inferred from the entry this bind is in, however, in dedicated bind files, this field is required
-				key: A,
-				modifiers: [ModifierIdentifier], // [RightAlt, LeftAlt, RightControl, LeftControl, RightShift, LeftShift, RightSuper, LeftSuper]
-			),
-		]),
-		Mode(Domain(DomainName), [ // Target activable mode of Domain Input Mode. Example of domain: Domain::GermanicRunes
-			Bind(
-				id: "bind_identifier",
-				target_entry: "character_entry_identifier",
-				key: B,
-				modifiers: [ModifierIdentifier],
-			),
-		]),
-		Mode(IME(IMEName), [ // Target activable mode of IME Mode. Example of IME: IME::Vietnamese, IME::HanyuPinyin
-			Bind(
-				id: "bind_identifier",
-				target_entry: "character_entry_identifier",
-				key: C,
-				modifiers: [ModifierIdentifier],
-			),
-		])
+	// Note: raw id can looks like "namespace:case-type-common_name+modifier+modifier" during process
+	// after handling it will be "namespace:case_type_letter_modifier_modifier"
+	// for example: "germanic_runic:n-rune-m-(elder_futhark:mannaz)" → "germanic_runic:n_rune_m_elder_futhark_mannaz"
+	//              runes has some special data in id, like Subnamespace (Elder Futhark) or Name (Mannaz)
+	//              it equals to locale like “Germanic rune Elder Fuþark Mannaz” (namespace, type, subnamespace, name)
+	//              "latin:c-lig-ae+acute" → "latin:c_lig_ae_acute"
+	// syntax with “-” required for parts separation on raw and handling stage
+	value: Cp(0x0032), // Seq([...]), RawTxt("..."), RefTxt("...")
+	//     Cp(0x01E3),
+	//     Seq([Cp(0x0061), Cp(0x0304)]),
+	//     RawTxt("æ\u{0304}"),
+	//     RefTxt("${latin:capital_ligature_ae}${diacritic:macron}") // RefTxt is a extended version of RawTxt with referencing support
+	//     RefTxt cab contain both of text and references, not only references, RefTxt("a${diacritic:acute}")
+	//     RefTxt("a${diacritic:acute}b${diacritic:macron}") === Text("a") Ref("diacritic:acute") Text("b") Ref("diacritic:macron")
+	repr?: [
+		HtmlCharacterReference(Dec("&#8212;")),
+		HtmlCharacterReference(Hex("&#x2014")),
+		HtmlCharacterReference(Named("&mdash;")),
+		LaTeX(content: Math("..."), packages?: ["..."]),
+		LaTeX(content: Text("..."), packages?: ["..."]),
+		Typst("..."),
+		MsWindowsAltCode("0151", code_pages?: [Windows1250, Windows1251, Windows1253, ...]),
 	],
-	forge: (
-		force_suggest_at_end: false,
-		sequences: [
-			Sequence(
-				sequence: "abc", // Sequence that must be typed in forge mode to access this character
-				shown_sequence: "abc", // Sequence that is shown in GUI
+	collections?: [CollectionIdentifier, CollectionIdentifier],
+	tags?: [
+		Tag("en-US", "tag text", hidden?: false),
+		Tag("en-US", "tag text 2", hidden?: true), // Multiple tag/title at one locale can be set, “hidden” only affects shown in GUI
+		Tag("ru-RU", "текст тега", hidden?: false),
+		Tag("zh-CN", "标签文本", hidden?: false)
+	],
+	titles?: [
+		Title("en-US", "title text", kind?: Default, hidden?: false),
+		Title("en-US", "text", kind?: Preview, hidden?: false),
+		Title("en-US", "another variation of title", kind?: Alternative, hidden?: false),
+		Title("ru-RU", "текст заголовка", kind?: Default, hidden?: false)
+		Title("zh-CN", "标题文本", kind?: Default, hidden?: false)
+		// About kind: if kind: Preview presented, then GUI uses this text for current locale to show as title on the character’s preview panel
+		// If Preview not be set, then it gets first text of current locale with Default kind
+	],
+	locale?: (
+		reference_locale?: "locale_identifier", // use another idenfirier for locale generation, entry with this id does not need to exists, this is just instruction for locale generator
+	),
+	ui?: (
+		display_value?: Cp(0x0032), // Seq([...]) RawTxt("...") RefTxt("...") // UI must show different text than root value
+		display_groups?: [
+			DisplayGroup(
+				tab: UITabIdentifier, // e.g. Compose
+				target: DisplayGroupTargetIdentifier, // e.g Latin
 			)
 		]
 	),
-	library_counter: true,
-	variation_of: Some("character_entry_identifier"), // Optional, for entries with variations, marks this entry as a variation of another entry
-	hidden: false,
-	locale: (
-		reference_locale: "",
-		has_second_name: false,
-		has_letter_locale: false,
+	binds?: [
+		Mode(
+			Default, (
+				list:[ // Target always active default mode, formerly known as “Fast Keys” in DSL KeyPad
+					Bind(
+						id: "bind_identifier", // Can be used for overwrite existing identified bind in dedicated bind files
+						target_entry~: "character_entry_identifier", // Automatically inferred from the entry this bind is in, however, in dedicated bind files, this field is required
+						trigger: Key(Latin("A")), // required
+						//       Key(Cyrillic("Ф"))
+						//       Key(Cyrillic("Л"))
+						//       Key(Hellenic("Ω"))
+						//       Key(Hellenic("Σ"))
+						//       Key(Latin("Left Bracket"))
+						//       Key(Latin("Grave"))
+						//       Key(Latin("1"))
+						//       Key(Cyrillic("Точка"))
+						//       Key(Latin("F1")) // Triggers on F1 only on Latin layouts
+						//       Key(Common("F2")) // Triggers on F2 on every layouts
+						//       All is a ref to logical key, Latin Letter A means Logical key Latin A on keyboard, not a symbol value
+						modifiers?: [ModifierIdentifier], // [RightAlt, LeftAlt, RightControl, LeftControl, RightShift, LeftShift, RightSuper, LeftSuper]
+						state?: [StateIdentifier], // [CapsLock(true || false), NumLock(true || false), ScrollLock(true || false)]
+					),
+				]
+			)
+		),
+		Mode(
+			Domain(DomainName), ( // Target activable mode of Domain Input Mode. Example of domain: Domain::GermanicRunes
+				list: [
+					Bind(
+						id: "bind_identifier",
+						target_entry~: "character_entry_identifier",
+						trigger: Key(Latin("B")),
+						modifiers?: [ModifierIdentifier],
+						state?: [StateIdentifier],
+					),
+				]
+			)
+		),
+		Mode(
+			IME(IMEName), ( // Target activable mode of IME Mode. Example of IME: IME::Vietnamese, IME::HanyuPinyin
+				list: [
+					Bind(
+						id: "bind_identifier",
+						target_entry~: "character_entry_identifier",
+
+						trigger: Key(Latin("C")), // if character non-sequentable it uses common bind system
+						// OR
+						trigger: InputSequence( // if character sequentable (typing several characters triggers IME replacing) it uses textual sequence
+							id: "IME:sequence_identifier",
+							sequence: RawTxt("abc"), // Cp(...) Seq([...]) RefTxt("...")
+							display_sequence?: RawTxt("abc"), // Cp(...) Seq([...]) RefTxt("...")
+						),
+
+						// key and text_trigger cannot be set at once
+						modifiers?: [ModifierIdentifier],
+						state?: [StateIdentifier],
+					),
+				]
+			)
+		),
+		Mode(
+			Compose, (
+				force_suggest_at_end?: false,
+				list: [
+					InputSequence(
+						id: "Compose:sequence_identifier",
+						sequence: RawTxt("abc"), // Cp(...) Seq([...]) RefTxt("...") // Sequence that must be typed in forge (compose) mode to access this character
+						display_sequence?: RawTxt("abc"), // Cp(...) Seq([...]) RefTxt("...") // Sequence that is shown in GUI
+					),
+				]
+			)
+		)
+	],
+	relations?: [
+    Relation(
+			type: VariationOf, // For entries with variations, marks this entry as a variation of another entry
+			target: "character_entry_identifier",
+    ),
+		// enum RelationType {
+		// 		VariationOf,
+		// 		DerivedFrom,
+		// 		ComposedFrom,
+		// 		EquivalentTo,
+		// 		RelatedTo,
+		// }
+	],
+	options?: (
+		count_in_total?: true,
+		hidden?: false, // affects only GUI
+		has_legend?: false, // currently concept of representation not defined
 	),
-	legend: (
-		has_legend: false,
-	),
-	phantoms: [ // Optional, creates phantom “duplicates” with required identifiers and parameters
+	phantoms?: [ // Creates phantom “duplicates” with required identifiers and parameters
 	// Example of use: Creating dedicated entry for IPA character to be added in IPA Domain Input Mode
 		Phantom(
 			id: "character_entry_identifier_phantom",
-			locale: Some(
-				reference_locale: "",
-				has_second_name: false,
-				has_letter_locale: false,
+			overrides: (
+				locale: (...),
+				ui: (...),
+				binds: [...],
 			),
 		)
 	],
 )
 
-CharactersEntry(
-	// Default CharacterEntry fields can be used here
-	codepoints: [0x0032, 0x0033], // Replaces codepoint field, allows multiple codepoints for a single entry
-	characters: ["", ""], // Replaces character field, allows multiple characters for a single entry
-)
-
-TemplateEntry(
-	id_template: "character_entry_identifier_{custom_field_name}",
-	/*
-		Can contain default CharacterEntry fields in root as base for members
-	*/
-	members: [
-		Member(
-			custom_field_name: "abc",
-			codepoint: Some(0x0032),
-			// Other optional fields can be added here, such as “forge”, “ui”, etc.
-		),
-		Member(
-			custom_field_name: "def",
-			codepoint: Some(0x0033),
-		),
-	],
-)

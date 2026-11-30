@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+// SPDX-License-Identifier: MPL-2.0
+
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -62,11 +65,7 @@ impl TabRegistry {
 
 		for t in tabs.values() {
 			if !groups.contains_key(&t.decl.group) {
-				tracing::warn!(
-					"tab {} refers to unknown group {}",
-					t.decl.id.as_str(),
-					t.decl.group.as_str()
-				);
+				tracing::warn!("tab {} refers to unknown group {}", t.decl.id.as_str(), t.decl.group.as_str());
 			}
 		}
 
@@ -76,8 +75,7 @@ impl TabRegistry {
 		let buckets: Vec<(&GroupSpec, Vec<&TabSpec>)> = ordered
 			.into_iter()
 			.map(|g| {
-				let mut items: Vec<&TabSpec> =
-					tabs.values().filter(|t| t.decl.group == g.decl.id).collect();
+				let mut items: Vec<&TabSpec> = tabs.values().filter(|t| t.decl.group == g.decl.id).collect();
 				items.sort_by_key(|t| (t.decl.order, t.decl.id.clone()));
 				(g, items)
 			})

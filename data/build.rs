@@ -1,4 +1,10 @@
-use std::{env, fs, path::{Path, PathBuf}};
+// SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+// SPDX-License-Identifier: MPL-2.0
+
+use std::{
+	env, fs,
+	path::{Path, PathBuf},
+};
 
 fn walk(dir: &Path, root: &Path, out: &mut Vec<PathBuf>) {
 	let Ok(rd) = fs::read_dir(dir) else { return };

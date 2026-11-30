@@ -1,8 +1,11 @@
+// SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+// SPDX-License-Identifier: MPL-2.0
+
 use dioxus::prelude::*;
 use dioxus_html_macro::html;
 
-use crate::shared::icon::Icon;
 use crate::desktop::tabs::{TabEntry, TabRegistry};
+use crate::shared::icon::Icon;
 use lampadion_model::gui::{IconRef, TabId};
 
 #[component]
@@ -41,11 +44,11 @@ pub fn SidebarItem(id: TabId, icon: IconRef, title: String) -> Element {
 			title: "{title}",
 			"data-tab": "{id.as_str()}",
 			onclick: {
-			    let id = id.clone();
-			    move |e| {
-			        e.prevent_default();
-			        active.set(id.clone());
-			    }
+							let id = id.clone();
+							move |e| {
+											e.prevent_default();
+											active.set(id.clone());
+							}
 			},
 			div { class: "sidebar-icon",
 				Icon { icon }
