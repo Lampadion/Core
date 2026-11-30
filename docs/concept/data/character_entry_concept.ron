@@ -135,13 +135,38 @@ CharacterEntry(
 	//     Ref("diacritic:macron")
 
 	repr?: [
-		HtmlCharacterReference(Dec("&#8212;")),
-		HtmlCharacterReference(Hex("&#x2014")),
-		HtmlCharacterReference(Named("&mdash;")),
-		LaTeX(content: Math("..."), packages?: ["..."]),
-		LaTeX(content: Text("..."), packages?: ["..."]),
-		Typst("..."),
-		MsWindowsAltCode("0151", code_pages?: [Windows1250, Windows1251, Windows1253, ...]),
+		Representation(
+			type: HtmlCharacterReference,
+			value: Dec("&#8212;"),
+		),
+		Representation(
+			type: HtmlCharacterReference,
+			value: Hex("&#x2014;"),
+		),
+		Representation(
+			type: HtmlCharacterReference,
+			value: Named("&mdash;"),
+		),
+		Representation(
+			type: LaTeX,
+			value: Math("..."),
+			packages?: [],
+		),
+		Representation(
+			type: LaTeX,
+			value: Text("..."),
+			packages?: [],
+		),
+		Representation(
+			type: Typst,
+			value: "...",
+			packages?: [],
+		),
+		Representation(
+			type: MsWindowsAltCode,
+			value: "0151",
+			code_pages?: [Windows1250, Windows1251, Windows1253, ...],
+		),
 	],
 
 	// -------------------------------------------------------------------------
@@ -458,6 +483,15 @@ CharacterEntry(
 						// shown in the GUI.
 						//
 						display_sequence?: RawTxt("abc"),
+
+						// Difference example of sequence and display sequence:
+						//
+						// sequence: RefTxt("${latin:c_let_a}${diacritic:acute}")
+						//   → Á
+						//     two characters, but appears as a single character
+						// display_sequence: RefTxt("${latin:c_let_a}${dotted_circle}${diacritic:acute}")
+						//   → A◌́
+						//     three characters, but now the “acute accent” appears as separate character for GUI
 					),
 				]
 			)
@@ -538,6 +572,6 @@ PhantomEntry(
 	overrides: (
 		locale: (...),
 		ui: (...),
-		binds: [...],
+		input: [...],
 	),
 )
