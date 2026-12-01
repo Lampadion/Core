@@ -17,6 +17,7 @@ lampadion-styles.workspace = true
 dioxus.workspace = true
 dioxus-html-macro.workspace = true
 gloo-net = { workspace = true, optional = true }
+gloo-timers = { version = "0.3", features = ["futures"], optional = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 tokio = { workspace = true, features = ["time"] }
@@ -25,4 +26,4 @@ tokio = { workspace = true, features = ["time"] }
 workspace = true
 
 [features]
-website = ["dep:gloo-net"]
+website = ["dep:gloo-net", "dep:gloo-timers"]

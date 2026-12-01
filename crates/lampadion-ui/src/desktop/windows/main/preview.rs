@@ -6,7 +6,7 @@ use dioxus::prelude::*;
 use super::{DesktopApplicationLayout, MainWindowActions, use_window_context};
 use crate::desktop::shared::controls::WindowControls;
 use crate::shared::ScopedStyle;
-use lampadion_styles::desktop::WINDOW_MAIN;
+use lampadion_styles::desktop::UI_MAIN;
 
 #[derive(Props, Clone, PartialEq)]
 pub struct DesktopApplicationPreviewProps {
@@ -21,12 +21,12 @@ pub fn DesktopApplicationPreview(props: DesktopApplicationPreviewProps) -> Eleme
 	use_window_context();
 
 	rsx! {
-		ScopedStyle { sheet: &WINDOW_MAIN }
+					ScopedStyle { sheet: &UI_MAIN }
 
-		article {
-			class: "desktop-application-preview desktop-application-preview--main-window",
-			"aria-label": "Предпросмотр окна Lampadion",
-			DesktopApplicationLayout {}
-		}
+					article {
+									class: "desktop-application-preview desktop-application-preview--main-window",
+									"aria-label": "Предпросмотр окна Lampadion",
+									DesktopApplicationLayout {}
+					}
 	}
 }

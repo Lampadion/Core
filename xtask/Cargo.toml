@@ -12,6 +12,8 @@ repository.workspace = true
 
 [dependencies]
 svg-to-icons = "0.3.0"
+grass.workspace = true
+lampadion-hot-reload.workspace = true
 
 [lints]
 workspace = true

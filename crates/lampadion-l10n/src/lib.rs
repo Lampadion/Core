@@ -103,16 +103,117 @@ mod dev_runtime {
 	}
 }
 
+#[cfg(all(debug_assertions, target_arch = "wasm32"))]
+mod web_dev_runtime {
+	use std::collections::BTreeMap;
+	use std::sync::atomic::{AtomicU64, Ordering};
+	use std::sync::{OnceLock, RwLock};
+
+	use super::{EmbeddedLocale, embedded};
+
+	static REVISION: AtomicU64 = AtomicU64::new(1);
+	static LIVE_LOCALES: OnceLock<RwLock<Option<&'static [EmbeddedLocale]>>> = OnceLock::new();
+	static LAST_SNAPSHOT: OnceLock<RwLock<String>> = OnceLock::new();
+
+	fn store() -> &'static RwLock<Option<&'static [EmbeddedLocale]>> {
+		LIVE_LOCALES.get_or_init(|| RwLock::new(None))
+	}
+
+	pub fn all_locales() -> &'static [EmbeddedLocale] {
+		if let Some(live) = *store().read().unwrap() {
+			live
+		} else {
+			embedded::all_locales()
+		}
+	}
+
+	pub fn current_revision() -> u64 {
+		REVISION.load(Ordering::Acquire)
+	}
+
+	pub async fn poll_updates() -> bool {
+		let Ok(resp) = gloo_net::http::Request::get("/dev-locales/index.tsv").send().await else {
+			return false;
+		};
+		if !resp.ok() {
+			return false;
+		}
+		let Ok(index_text) = resp.text().await else {
+			return false;
+		};
+
+		let mut map: BTreeMap<String, Vec<String>> = BTreeMap::new();
+		let mut snapshot = String::new();
+
+		for line in index_text.lines() {
+			let Some((lang_id, rel_path)) = line.split_once('\t') else {
+				continue;
+			};
+			let url = format!("/dev-locales/{rel_path}");
+			let Ok(file_resp) = gloo_net::http::Request::get(&url).send().await else {
+				continue;
+			};
+			if !file_resp.ok() {
+				continue;
+			}
+			let Ok(content) = file_resp.text().await else {
+				continue;
+			};
+
+			snapshot.push_str(lang_id);
+			snapshot.push(':');
+			snapshot.push_str(&content);
+			snapshot.push('\0');
+
+			map.entry(lang_id.to_string()).or_default().push(content);
+		}
+
+		let snap_lock = LAST_SNAPSHOT.get_or_init(|| RwLock::new(String::new()));
+		if *snap_lock.read().unwrap() == snapshot {
+			return false;
+		}
+		*snap_lock.write().unwrap() = snapshot;
+
+		let mut result = Vec::with_capacity(map.len());
+		for (lang_id, files) in map {
+			let mut sources = Vec::with_capacity(files.len());
+			for content in files {
+				sources.push(&*Box::leak(content.into_boxed_str()));
+			}
+			result.push(EmbeddedLocale {
+				lang_id: Box::leak(lang_id.into_boxed_str()),
+				sources: Box::leak(sources.into_boxed_slice()),
+			});
+		}
+
+		let leaked_slice: &'static [EmbeddedLocale] = Box::leak(result.into_boxed_slice());
+		*store().write().unwrap() = Some(leaked_slice);
+		REVISION.fetch_add(1, Ordering::Release);
+		true
+	}
+}
+
 #[cfg(all(debug_assertions, not(target_arch = "wasm32")))]
 pub use dev_runtime::current_revision;
 
+#[cfg(all(debug_assertions, target_arch = "wasm32"))]
+pub use web_dev_runtime::{current_revision, poll_updates};
+
 pub fn all_locales() -> impl AsRef<[EmbeddedLocale]> {
-	#[cfg(not(all(debug_assertions, not(target_arch = "wasm32"))))]
+	#[cfg(all(not(debug_assertions), not(target_arch = "wasm32")))]
 	{
 		embedded::all_locales()
 	}
 	#[cfg(all(debug_assertions, not(target_arch = "wasm32")))]
 	{
 		dev_runtime::all_locales()
+	}
+	#[cfg(all(debug_assertions, target_arch = "wasm32"))]
+	{
+		web_dev_runtime::all_locales()
+	}
+	#[cfg(all(not(debug_assertions), target_arch = "wasm32"))]
+	{
+		embedded::all_locales()
 	}
 }

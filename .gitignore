@@ -63,3 +63,7 @@ THIRD-PARTY-LICENSES.html
 **/fuzz/coverage/
 *.cdx.xml
 *.cdx.json
+
+apps/lampadion-website/public/dev-styles/
+apps/lampadion-website/public/dev-locales/
+apps/lampadion-website/public/dev-data/

@@ -4,8 +4,8 @@
 use crate::runtime::{context::AppContext, window_manager};
 use crate::windows::WindowKind;
 use crate::windows::common::{base_config, frameless};
-use lampadion_styles::desktop::WINDOW_MAIN;
-use lampadion_styles::shared::RESET;
+use lampadion_styles::desktop::{UI_MAIN, WINDOW_MAIN};
+use lampadion_styles::shared::UI_RESET;
 use lampadion_ui::desktop::shared::controls::WindowControls;
 use lampadion_ui::desktop::windows::main::{DesktopApplicationLayout, MainWindowActions, use_window_context};
 use lampadion_ui::shared::ScopedStyle;
@@ -76,8 +76,9 @@ pub fn Root() -> Element {
 	use_window_context();
 
 	rsx! {
-		ScopedStyle { sheet: &RESET }
-		ScopedStyle { sheet: &WINDOW_MAIN }
-		DesktopApplicationLayout {}
+					ScopedStyle { sheet: &UI_RESET }
+					ScopedStyle { sheet: &WINDOW_MAIN }
+					ScopedStyle { sheet: &UI_MAIN }
+					DesktopApplicationLayout {}
 	}
 }

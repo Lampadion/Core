@@ -65,12 +65,47 @@ pub fn ScopedStyle(sheet: &'static StyleSheet) -> Element {
 		.get(&sheet_ptr)
 		.is_some_and(|entry| entry.owner_id == instance_id);
 
-	if is_owner {
-		let css = sheet.as_str();
-		rsx! {
-			style { {css} }
+	#[cfg(all(debug_assertions, target_arch = "wasm32", feature = "website"))]
+	let mut live_css = use_signal(|| Option::<String>::None);
+
+	#[cfg(all(debug_assertions, target_arch = "wasm32", feature = "website"))]
+	use_future(move || async move {
+		let url = sheet.dev_url();
+		loop {
+			gloo_timers::future::TimeoutFuture::new(300).await;
+
+			let am_i_owner = STYLE_REGISTRY
+				.read()
+				.get(&sheet_ptr)
+				.is_some_and(|entry| entry.owner_id == instance_id);
+
+			if !am_i_owner {
+				continue;
+			}
+
+			if let Ok(resp) = gloo_net::http::Request::get(url).send().await
+				&& resp.ok()
+				&& let Ok(text) = resp.text().await
+				&& live_css.peek().as_deref() != Some(text.as_str())
+			{
+				live_css.set(Some(text));
+			}
 		}
-	} else {
-		rsx! {}
+	});
+
+	if !is_owner {
+		return rsx! {};
+	}
+
+	#[cfg(all(debug_assertions, target_arch = "wasm32", feature = "website"))]
+	if let Some(ref css) = *live_css.read() {
+		return rsx! {
+			style { "{css}" }
+		};
+	}
+
+	let css = sheet.as_str();
+	rsx! {
+		style { {css} }
 	}
 }

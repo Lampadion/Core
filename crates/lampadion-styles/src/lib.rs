@@ -62,22 +62,32 @@ mod dev_runtime {
 #[cfg(all(debug_assertions, not(target_arch = "wasm32")))]
 pub use dev_runtime::current_revision;
 
-pub struct StyleSheet(
-	#[cfg(not(all(debug_assertions, not(target_arch = "wasm32"))))] &'static str,
-	#[cfg(all(debug_assertions, not(target_arch = "wasm32")))] dev_runtime::DevSheet,
-);
+pub struct StyleSheet {
+	#[cfg(not(all(debug_assertions, not(target_arch = "wasm32"))))]
+	css: &'static str,
+	#[cfg(all(debug_assertions, not(target_arch = "wasm32")))]
+	dev: dev_runtime::DevSheet,
+	#[cfg(all(debug_assertions, target_arch = "wasm32"))]
+	dev_url: &'static str,
+}
 
 impl StyleSheet {
 	#[inline]
 	pub fn as_str(&self) -> &'static str {
 		#[cfg(not(all(debug_assertions, not(target_arch = "wasm32"))))]
 		{
-			self.0
+			self.css
 		}
 		#[cfg(all(debug_assertions, not(target_arch = "wasm32")))]
 		{
-			self.0.get()
+			self.dev.get()
 		}
+	}
+
+	#[cfg(all(debug_assertions, target_arch = "wasm32"))]
+	#[inline]
+	pub const fn dev_url(&self) -> &'static str {
+		self.dev_url
 	}
 }
 
@@ -106,17 +116,31 @@ impl fmt::Display for StyleSheet {
 	}
 }
 
-#[cfg(not(all(debug_assertions, not(target_arch = "wasm32"))))]
-macro_rules! scss {
-	($name:ident, $path:literal) => {
-		pub static $name: crate::StyleSheet = crate::StyleSheet(include_str!(concat!(env!("OUT_DIR"), "/", $path, ".css")));
-	};
-}
-
 #[cfg(all(debug_assertions, not(target_arch = "wasm32")))]
 macro_rules! scss {
 	($name:ident, $path:literal) => {
-		pub static $name: crate::StyleSheet = crate::StyleSheet(crate::dev_runtime::DevSheet::new($path));
+		pub static $name: crate::StyleSheet = crate::StyleSheet {
+			dev: crate::dev_runtime::DevSheet::new($path),
+		};
+	};
+}
+
+#[cfg(all(debug_assertions, target_arch = "wasm32"))]
+macro_rules! scss {
+	($name:ident, $path:literal) => {
+		pub static $name: crate::StyleSheet = crate::StyleSheet {
+			css: include_str!(concat!(env!("OUT_DIR"), "/", $path, ".css")),
+			dev_url: concat!("/dev-styles/", $path, ".css"),
+		};
+	};
+}
+
+#[cfg(not(debug_assertions))]
+macro_rules! scss {
+	($name:ident, $path:literal) => {
+		pub static $name: crate::StyleSheet = crate::StyleSheet {
+			css: include_str!(concat!(env!("OUT_DIR"), "/", $path, ".css")),
+		};
 	};
 }
 

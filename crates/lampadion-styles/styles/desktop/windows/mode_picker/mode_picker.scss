@@ -1,22 +1,9 @@
 // SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
 // SPDX-License-Identifier: MPL-2.0
 
-@use "../../../kit" as *;
+@use "../../../kit/abstracts" as *;
 
 @use "../../../kit/components/titlebar";
-
-html, body, #main {
-    background: transparent !important;
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-}
-
-html {
-	font-size: 12pt;
-	line-height: 1.5;
-	-webkit-text-size-adjust: 100%;
-}
 
 #desktop-application__mode-picker-window-root {
 	padding: 1.25rem;
