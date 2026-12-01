@@ -5,7 +5,7 @@ use dioxus::prelude::*;
 use dioxus_html_macro::html;
 
 use crate::desktop::tabs::{TabEntry, TabRegistry};
-use crate::shared::icon::Icon;
+use crate::shared::Icon;
 use lampadion_model::gui::{IconRef, TabId};
 
 #[component]

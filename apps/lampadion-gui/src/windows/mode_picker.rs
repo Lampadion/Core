@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: MPL-2.0
 
 use crate::windows::common::{base_config, frameless};
-use lampadion_assets::styles::{RESET, WINDOW_MODE_PICKER};
+use lampadion_styles::desktop::WINDOW_MODE_PICKER;
+use lampadion_styles::shared::RESET;
 use lampadion_ui::desktop::shared::controls::WindowControls;
 use lampadion_ui::desktop::windows::mode_picker::DesktopModePickerLayout;
+use lampadion_ui::shared::ScopedStyle;
 
 use dioxus::desktop::{Config, LogicalSize, use_window};
 use dioxus::prelude::*;
@@ -47,8 +49,8 @@ pub fn Root() -> Element {
 	});
 
 	rsx! {
-		document::Stylesheet { href: RESET }
-		document::Stylesheet { href: WINDOW_MODE_PICKER }
+		ScopedStyle { sheet: &RESET }
+		ScopedStyle { sheet: &WINDOW_MODE_PICKER }
 		DesktopModePickerLayout {}
 	}
 }

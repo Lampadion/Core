@@ -23,6 +23,7 @@ lampadion-config = { path = "crates/lampadion-config" }
 lampadion-db = { path = "crates/lampadion-db" }
 lampadion-encoding = { path = "crates/lampadion-encoding" }
 lampadion-extensions = { path = "crates/lampadion-extensions" }
+lampadion-hot-reload = { path = "crates/lampadion-hot-reload" }
 lampadion-ipc = { path = "crates/lampadion-ipc" }
 lampadion-keyboard = { path = "crates/lampadion-keyboard", default-features = false }
 lampadion-layout = { path = "crates/lampadion-layout" }
@@ -30,6 +31,7 @@ lampadion-model = { path = "crates/lampadion-model" }
 lampadion-modes = { path = "crates/lampadion-modes" }
 lampadion-scripting = { path = "crates/lampadion-scripting" }
 lampadion-search = { path = "crates/lampadion-search" }
+lampadion-styles = { path = "crates/lampadion-styles" }
 lampadion-ui = { path = "crates/lampadion-ui" }
 lampadion-unicode = { path = "crates/lampadion-unicode" }
 lampadion-l10n = { path = "crates/lampadion-l10n" }
@@ -42,6 +44,7 @@ imekit = "0.2.3" # For IME: forge, vietnamese, pinyin etc.
 # Data
 serde = { version = "1.0.229", features = ["derive"] }
 ron = "0.12.3"
+rkyv = "0.8.18"
 # Localization
 fluent-bundle = "0.16.0"
 fluent-langneg = "0.14.2"
@@ -49,9 +52,16 @@ unic-langid = "0.9.6"
 # Scripting
 rune = "0.14.2"
 # GUI
-dioxus = { version = "0.7.10", features = [] }
+dioxus = { version = "0.7.10" }
 dioxus-html-macro = "0.3.0"
 dioxus-i18n = "0.6.0"
+# Async
+tokio = "1.54.1"
+# CSS
+grass = "0.13"
+
+# Watcher, может пригодиться для горячих перезагрузок модов
+notify = "9.0.0"
 
 gloo-timers = { version = "0.4.1", features = ["futures"] }
 gloo-net = { version = "0.8.0" }

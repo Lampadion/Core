@@ -18,3 +18,5 @@ fn main() {
 		.with_context(ctx)
 		.launch(first.root());
 }
+
+// ПЕРЕВЕСТИ ПРИЛОЖЕНИЕ НА DIOXUS NATIVE + 0.8

@@ -6,6 +6,9 @@
 @use "../../../kit/components/titlebar";
 @use "components/sidebar";
 
+// НЕ ЗАБЫТЬ РАЗДЕЛИТЬ НА ОКОННЫЙ И ИНТЕРФЕЙСНЫЙ СТИЛИ, ВЫНЕСТИ HTML, BODY, #MAIN В ОКОННЫЙ СТИЛЬ, А ВСЕ ОСТАЛЬНОЕ В ИНТЕРФЕЙСНЫЙ
+// ЧТО БЫ ОКОННЫЕ СТИЛИ НЕ ПОПАЛИ НА ВЕБСАЙТ
+
 html, body, #main {
     background: transparent !important;
     width: 100vw;

@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: MPL-2.0
 
 use crate::windows::common::{base_config, frameless};
-use lampadion_assets::styles::{RESET, WINDOW_INPUT_HINT};
+use lampadion_styles::desktop::WINDOW_INPUT_HINT;
+use lampadion_styles::shared::RESET;
 use lampadion_ui::desktop::windows::input_hint::DekstopInputHintLayout;
+use lampadion_ui::shared::ScopedStyle;
 
 use dioxus::desktop::{Config, LogicalSize, use_window};
 use dioxus::prelude::*;
@@ -20,8 +22,8 @@ pub fn config() -> Config {
 #[component]
 pub fn Root() -> Element {
 	rsx! {
-		document::Stylesheet { href: RESET }
-		document::Stylesheet { href: WINDOW_INPUT_HINT }
+		ScopedStyle { sheet: &RESET }
+		ScopedStyle { sheet: &WINDOW_INPUT_HINT }
 		DekstopInputHintLayout {}
 	}
 }

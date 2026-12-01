@@ -14,9 +14,13 @@ repository.workspace = true
 data.workspace = true
 lampadion-assets.workspace = true
 lampadion-model.workspace = true
+lampadion-styles.workspace = true
 dioxus.workspace = true
 dioxus-html-macro.workspace = true
 gloo-net = { workspace = true, optional = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+tokio = { workspace = true, features = ["time"] }
 
 [lints]
 workspace = true

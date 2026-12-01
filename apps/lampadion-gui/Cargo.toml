@@ -17,17 +17,19 @@ path = "src/main.rs"
 [dependencies]
 lampadion-assets.workspace = true
 lampadion-ipc.workspace = true
+lampadion-styles = { workspace = true, features = ["desktop"] }
 lampadion-model.workspace = true
 lampadion-ui.workspace = true
-dioxus = { workspace = true, features = ["desktop"] }
+dioxus = { workspace = true, features = ["native"] }
 dioxus-html-macro.workspace = true
 gloo-timers = { workspace = true, features = ["futures"] }
 
 [features]
-default = ["desktop"]
-web = ["dioxus/web"]
-desktop = ["dioxus/desktop"]
-mobile = ["dioxus/mobile"]
+default = ["native"]
+native = ["dioxus/native"]
+# web = ["dioxus/web"]
+# desktop = ["dioxus/desktop"]
+# mobile = ["dioxus/mobile"]
 
 [lints]
 workspace = true

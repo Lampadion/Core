@@ -231,9 +231,6 @@ CharacterEntry(
 	// - Alternative:
 	//   An alternative title or name.
 	//
-	// - Meaning:
-	//   A meaning of current character or character’s title.
-	//
 	// GUI title selection:
 	// If a Preview title exists for the current locale, it is used as the
 	// title in the character preview panel.
@@ -696,4 +693,9 @@ PhantomEntry(
 
 	Это так же устранит ненужные ветвления логики, когда на каком-то языка необходимо как-то иначе оформить паттерн для конкретной письменности
 
+*/
+
+/*
+	Рассмотреть rkyv для предкомпиляции встроенной библиотеки
+	Подумать над совместимостью rkyv и локализацией символов через моды
 */
