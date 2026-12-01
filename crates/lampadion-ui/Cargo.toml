@@ -11,7 +11,6 @@ homepage.workspace = true
 repository.workspace = true
 
 [dependencies]
-data.workspace = true
 lampadion-assets.workspace = true
 lampadion-model.workspace = true
 lampadion-styles.workspace = true
@@ -26,4 +25,4 @@ tokio = { workspace = true, features = ["time"] }
 workspace = true
 
 [features]
-website = ["data/web-assets", "dep:gloo-net"]
+website = ["dep:gloo-net"]

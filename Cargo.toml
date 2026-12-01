@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/*", "apps/*", "xtask", "data"]
+members = ["crates/*", "apps/*", "xtask"]
 resolver = "3"
 
 [workspace.package]
@@ -8,8 +8,14 @@ edition = "2024"
 rust-version = "1.94"
 authors = ["Yalla Nkardaz"]
 license = "MPL-2.0"
-categories = []
-keywords = []
+categories = ["internationalization", "text-processing"]
+keywords = [
+  "unicode",
+  "input-method",
+  "ime",
+  "keyboard",
+  "character-composition",
+]
 homepage = "https://github.com/Lampadion"
 repository = "https://github.com/Lampadion/Core"
 
@@ -35,7 +41,6 @@ lampadion-styles = { path = "crates/lampadion-styles" }
 lampadion-ui = { path = "crates/lampadion-ui" }
 lampadion-unicode = { path = "crates/lampadion-unicode" }
 lampadion-l10n = { path = "crates/lampadion-l10n" }
-data = { path = "data" }
 # Unicode
 icu = { version = "2.4.0", features = ["compiled_data", "serde", "sync"] }
 # Input
