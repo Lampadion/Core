@@ -48,6 +48,7 @@ rkyv = "0.8.18"
 # Localization
 fluent-bundle = "0.16.0"
 fluent-langneg = "0.14.2"
+fluent-syntax = "0.12.0"
 unic-langid = "0.9.6"
 # Scripting
 rune = "0.14.2"
