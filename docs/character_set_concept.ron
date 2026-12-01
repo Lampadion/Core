@@ -1,0 +1,345 @@
+// SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+// SPDX-License-Identifier: MPL-2.0
+//
+// Revision 2 2026/12/01
+//
+//
+// Concept of a character set. This concept is used to define the structure
+// and properties of a character set, including its metadata, dependencies,
+// identifier schema, merge policy, defaults, validation rules, logical groups,
+// and entries.
+//
+//
+// =============================================================================
+// CharacterSet
+// =============================================================================
+//
+// A CharacterSet groups character entry definitions into a single loadable
+// unit. It provides:
+//
+// - Inherited defaults for all entries in the file.
+// - An identifier schema for parsing raw identifiers.
+// - Declarative merge policy for defaults and overrides.
+// - Dependency declarations on other sets.
+// - Validation rules applied at load time.
+// - Logical grouping independent of UI display groups.
+//
+// A CharacterSet may or may not be associated with a namespace. Sets that
+// group unrelated characters (e.g. punctuation, common diacritics) may omit
+// the namespace entirely.
+//
+// The set of entry types accepted inside `entries` is defined by the entry
+// schema and may be extended in future revisions; this document does not
+// enumerate them exhaustively.
+//
+// =============================================================================
+// General conventions
+// =============================================================================
+//
+// Optional fields:
+// A field marked with “?” is conceptually optional. This notation is for
+// documentation purposes only and is not part of RON syntax.
+//
+// A field is considered optional when it has a default value.
+//
+// =============================================================================
+
+CharacterSet(
+
+	// -------------------------------------------------------------------------
+	// Metadata
+	// -------------------------------------------------------------------------
+	metadata: (
+		// Unique identifier of the set. Must follow the form
+		// “character_set:<name>”. Validated at load time.
+		id: "germanic_runic",
+
+		// The namespace shared by entries in this set.
+		//
+		// Optional: sets that group unrelated characters may omit it.
+		// If omitted and `id_schema.allow_implicit_namespace` is true,
+		// `implicit_namespace` must be provided instead.
+		namespace?: Some("germanic_runic"),
+
+		// Display priority in the UI. Within the same dependency level,
+		// lower values are shown first. Ties are broken lexicographically
+		// by `metadata.id` for determinism.
+		ui_order: 10,
+
+		// Optional domain key used by the locale subsystem to select
+		// domain-specific Fluent templates. Interpretation of this key
+		// belongs entirely to the Fluent side; CharacterSet does not
+		// define patterns or variables here.
+		locale_domain?: Some("runic"),
+	),
+
+	// -------------------------------------------------------------------------
+	// Dependencies
+	// -------------------------------------------------------------------------
+	//
+	// Declares what this set depends on. Dependencies are resolved before
+	// this set is loaded. Cyclic dependencies are a validation error.
+	//
+	requires: (
+		// Sets whose entry definitions must be available for resolving
+		// RefTxt references and Relation targets.
+		entries?: [
+			"common_diacritics",
+			"punctuation_basic",
+		],
+
+		// UI tabs and display groups that must be registered before this set
+		// can reference them via `ui.display_groups`.
+		ui_groups?: [
+			"Domains",
+		],
+	),
+
+	// -------------------------------------------------------------------------
+	// Identifier schema
+	// -------------------------------------------------------------------------
+	//
+	// Describes how raw identifiers in this file are parsed and validated.
+	//
+	// Raw identifiers follow the general form from CharacterEntry:
+	//     “namespace:case-type-common_name+modifier+modifier”
+	//
+	// The schema below describes the hyphen-separated segments between the
+	// namespace and the “+”-separated modifiers.
+	//
+	// Domain(n) denotes an n-th level subdomain segment. It is used instead
+	// of dedicated segment variants so that arbitrary nesting depth can be
+	// expressed without introducing new enum variants per level.
+	//
+	id_schema: CharacterIdSchema(
+		segments: [
+			Required(Case),          // n
+			Required(Type),          // rune
+			Required(CommonName),    // m
+			Optional(Domain(2)),     // elder_futhark
+			Optional(Name),          // mannaz
+		],
+
+		// Modifiers introduced with “+”. If `allowed` is None, any identifier
+		// is accepted; otherwise the loader rejects unknown modifiers.
+		modifiers?: (
+			allowed?: Some([
+				Acute,
+				Macron,
+				Reversed,
+				Inverted,
+			]),
+			max_count?: Some(3),
+		),
+	),
+
+	// -------------------------------------------------------------------------
+	// Merge policy
+	// -------------------------------------------------------------------------
+	//
+	// Declares how `defaults` are combined with per-entry values, and how
+	// `Phantom.overrides` are combined with the source CharacterEntry.
+	//
+	// Making this explicit avoids relying on undocumented conventions and
+	// makes the behavior predictable across sets and mods.
+	//
+	merge_policy: (
+		// Collections are set-unioned, preserving first-seen order.
+		collections?: Union,
+
+		// UI merge behavior.
+		ui?: (
+			// Style fields are recursively merged (field by field).
+			style?: DeepMerge,
+
+			// Display groups are unioned by (tab, target); duplicates collapse.
+			display_groups?: UnionByKey(tab, target),
+		),
+
+		// Input merge behavior.
+		//
+		// Replace: entries fully replace the default input.
+		// Append:  entries are appended after defaults.
+		// MergeByModeKind: defaults and entries are merged per Mode kind.
+		//
+		// Replace is the safe default, since mixing default and domain modes
+		// can produce unexpected bindings.
+		input?: Replace,
+
+		// Representations are never inherited: a Representation is tied to a
+		// concrete character value and must be declared per entry.
+		repr?: Replace,
+
+		// Relations are never inherited: otherwise every entry in a set would
+		// inherit the same relations.
+		relations?: Replace,
+	),
+
+	// -------------------------------------------------------------------------
+	// Defaults
+	// -------------------------------------------------------------------------
+	//
+	// Values inherited by every entry in this file, unless overridden
+	// locally. See `merge_policy` for how each field is merged.
+	//
+	defaults: (
+		collections?: [
+			"runes",
+			"historical_scripts",
+		],
+
+		ui?: (
+			style?: (
+				font_family?: Some("Noto Sans Runic"),
+			),
+			display_groups?: [
+				DisplayGroup(
+					tab: "Domains",
+					target: "Domain: Runic",
+				),
+			],
+		),
+
+		// When set, bare `Bind` and `InputSequence` items in an entry’s
+		// `input` list (i.e. items not wrapped in `Mode(...)`) are wrapped
+		// into `Mode(default_input_mode, ...)`.
+		//
+		// Explicit `Mode(...)` items in an entry are left untouched.
+		//
+		// This allows entries to declare only their bindings:
+		//     input: [Bind(id: "ef_mannaz", trigger: Key(Latin("M")))]
+		// instead of repeating the Mode wrapper for every entry.
+		//
+		default_input_mode?: Some(Domain(GermanicRunes)),
+	),
+
+	// -------------------------------------------------------------------------
+	// Validation
+	// -------------------------------------------------------------------------
+	//
+	// Rules applied at load time. Rules may be relaxed for draft sets.
+	//
+	validation: (
+		// How to handle unresolved Relation targets.
+		// Strict: reject the set.
+		// Warn:   log a warning and continue.
+		// Ignore: silently accept.
+		resolve_relations?: Strict,
+
+		// How to handle unresolved RefTxt references.
+		resolve_refs?: Strict,
+
+		// If set, every entry’s `value` must fall within this codepoint range.
+		// Useful for script-specific sets.
+		value_range?: Some((0x16A0, 0x16FF)),
+
+		// If true, entries that omit `value` automatically receive the
+		// codepoint at their position within `value_range`.
+		//
+		// The n-th entry without an explicit `value` (counting only such
+		// entries, in declaration order) receives `value_range.start + n`.
+		//
+		// Requires `value_range` to be set. If `value_range` is absent or
+		// the derived codepoint exceeds `value_range.end`, the set fails
+		// validation.
+		//
+		// Useful for contiguous script blocks (e.g. runic, ogham) where
+		// declaration order matches codepoint order and repeating `value`
+		// on every entry is redundant.
+		//
+		// Explicit `value` on an entry always takes precedence and does not
+		// advance the implicit counter.
+		//
+		implicit_value_from_range?: false,
+
+		// Reject entries whose qualifiers or aliases collide with another
+		// entry in the same set.
+		check_qualifier_collisions?: true,
+
+		// How to handle input bindings that conflict within this set.
+		// Conflicts across sets are handled by the global input resolver.
+		check_input_conflicts?: Warn,
+	),
+
+	// -------------------------------------------------------------------------
+	// Logical groups
+	// -------------------------------------------------------------------------
+	//
+	// Logical groups organize entries independently of UI display groups.
+	// They are used for search, locale generation, and ordering, and may be
+	// mapped to UI display groups separately.
+	//
+	groups?: [
+		Group(
+			id: "elder-futhark",
+			order: 10,
+		),
+		Group(
+			id: "younger-futhark",
+			order: 20,
+		),
+	],
+
+	// -------------------------------------------------------------------------
+	// Entries
+	// -------------------------------------------------------------------------
+	//
+	// The order of items in this array determines the default display order
+	// in the GUI, subject to `display_order` (below).
+	//
+	// Accepted item types are defined by the entry schema. The examples below
+	// illustrate representative forms and are not an exhaustive list.
+	//
+	display_order?: Manual, // Manual | Alphabetical | ByIdSchema | ByCodepoint
+
+	entries: [
+
+		// A regular character entry.
+		//
+		// The namespace “germanic_runic:” and the domain segment “elder_futhark”
+		// are resolved from the set metadata and id_schema.
+		//
+		// The `input` item is a bare `Bind`, which is wrapped into
+		// `Mode(default_input_mode, ...)` at load time.
+		//
+		CharacterEntry(
+			id: "n-rune-f-elder_futhark-mannaz",
+			value: Cp(0x16D7),
+			group?: Some("elder-futhark"),
+			input: [
+				Bind(id: "ef_mannaz", trigger: Key(Latin("M"))),
+			],
+		),
+
+		// A phantom entry that exposes an existing character in a different
+		// input context. `overrides` uses the same merge policy as `defaults`.
+		//
+		// `overrides.input` must contain at least one Mode when
+		// `validation.require_phantom_input` is true.
+		//
+		PhantomEntry(
+			id: "ipa:n-sym-dental_click",
+			of: "punctuation:n-sym-vertical_bar",
+			merge?: Replace, // Replace | DeepMerge
+			overrides: (
+				ui: (
+					display_groups: [
+						DisplayGroup(tab: "IPA", target: "Clicks"),
+					],
+				),
+				input: [
+					Mode(
+						Domain("IPA"), (
+							list: [
+								Bind(
+									id: "ipa_dental_click",
+									trigger: Key(Latin("Pipe")),
+								),
+							]
+						)
+					),
+				],
+			),
+		),
+	],
+)

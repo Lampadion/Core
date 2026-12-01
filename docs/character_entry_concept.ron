@@ -3,6 +3,13 @@
 //
 // Revision 3 2026/11/30
 //
+//
+// Concept of a character entry in a character set. This concept is used to define
+// the structure and properties of individual characters within a character set,
+// including their metadata, representations, input bindings, and relationships
+// to other characters.
+//
+//
 // =============================================================================
 // General conventions
 // =============================================================================
@@ -318,8 +325,8 @@ CharacterEntry(
 		//
 		display_groups?: [
 			DisplayGroup(
-				tab: UITabIdentifier, // e.g. Compose
-				target: DisplayGroupTargetIdentifier, // e.g Latin
+				tab: "ui-tab-identifier", // e.g. Compose
+				target: "display-group-target-identifier", // e.g Latin
 			)
 		],
 	),
