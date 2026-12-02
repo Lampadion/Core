@@ -5,7 +5,6 @@ CharacterSet(
 		id: "latin_basic_az",
 		namespace: "latin",
 		ui_order: 10,
-		locale_domain: "latin",
 	),
 
 	id_schema: CharacterIdSchema(
@@ -35,8 +34,8 @@ CharacterSet(
 		ui?: (
 			display_groups?: [
 				DisplayGroup(
-					tab: "Latin",
-					target: "Basic Letters",
+					tab: "latin",
+					target: "basic_letters",
 				),
 			],
 		),

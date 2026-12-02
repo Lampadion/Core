@@ -39,7 +39,11 @@ CharacterEntry(
 		case?: None, // Capital, Small, Mixed, None
 		type?: None, // Character, Symbol, Letter, Logogram, Ligature, Digraph etc.
 		name?: None, // “ae” “mannaz”
-		subdomain?: None, // “elder_futhark”
+		domain?: [],
+		// [
+		// 	DomainLevel(1, "germanic_runic"),
+		// 	DomainLevel(2, "elder_futhark")
+		// ]
 		copy_number?: None,   // 1, 2: «regulus-2»
 		qualifiers?: [],      // ["white"], ["reversed"], ["red"] (beforeType и beforeLetter)
 		aliases?: [],         // ["vapor"]: additional names of one character (tagAdditive)
@@ -187,7 +191,7 @@ CharacterEntry(
 	// Collections and tags
 	// -------------------------------------------------------------------------
 
-	collections?: [CollectionIdentifier, CollectionIdentifier],
+	collections?: ["collection_identifier", "collection_identifier"],
 
 	// Tags are localized labels associated with an entry.
 	// Multiple tags may be defined for the same locale.
@@ -325,9 +329,9 @@ CharacterEntry(
 		//
 		display_groups?: [
 			DisplayGroup(
-				tab: "ui-tab-identifier", // e.g. Compose
-				target: "display-target-identifier", // e.g Latin (means primary section in tab’s content list)
-				group?: "display-group-identifier", // e.g. Letters, Ligatures, Digraphs, etc. (means subsection in tab’s content list)
+				tab: "ui_tab_identifier", // e.g. Compose
+				target: "display_target_identifier", // e.g Latin (means primary section in tab’s content list)
+				group?: "display_group_identifier", // e.g. Letters, Ligatures, Digraphs, etc. (means subsection in tab’s content list)
 			)
 		],
 	),
@@ -449,7 +453,7 @@ CharacterEntry(
 		// Domain::GermanicRunes
 		//
 		Mode(
-			Domain(DomainName), (
+			Domain("domain_identifier"), (
 				list: [
 					Bind(
 						id: "bind_identifier",
@@ -479,7 +483,7 @@ CharacterEntry(
 		// the common key binding system.
 		//
 		Mode(
-			IME(IMEName), (
+			IME("ime_identifier"), (
 				list: [
 					Bind(
 						id: "bind_identifier",
@@ -499,7 +503,7 @@ CharacterEntry(
 						// Example:
 						//
 						// trigger: InputSequence(
-						//     id: "IME:sequence_identifier",
+						//     id: "ime:sequence_identifier",
 						//     case: None,
 						//     sequence: RawTxt("abc"),
 						//     display_sequence?: RawTxt("abc"),
@@ -535,7 +539,7 @@ CharacterEntry(
 
 				list: [
 					InputSequence(
-						id: "Compose:sequence_identifier",
+						id: "compose:sequence_identifier",
 
             // Defines how the case of the input sequences is adjusted
             // to match the case of the source CharacterEntry.

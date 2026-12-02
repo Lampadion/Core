@@ -65,13 +65,99 @@ CharacterSet(
 		// lower values are shown first. Ties are broken lexicographically
 		// by `metadata.id` for determinism.
 		ui_order: 10,
-
-		// Optional domain key used by the locale subsystem to select
-		// domain-specific Fluent templates. Interpretation of this key
-		// belongs entirely to the Fluent side; CharacterSet does not
-		// define patterns or variables here.
-		locale_domain?: "runic",
 	),
+
+	// Типизация кастомных полей
+	fields: (
+		group: String,
+		bind: (
+			id: String,
+			trigger: Key,
+		)
+	),
+
+	domain?: (
+		// Unique identifier of the domain.
+		// If omitted, the domain is inferred from the set’s namespace.
+		id?: "germanic_runes",
+
+		// If register is true, the domain is registered in the global domain registry.
+		// If register is false, the domain will not be registered
+		register?: true,
+
+		// Icon for the domain, used in the UI. If omitted, a default icon is used.
+		// If the domain is registered, the icon is also registered in the global icon registry.
+		//
+		// Available values:
+		// - Builtin("<name of built-in icon>"): use a built-in icon. See the list of built-in icons in the documentation.
+		// - File("<path to icon file>"): use a custom icon from a file
+		// - None: no icon is used
+		//
+		// Examples:
+		// - Builtin("domain.germanic-runes"): use the built-in icon
+		// - File("icons/germanic_runes.svg"): use a custom icon from a file
+		// If File(...) used by extension, the file path is relative to the extension’s root directory.
+		// The file must be a valid SVG file.
+		//   “<extension-name>/assets/graphics/icons/germanic_runes.svg”
+		logo?: Builtin("domain.germanic-runes"),
+
+		// If current chracter set is a continuation of another character set, you can reference another
+		// character set’s domain to include current character set into referenced domain.
+		descendant_of?: "germanic_runes",
+
+		// Текст, который отобразится в поле превью домена в селекторе
+		preview?: "ᚷᛖᚱᛗᚨᚾᚱᛒᚢ ᚱᚢᛒᛖᚾᚾ"
+
+		// Указывает тип целевой раскладки (latin, cyrillic, hellenic)
+		// Позволяет избежать конфликтов и реализовать одновременную активацию нескольких
+		// Доменов, если все они расположены строго на своих целеых раскладках
+		target_layout_category?: "latin"
+
+		// Указывает ключ локализации для текущего домена.
+		// Если не указан, в качестве ключа используеся идентификатор домена
+		// germanic → domain-germanic-label
+		label_key?: "germanic",
+	),
+
+	ui?: (
+		targets?: [
+			// Объявляет новый таргет, который окажется новым списком внутри вкладки
+			// Объявить можно несколько таргетов сразу
+			Target(
+				id: "germanic_runes",
+				// Идентификатор вкладки, в которую попадёт таргет
+				of: "domains",
+				// Объявляет от какого таргета зависит текущий
+				requires?: ["latin_ligatures"],
+				// Указывает после какого таргета должен располагаться текущий, влияет на позицию в интерфейсе вкладки
+				// After(...) Before(...)
+				insert?: After("latin_ligatures"),
+
+				// Указывает ключ локализации для таргета
+				// Если не указан в качестве ключа используется идентификатор таргета
+				// <target-key>-label = ...
+				label_key?: "domain_germanic",
+
+				// Логические группы, на которые разделён таргет. В интерфейсе это визуализируется через явный разделитель
+				groups?: [
+					Group(
+						id: "elder_futhark",
+						order: 10,
+
+						// Указывает ключ локализации для группы
+						// Если не указан, в качестве ключа используется идентификатор группы
+						// <target-key>-<group-key>-label = ...
+						// domain_germanic + elder_futhark → domain-germanic-elder-futhark-label
+						label_key?: "elder_futhark",
+					),
+					Group(
+						id: "younger_futhark",
+						order: 20,
+					),
+				],
+			),
+		],
+	)
 
 	// -------------------------------------------------------------------------
 	// Dependencies
@@ -91,7 +177,7 @@ CharacterSet(
 		// UI tabs and display groups that must be registered before this set
 		// can reference them via `ui.display_groups`.
 		ui_groups?: [
-			"Domains",
+			"domains",
 		],
 	),
 
@@ -203,8 +289,8 @@ CharacterSet(
 			),
 			display_groups?: [
 				DisplayGroup(
-					tab: "Domains",
-					target: "Germanic Runes",
+					tab: "domains",
+					target: "germanic_runes",
 					group: Field("group"), // If specified with Field, specifies a custom field at the root of the symbol record that will pass the value
 				),
 			],
@@ -275,25 +361,6 @@ CharacterSet(
 	),
 
 	// -------------------------------------------------------------------------
-	// Logical groups
-	// -------------------------------------------------------------------------
-	//
-	// Logical groups organize entries independently of UI display groups.
-	// They are used for search, locale generation, and ordering, and may be
-	// mapped to UI display groups separately.
-	//
-	groups?: [
-		Group(
-			id: "elder-futhark",
-			order: 10,
-		),
-		Group(
-			id: "younger-futhark",
-			order: 20,
-		),
-	],
-
-	// -------------------------------------------------------------------------
 	// Entries
 	// -------------------------------------------------------------------------
 	//
@@ -321,12 +388,12 @@ CharacterSet(
 			// Group is a custom field at the root of the symbol record that will pass the value to the display group target.
 			//
 			// DisplayGroup(
-			// 	tab: "Domains",
-			// 	target: "Germanic Runes",
-			// 	→ group: "elder-futhark",
+			// 	tab: "domains",
+			// 	target: "germanic_runes",
+			// 	→ group: "elder_futhark",
 			// ),
 			//
-			group?: "elder-futhark",
+			group?: "elder_futhark",
 			// The `bind` field is a custom field at the root of the symbol record that will pass the value to the input mode.
 			//
 			// input: [
@@ -359,12 +426,12 @@ CharacterSet(
 			overrides: (
 				ui: (
 					display_groups: [
-						DisplayGroup(tab: "IPA", target: "Clicks"),
+						DisplayGroup(tab: "ipa", target: "clicks"),
 					],
 				),
 				input: [
 					Mode(
-						Domain("IPA"), (
+						Domain("ipa"), (
 							list: [
 								Bind(
 									id: "ipa_dental_click",
