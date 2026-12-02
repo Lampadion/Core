@@ -40,10 +40,7 @@ precedence = "aggregate"
 
 # Graphics assets.
 [[annotations]]
-path = [
-  "crates/lampadion-assets/assets/graphics/design/**",
-  "crates/lampadion-assets/assets/graphics/icons/**",
-]
+path = ["design/**", "crates/lampadion-assets/assets/graphics/**"]
 SPDX-FileCopyrightText = "© 2026 Yalla Nkardaz"
 SPDX-License-Identifier = "CC-BY-NC-SA-4.0"
 precedence = "override"

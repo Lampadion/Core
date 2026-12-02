@@ -2,6 +2,5 @@
 
 pub mod dist;
 pub mod gui;
-pub mod icons;
 pub mod web;
 pub mod web_git;

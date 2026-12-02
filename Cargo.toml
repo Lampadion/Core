@@ -76,6 +76,8 @@ gloo-net = { version = "0.8.0" }
 ## For database and other data tests
 proptest = "1"
 
+svg-to-icons = "0.3.0"
+
 [workspace.lints.rust]
 unsafe_code = "forbid"
 

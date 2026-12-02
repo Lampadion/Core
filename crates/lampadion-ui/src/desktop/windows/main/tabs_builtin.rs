@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
 // SPDX-License-Identifier: MPL-2.0
 
-use lampadion_assets::icons::TabIcon;
+use lampadion_assets::UiTab;
 use lampadion_model::gui::{DividerAfter, L10nKey, TabContent, TabDecl, TabGroupDecl, TabGroupId, TabId};
 
 use crate::desktop::tabs::{TabRegistry, TabSource};
@@ -20,7 +20,7 @@ pub fn register_builtin_tabs(reg: &mut TabRegistry) {
 		);
 	}
 
-	let mut add = |name: &str, grp: &str, order: i32, icon: TabIcon, content: TabContent| {
+	let mut add = |name: &str, grp: &str, order: i32, icon: UiTab, content: TabContent| {
 		reg.register(
 			TabDecl {
 				id: TabId::new(format!("main:{name}")).unwrap(),
@@ -34,26 +34,26 @@ pub fn register_builtin_tabs(reg: &mut TabRegistry) {
 		);
 	};
 
-	add("Home", "home", 0, TabIcon::Hotkey, TabContent::Custom("main:home".into()));
-	add("Hotkeys", "content", 0, TabIcon::Hotkey, TabContent::FastKeys);
-	add("Compose", "content", 10, TabIcon::Compose, TabContent::Recipes);
-	add("Scripts", "content", 20, TabIcon::Script, TabContent::Scripts);
-	add("IME", "content", 30, TabIcon::Script, TabContent::IME);
-	add("IPA", "content", 40, TabIcon::Script, TabContent::IPA);
-	add("Favorites", "favorites", 0, TabIcon::Hotkey, TabContent::Favorites);
-	add("Help", "system", 80, TabIcon::Hotkey, TabContent::Custom("main:help".into()));
+	add("Home", "home", 0, UiTab::Hotkey, TabContent::Custom("main:home".into()));
+	add("Hotkeys", "content", 0, UiTab::Hotkey, TabContent::FastKeys);
+	add("Compose", "content", 10, UiTab::Compose, TabContent::Recipes);
+	add("Scripts", "content", 20, UiTab::Script, TabContent::Scripts);
+	add("IME", "content", 30, UiTab::Script, TabContent::IME);
+	add("IPA", "content", 40, UiTab::Script, TabContent::IPA);
+	add("Favorites", "favorites", 0, UiTab::Hotkey, TabContent::Favorites);
+	add("Help", "system", 80, UiTab::Hotkey, TabContent::Custom("main:help".into()));
 	add(
 		"Extensions",
 		"system",
 		80,
-		TabIcon::Hotkey,
+		UiTab::Hotkey,
 		TabContent::Custom("main:extensions".into()),
 	);
 	add(
 		"Settings",
 		"system",
 		90,
-		TabIcon::Hotkey,
+		UiTab::Hotkey,
 		TabContent::Custom("main:settings".into()),
 	);
 }

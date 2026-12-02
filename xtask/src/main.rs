@@ -2,7 +2,6 @@
 //!
 //! Команды (подробности в `cargo xtask help`):
 //!   dist      собрать workspace и разложить релиз в `dist/Lampadion`
-//!   icons     сгенерировать иконки всех платформ из lampadion.svg
 //!   gui-dev   запустить Dioxus CLI для разработки GUI
 //!   web-dev   запустить Dioxus CLI для разработки веб-сайта
 //!   web-dist  собрать веб-сайт
@@ -32,7 +31,6 @@ fn run() -> Res<()> {
 	let mut args = env::args().skip(1);
 	match args.next().as_deref() {
 		Some("dist") => cmd::dist::run(args),
-		Some("icons") => cmd::icons::run(args),
 		Some("gui-dev") => cmd::gui::run(args),
 		Some("web-dev") => cmd::web::dev(args),
 		Some("web-dist") => cmd::web::dist(args),

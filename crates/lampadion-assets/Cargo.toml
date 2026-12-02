@@ -1,5 +1,6 @@
 [package]
 name = "lampadion-assets"
+links = "lampadion-assets"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -13,6 +14,15 @@ repository.workspace = true
 [dependencies]
 lampadion-model.workspace = true
 dioxus.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+lampadion-hot-reload.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+gloo-net = { workspace = true }
+
+[build-dependencies]
+svg-to-icons.workspace = true
 
 [lints]
 workspace = true

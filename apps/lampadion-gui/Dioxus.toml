@@ -17,12 +17,12 @@ and multilingual character input.
 """
 
 icon = [
-  "crates/lampadion-assets/assets/graphics/icons/bundle/icon_32x32.png",
-  "crates/lampadion-assets/assets/graphics/icons/bundle/icon_128x128.png",
-  "crates/lampadion-assets/assets/graphics/icons/bundle/icon_256x256.png",
-  "crates/lampadion-assets/assets/graphics/icons/bundle/icon_512x512.png",
-  "crates/lampadion-assets/assets/graphics/icons/bundle/icon.ico",
-  "crates/lampadion-assets/assets/graphics/icons/bundle/icon.icns",
+  "target/lampadion-icons/logo/icon_32x32.png",
+  "target/lampadion-icons/logo/icon_128x128.png",
+  "target/lampadion-icons/logo/icon_256x256.png",
+  "target/lampadion-icons/logo/icon_512x512.png",
+  "target/lampadion-icons/logo/icon.ico",
+  "target/lampadion-icons/logo/icon.icns",
 ]
 
 [web.app]
@@ -36,7 +36,11 @@ title = "lampadion-gui"
 [web.watcher]
 reload_html = true
 
-watch_path = ["apps/lampadion-gui/assets", "apps/lampadion-gui/src", "apps/lampadion-gui/Cargo.toml"]
+watch_path = [
+  "apps/lampadion-gui/assets",
+  "apps/lampadion-gui/src",
+  "apps/lampadion-gui/Cargo.toml",
+]
 
 # Additional CSS style files
 style = []

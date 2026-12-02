@@ -23,6 +23,9 @@ const DEV_LOCALES_OUT_DIR: &str = "apps/lampadion-website/public/dev-locales";
 const DATA_WEB_SRC_DIR: &str = "crates/lampadion-data/data/website";
 const DEV_DATA_OUT_DIR: &str = "apps/lampadion-website/public/dev-data";
 
+const ICONS_SRC_DIR: &str = "crates/lampadion-assets/assets/graphics/icons";
+const DEV_ICONS_OUT_DIR: &str = "apps/lampadion-website/public/dev-icons";
+
 // Конфиг и шаблон лежат в самом крейте сайта.
 const ABOUT_CONFIG: &str = "apps/lampadion-website/about.toml";
 const ABOUT_TEMPLATE: &str = "about.hbs";
@@ -54,20 +57,26 @@ pub fn dev(args: impl Iterator<Item = String>) -> Res<()> {
 	let data_src = root.join(DATA_WEB_SRC_DIR);
 	let dev_data_out = root.join(DEV_DATA_OUT_DIR);
 
+	let icons_src = root.join(ICONS_SRC_DIR);
+	let dev_icons_out = root.join(DEV_ICONS_OUT_DIR);
+
 	// Первичная подготовка ресурсов до старта dx serve
 	compile_all_scss(&styles_src, &styles_src, &dev_styles_out);
 	sync_all_locales(&locales_src, &dev_locales_out);
 	sync_flat_dir(&data_src, &dev_data_out, "ron");
+	sync_flat_dir(&icons_src, &dev_icons_out, "svg");
 
 	// Фоновый наблюдатель за SCSS, FTL и website RON для мгновенного обновления в браузере
 	thread::spawn(move || {
 		let styles_watcher = DirWatcher::new(&styles_src, FileFilter::by_extensions(&["scss"]));
 		let locales_watcher = DirWatcher::new(&locales_src, FileFilter::by_extensions(&["ftl"]));
 		let data_watcher = DirWatcher::new(&data_src, FileFilter::by_extensions(&["ron"]));
+		let icons_watcher = DirWatcher::new(&icons_src, FileFilter::by_extensions(&["svg"]));
 
 		let mut last_styles_rev = styles_watcher.current_revision();
 		let mut last_locales_rev = locales_watcher.current_revision();
 		let mut last_data_rev = data_watcher.current_revision();
+		let mut last_icons_rev = icons_watcher.current_revision();
 
 		loop {
 			thread::sleep(Duration::from_millis(100));
@@ -89,6 +98,12 @@ pub fn dev(args: impl Iterator<Item = String>) -> Res<()> {
 				last_data_rev = data_rev;
 				sync_flat_dir(&data_src, &dev_data_out, "ron");
 			}
+
+			let icons_rev = icons_watcher.current_revision();
+			if icons_rev != last_icons_rev {
+				last_icons_rev = icons_rev;
+				sync_flat_dir(&icons_src, &dev_icons_out, "svg");
+			}
 		}
 	});
 
@@ -101,7 +116,7 @@ pub fn dist(args: impl Iterator<Item = String>) -> Res<()> {
 	let root = workspace_root()?;
 
 	// Удаляем временные dev-ресурсы, если они остались от web-dev
-	for temp_dir in [DEV_STYLES_OUT_DIR, DEV_LOCALES_OUT_DIR, DEV_DATA_OUT_DIR] {
+	for temp_dir in [DEV_STYLES_OUT_DIR, DEV_LOCALES_OUT_DIR, DEV_DATA_OUT_DIR, DEV_ICONS_OUT_DIR] {
 		let path = root.join(temp_dir);
 		if path.exists() {
 			fs::remove_dir_all(&path)?;

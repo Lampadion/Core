@@ -5,7 +5,8 @@ use dioxus::prelude::*;
 use dioxus_html_macro::html;
 
 use crate::desktop::shared::controls::use_window_controls;
-use lampadion_assets::icons::Control;
+use crate::shared::Icon;
+use lampadion_assets::UiControl;
 
 #[component]
 pub fn WindowControlButtons() -> Element {
@@ -19,7 +20,7 @@ pub fn WindowControlButtons() -> Element {
 				onclick={move |_| controls.minimize.call(())}
 			>
 				<div class="titlebar__button__icon">
-					{Control::Minimize.render()}
+					{rsx! { Icon { icon: UiControl::Minimize.into() } }}
 				</div>
 			</button>
 
@@ -29,7 +30,7 @@ pub fn WindowControlButtons() -> Element {
 				onclick={move |_| controls.maximize.call(())}
 			>
 				<div class="titlebar__button__icon">
-					{Control::Maximize.render()}
+					{rsx! { Icon { icon: UiControl::Maximize.into() } }}
 				</div>
 			</button>
 
@@ -39,7 +40,7 @@ pub fn WindowControlButtons() -> Element {
 				onclick={move |_| controls.close.call(())}
 			>
 				<div class="titlebar__button__icon">
-					{Control::Close.render()}
+					{rsx! { Icon { icon: UiControl::Close.into() } }}
 				</div>
 			</button>
 		</div>

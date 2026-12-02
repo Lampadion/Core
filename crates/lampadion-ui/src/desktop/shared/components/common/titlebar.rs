@@ -6,7 +6,7 @@ use dioxus_html_macro::html;
 
 use crate::desktop::shared::components::buttons::WindowControlButtons;
 use crate::desktop::shared::controls::use_window_controls;
-use lampadion_assets::icons::App;
+use lampadion_assets::Application;
 
 // dioxus::html::define_elements! {
 //     #[element(name = "titlebar")]
@@ -24,7 +24,7 @@ pub fn Titlebar() -> Element {
 		>
 			<div class="titlebar__left">
 				<div class="titlebar__logo">
-					{App::Logo.render()}
+					{Application::Logo.render()}
 				</div>
 				<div class="titlebar__title">"Lampadion — {app_version}"</div>
 			</div>
