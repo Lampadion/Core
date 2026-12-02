@@ -67,3 +67,13 @@ THIRD-PARTY-LICENSES.html
 apps/lampadion-website/public/dev-styles/
 apps/lampadion-website/public/dev-locales/
 apps/lampadion-website/public/dev-data/
+
+**/assets/**/bundle
+
+*.af~lock~
+
+*.png
+*.jpg
+*.jpeg
+*.ico
+*.icns

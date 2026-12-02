@@ -10,9 +10,9 @@ keywords.workspace = true
 homepage.workspace = true
 repository.workspace = true
 
-[[bin]]
-name = "host"
-path = "src/main.rs"
+# [[bin]]
+# name = "host"
+# path = "src/main.rs"
 
 [dependencies]
 lampadion-core.workspace = true

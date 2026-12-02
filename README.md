@@ -200,7 +200,7 @@ Principles:
 
 ```
 apps/
-    lampadion-cli          # status undecided
+    lampadion-cli          # status undecided, maybe use for extensions compilation into .lec, commands for create extension, etc.
     lampadion-host         # application logic
     lampadion-gui          # Dioxus GUI and auxiliary windows
     lampadion-launcher     # entry point
@@ -244,6 +244,29 @@ Lampadion/
     data/                  # .ron X gone, now compiles into the host bin
     locale/                # .ftl X gone, now compiles into the host bin
     extensions/
+      <extension-name>/
+        assets/ images, fonts, etc.
+        data/ .ron or/and precompiled .rkyv files
+          characters/
+          simulated_layout/
+          etc.
+        locale/ .ftl files
+          <lang>-<Reg>/
+          <lang>-<Reg>.ftl
+        runes/ .rn script files
+          mod.rn
+          <module>/
+            mod.rn
+          <script>.rn
+          <script>.rn
+        main.rn
+        manifest.(ron or kdl?)
+      <extension-name>.lec («Lampadion Extension Container») maybe as idea of precompiled mods
+        rune logic → script.unit bytecode
+        styles/ .scss files
+        styles/ scss → css
+        styles/ .scss files
+        data/ ron → rkyv
     user/
         profile-<name>/
             bindings/      # default.ron is always enabled

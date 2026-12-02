@@ -4,7 +4,7 @@
 use dioxus::prelude::*;
 use lampadion_model::gui::IconRef;
 
-pub const FAVICON: Asset = asset!("/assets/graphics/icons/app/lampadion.svg");
+pub const FAVICON: Asset = asset!("/assets/graphics/application/lampadion.svg");
 
 macro_rules! icons {
 	(
@@ -35,7 +35,7 @@ macro_rules! icons {
 					match self {
 						$(Self::$variant => include_str!(concat!(
 							env!("CARGO_MANIFEST_DIR"),
-							"/assets/graphics/icons/",
+							"/assets/graphics/",
 							$path
 						))),*
 					}
@@ -57,7 +57,7 @@ macro_rules! icons {
 
 icons! {
 	App {
-		Logo => ("app.logo", "app/lampadion.svg"),
+		Logo => ("app.logo", "application/lampadion.svg"),
 	}
 	Control {
 		Minimize => ("control.minimize", "ui/control-minimize.svg"),

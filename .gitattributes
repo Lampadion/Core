@@ -11,3 +11,14 @@
 *.7z binary
 *.rar binary
 *.pdf binary
+
+*.afdesign binary
+*.af binary
+
+*.bmp  binary
+*.tif  binary
+*.tiff binary
+*.psd  binary
+*.ai   binary
+*.sketch binary
+*.xcf  binary
