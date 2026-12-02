@@ -326,7 +326,8 @@ CharacterEntry(
 		display_groups?: [
 			DisplayGroup(
 				tab: "ui-tab-identifier", // e.g. Compose
-				target: "display-group-target-identifier", // e.g Latin
+				target: "display-target-identifier", // e.g Latin (means primary section in tab’s content list)
+				group?: "display-group-identifier", // e.g. Letters, Ligatures, Digraphs, etc. (means subsection in tab’s content list)
 			)
 		],
 	),

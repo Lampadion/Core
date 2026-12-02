@@ -66,20 +66,24 @@ ENTRY-IDENTIFIER = character name
 #
 domain-_DOMAIN_-label = Domain label
 
-# Display label of a logical group within a domain. Matches the group id
-# declared in CharacterSet.groups. Groups are scoped to their domain, so
-# the same group id may have different labels in different domains.
+# Display label of a subdomain within a domain.
 #
-domain-_DOMAIN_-group-_GROUP_-label = Domain group label
+# e.g. "domain-germanic-elder-futhark-label = Elder Futhark"
+#
+domain-_DOMAIN_-_DOMAIN-LEVEL_-label = Domain group label
 
 # Description of a domain. Shown in domain info panels and search results.
 #
 domain-_DOMAIN_-description = Domain description
 
+domain-_DOMAIN_-_DOMAIN-LEVEL_-description = Domain group description
+
 # Adjective form of the domain name, used when the domain must agree
 # grammatically with a following noun (e.g. in generated titles).
 #
 domain-_DOMAIN_ = { -adj-sk(stem: "готск") }
+
+# domain-_DOMAIN_-_DOMAIN-LEVEL_ = старшего футарка
 
 # Domain-specific title pattern. Overrides default-title-pattern for
 # entries belonging to this domain.
@@ -119,3 +123,48 @@ domain-_DOMAIN_-title-pattern = { CAPITALIZE(domain-_DOMAIN_) } { $case } { $typ
 domain-_ENTRY-IDENTIFIER_ = Name
     .preview = Text on Preview panel
     .meaning = What means the title
+
+# =============================================================================
+# Example
+# =============================================================================
+
+domain-germanic-label = Германские руны
+domain-germanic-elder-futhark-label = Старший футарк
+domain-germanic-futhorc-label = Футорк
+domain-germanic-younger-futhark-label = Младший футарк
+domain-germanic-younger-later-futhark-label = Поздний младший футарк
+domain-germanic-almanac-label = Рунический альманах
+domain-germanic-medieval-label = Средневековые руны
+domain-germanic-punctuation-label = Руническая пунктуация
+
+domain-germanic-description = Рунные символы, используемые германскими народами в раннем средневековье.
+# etc.
+
+domain-germanic = { -adj-sk(stem: "германск") }
+domain-germanic-elder-futhark = { -adj-sk(stem: "старш") } { -adj-sk(stem: "футарк") }
+domain-germanic-futhorc = { -adj-sk(stem: "футорк") }
+domain-germanic-younger-futhark = { -adj-sk(stem: "младш") } { -adj-sk(stem: "футарк") }
+domain-germanic-younger-later-futhark = { -adj-sk(stem: "поздн") } { -adj-sk(stem: "младш") } { -adj-sk(stem: "футарк") }
+domain-germanic-almanac = { -adj-sk(stem: "руническ") } { -adj-sk(stem: "альманах") }
+domain-germanic-medieval = { -adj-sk(stem: "средневеков") } { -adj-sk(stem: "руны") }
+domain-germanic-punctuation = { -adj-sk(stem: "руническ") } { -adj-sk(stem: "пунктуация") }
+
+
+domain-germanic-title-pattern = { CAPITALIZE(domain-germanic) } { $type } { DOMAIN(level: 2) } { $name }
+    .preview = { CAPITALIZE($type) } { DOMAIN(level: 2) } { $name }
+    .tag = { domain-germanic } { $type } { DOMAIN(level: 2) } { $name }
+
+
+# domain → germanic
+# type → rune
+# level 2 domain → elder-futhark
+# name → ansuz
+germanic-rune-elder-futhark-ansuz = Ансуз
+germanic-rune-elder-futhark-berkanan = Беркана
+germanic-rune-elder-futhark-dagaz = Дагаз
+germanic-rune-elder-futhark-ehwaz = Эваз
+# etc.
+
+germanic-rune-futhorc-beorc = Бьорк
+germanic-rune-futhorc-daeg = Дэй
+# etc.

@@ -59,7 +59,7 @@ CharacterSet(
 		// Optional: sets that group unrelated characters may omit it.
 		// If omitted and `id_schema.allow_implicit_namespace` is true,
 		// `implicit_namespace` must be provided instead.
-		namespace?: Some("germanic_runic"),
+		namespace?: "germanic_runic",
 
 		// Display priority in the UI. Within the same dependency level,
 		// lower values are shown first. Ties are broken lexicographically
@@ -70,7 +70,7 @@ CharacterSet(
 		// domain-specific Fluent templates. Interpretation of this key
 		// belongs entirely to the Fluent side; CharacterSet does not
 		// define patterns or variables here.
-		locale_domain?: Some("runic"),
+		locale_domain?: "runic",
 	),
 
 	// -------------------------------------------------------------------------
@@ -123,13 +123,13 @@ CharacterSet(
 		// Modifiers introduced with “+”. If `allowed` is None, any identifier
 		// is accepted; otherwise the loader rejects unknown modifiers.
 		modifiers?: (
-			allowed?: Some([
+			allowed?: [
 				Acute,
 				Macron,
 				Reversed,
 				Inverted,
-			]),
-			max_count?: Some(3),
+			],
+			max_count?: 3,
 		),
 	),
 
@@ -182,6 +182,15 @@ CharacterSet(
 	// Values inherited by every entry in this file, unless overridden
 	// locally. See `merge_policy` for how each field is merged.
 	//
+	// Every field in `defaults` possibly has a `Field(...)` wrapper,
+	// which indicates that the field is inherited from the set and
+	// can be overridden by the entry. If a field is not wrapped in
+	// `Field(...)`, it is considered a fixed default and cannot be
+	// overridden by the entry.
+	//
+	// Name written in `Field(...)` means the custom field at the
+	// root of the symbol record that will pass the value.
+	//
 	defaults: (
 		collections?: [
 			"runes",
@@ -190,27 +199,31 @@ CharacterSet(
 
 		ui?: (
 			style?: (
-				font_family?: Some("Noto Sans Runic"),
+				font_family?: "Noto Sans Runic",
 			),
 			display_groups?: [
 				DisplayGroup(
 					tab: "Domains",
-					target: "Domain: Runic",
+					target: "Germanic Runes",
+					group: Field("group"), // If specified with Field, specifies a custom field at the root of the symbol record that will pass the value
 				),
 			],
 		),
 
-		// When set, bare `Bind` and `InputSequence` items in an entry’s
-		// `input` list (i.e. items not wrapped in `Mode(...)`) are wrapped
-		// into `Mode(default_input_mode, ...)`.
-		//
-		// Explicit `Mode(...)` items in an entry are left untouched.
-		//
-		// This allows entries to declare only their bindings:
-		//     input: [Bind(id: "ef_mannaz", trigger: Key(Latin("M")))]
-		// instead of repeating the Mode wrapper for every entry.
-		//
-		default_input_mode?: Some(Domain(GermanicRunes)),
+		input?: [
+			Mode(
+				Domain(GermanicRunes), (
+					list: [
+						Bind(
+							id: Field("bind.id"),
+							trigger: Field("bind.trigger"),
+							modifiers: OptionalField("bind.modifiers"),
+							state: OptionalField("bind.state")
+						),
+					]
+				)
+			),
+		],
 	),
 
 	// -------------------------------------------------------------------------
@@ -231,7 +244,7 @@ CharacterSet(
 
 		// If set, every entry’s `value` must fall within this codepoint range.
 		// Useful for script-specific sets.
-		value_range?: Some((0x16A0, 0x16FF)),
+		value_range?: (0x16A0, 0x16FF),
 
 		// If true, entries that omit `value` automatically receive the
 		// codepoint at their position within `value_range`.
@@ -305,10 +318,32 @@ CharacterSet(
 		CharacterEntry(
 			id: "n-rune-f-elder_futhark-mannaz",
 			value: Cp(0x16D7),
-			group?: Some("elder-futhark"),
-			input: [
-				Bind(id: "ef_mannaz", trigger: Key(Latin("M"))),
-			],
+			// Group is a custom field at the root of the symbol record that will pass the value to the display group target.
+			//
+			// DisplayGroup(
+			// 	tab: "Domains",
+			// 	target: "Germanic Runes",
+			// 	→ group: "elder-futhark",
+			// ),
+			//
+			group?: "elder-futhark",
+			// The `bind` field is a custom field at the root of the symbol record that will pass the value to the input mode.
+			//
+			// input: [
+			// 	Mode(
+			// 		Domain(GermanicRunes), (
+			// 			list: [
+			// 				Bind(
+			// 					id: "ef_mannaz",
+			// 					trigger: Key(Latin("M")),
+			// 				),
+			// 			]
+			// 		)
+			// 	),
+			bind?: (
+				id: "ef_mannaz",
+				trigger: Key(Latin("M")),
+			),
 		),
 
 		// A phantom entry that exposes an existing character in a different

@@ -34,16 +34,23 @@ pub fn register_builtin_tabs(reg: &mut TabRegistry) {
 		);
 	};
 
-	add("home", "home", 0, TabIcon::Hotkey, TabContent::Custom("main:home".into()));
-	add("hotkeys", "content", 0, TabIcon::Hotkey, TabContent::FastKeys);
-	add("compose", "content", 10, TabIcon::Compose, TabContent::Recipes);
-	add("scripts", "content", 20, TabIcon::Script, TabContent::Scripts);
-	add("ime", "content", 30, TabIcon::Script, TabContent::IME);
-	add("ipa", "content", 40, TabIcon::Script, TabContent::IPA);
-	add("favorites", "favorites", 0, TabIcon::Hotkey, TabContent::Favorites);
-	add("help", "system", 80, TabIcon::Hotkey, TabContent::Custom("main:help".into()));
+	add("Home", "home", 0, TabIcon::Hotkey, TabContent::Custom("main:home".into()));
+	add("Hotkeys", "content", 0, TabIcon::Hotkey, TabContent::FastKeys);
+	add("Compose", "content", 10, TabIcon::Compose, TabContent::Recipes);
+	add("Scripts", "content", 20, TabIcon::Script, TabContent::Scripts);
+	add("IME", "content", 30, TabIcon::Script, TabContent::IME);
+	add("IPA", "content", 40, TabIcon::Script, TabContent::IPA);
+	add("Favorites", "favorites", 0, TabIcon::Hotkey, TabContent::Favorites);
+	add("Help", "system", 80, TabIcon::Hotkey, TabContent::Custom("main:help".into()));
 	add(
-		"settings",
+		"Extensions",
+		"system",
+		80,
+		TabIcon::Hotkey,
+		TabContent::Custom("main:extensions".into()),
+	);
+	add(
+		"Settings",
 		"system",
 		90,
 		TabIcon::Hotkey,

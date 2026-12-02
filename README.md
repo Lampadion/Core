@@ -239,10 +239,10 @@ The launcher is the entry point: it starts the host and the Dioxus GUI. The host
 
 ```
 Lampadion/
-    assets/
+    assets/ X gone, now compiles into the gui bin
     bin/                   # host.exe, cli.exe, gui.exe
-    data/                  # .ron
-    locale/                # .ftl
+    data/                  # .ron X gone, now compiles into the host bin
+    locale/                # .ftl X gone, now compiles into the host bin
     extensions/
     user/
         profile-<name>/
