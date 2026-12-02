@@ -1,4 +1,4 @@
-// Черновой эскиз матричного набора для базовой латиницы A-Z / a-z (без alterations).
+// Draft sketch of a matrix set for basic Latin A–Z / a–z (without alterations).
 
 CharacterSet(
 	metadata: (
@@ -7,11 +7,30 @@ CharacterSet(
 		ui_order: 10,
 	),
 
+	// The schema describes the hyphen-separated segments of the raw identifier
+	// between the namespace and the “+”-separated modifiers:
+	//     “case-type-common_name”
+	//
+	// Examples of how the same grammar parses different raw identifiers:
+	//
+	//     c-let-t-thorn
+	//       c     → case
+	//       let   → type
+	//       t     → common_name
+	//       thorn → not covered by any segment; it remains part of the
+	//               identifier but plays no role in locale generation
+	//
+	//     c-let-t_thorn
+	//       c       → case
+	//       let     → type
+	//       t_thorn → common_name (no hyphen between “t” and “thorn”,
+	//                 so both belong to the same segment)
+	//
 	id_schema: CharacterIdSchema(
 		segments: [
-			Required(Case),       // c | s
-			Required(Type),       // let
-			Required(CommonName), // a..z
+			Required("case"),
+			Required("type"),
+			Required("common_name"),
 		],
 	),
 
@@ -19,7 +38,7 @@ CharacterSet(
 		collections?: Union,
 		ui?: (
 			style?: DeepMerge,
-			display_groups?: UnionByKey(tab, target),
+			display_groups?: UnionByKey(tab, target, group),
 		),
 		input?: Replace,
 		repr?: Replace,
@@ -52,12 +71,14 @@ CharacterSet(
 
 	entries: [
 		MatrixEntry(
-			// Шаблон нормализованного/целевого идентификатора:
+			// Template of the normalized/target identifier. The placeholders
+			// are filled from the axes below; the resulting identifier must
+			// match the segments declared by the set’s `id_schema`.
 			id_template: "{case}-let-{letter}",
 
-			// Оси матрицы:
-			// 1) буква от 'a' до 'z' (индекс 0..25, сдвиг +0x01 за шаг)
-			// 2) регистр: capital (0x0041) и small (0x0061)
+			// Matrix axes:
+			// 1) the letter, from 'a' to 'z' (index 0..25, step +1)
+			// 2) the case: capital (0x0041) and small (0x0061)
 			axes: (
 				letter: Range(
 					start: "a",
@@ -80,14 +101,14 @@ CharacterSet(
 				],
 			),
 
-			// Правило вычисления значения для ячейки (letter_idx, case_item)
+			// Rule for computing the value of a cell (letter_idx, case_item).
 			value: Computed(
 				from_axis: case_axis,
 				offset_from: letter,
-				rule: AddCodePoint(step: 1), // 0x0041 + i -> A..Z; 0x0061 + i -> a..z
+				rule: AddCodePoint(step: 1), // 0x0041 + i → A..Z; 0x0061 + i → a..z
 			),
 
-			// Общие для всех ячеек базовой матрицы свойства
+			// Properties shared by every cell of this matrix.
 			metadata: (
 				type: Letter,
 			),
@@ -97,10 +118,10 @@ CharacterSet(
 				hidden?: false,
 			),
 
-			// Точечные переопределения для отдельных букв/регистров (если понадобятся)
+			// Point overrides for individual letters/cases, when needed.
 			overrides?: [
-				// Например, если для конкретной буквы нужно задать свой ui/input/repr,
-				// не ломая остальные 50 ячеек:
+				// For example, when a specific letter needs its own ui/input/repr
+				// without disturbing the other 51 cells:
 				// CellOverride(
 				//     where: (letter: "q", case_axis: "capital"),
 				//     input: [...],

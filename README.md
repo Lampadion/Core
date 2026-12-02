@@ -21,14 +21,14 @@ $$
 $$
 
 <p align="center">
-	<img src="https://img.shields.io/badge/status-early_development-orange" alt="Status: early development"/>
-	<img src="https://img.shields.io/badge/platform-Windows-blue" alt="Platform: Windows"/>
-	<img src="https://img.shields.io/badge/platform-Linux-blue" alt="Platform: Linux"/>
-	<img src="https://img.shields.io/badge/platform-macOS_(later)-lightgrey" alt="Platform: macOS, later"/>
+  <img src="https://img.shields.io/badge/status-early_development-orange" alt="Status: early development"/>
+  <img src="https://img.shields.io/badge/platform-Windows-blue" alt="Platform: Windows"/>
+  <img src="https://img.shields.io/badge/platform-Linux-blue" alt="Platform: Linux"/>
+  <img src="https://img.shields.io/badge/platform-macOS_(later)-lightgrey" alt="Platform: macOS, later"/>
 <br>
-	<img src="https://img.shields.io/badge/core-Rust-b7410e?logo=rust" alt="Core: Rust"/>
-	<img src="https://img.shields.io/badge/input_domains-25%2B_planned-yellow" alt="Input domains: 25+ planned"/>
-	<img src="https://img.shields.io/badge/license-MPL--2.0-blue" alt="License: MPL-2.0"/>
+  <img src="https://img.shields.io/badge/core-Rust-b7410e?logo=rust" alt="Core: Rust"/>
+  <img src="https://img.shields.io/badge/gui-Dioxus_0.7_(will_move_to_0.8+Blitz)-b7410e?logo=rust" alt="Core: Rust"/>
+  <img src="https://img.shields.io/badge/license-MPL--2.0-blue" alt="License: MPL-2.0"/>
 </p>
 
 <p align="center">
@@ -99,15 +99,15 @@ flowchart LR
     classDef io fill:#f3f4f6,stroke:#6b7280,color:#111827
 ```
 
-Recipes can reference other entries, so `A` + the combining acute accent is written as a reference (`A${diacritic:acute}`) rather than as a literal. User-defined recipes are supported.
+Sequences and compositions can reference other entries using `${namespace:identifier}` placeholders (for example `${latin:c_let_a}${diacritic:acute}`), including separating the actual input sequence from `display_sequence` shown in the GUI. User-defined sequences are supported.
 
 ### Unicode composition
 
 Lampadion works with sequences of code points, not only with ready-made precomposed characters.
 
-- base character + combining mark → precomposed character where one exists (`A` + acute → `Á`);
-- the combining sequence is preserved where no precomposed form exists;
-- normalization (NFC/NFD) is part of data processing, not a visual effect.
+* base character + combining mark → precomposed character where one exists (`A` + acute → `Á`);
+* the combining sequence is preserved where no precomposed form exists;
+* normalization is part of data processing, not a visual effect.
 
 ### Alternative input
 
@@ -131,8 +131,8 @@ Some writing systems cannot be typed with single key combinations or fixed seque
 
 The modes are modelled on Vietnamese Telex and VNI. In a Telex-style scheme, a letter followed by a marker key turns into an accented letter, and the earlier output is replaced by the new result:
 
-| Typed       | Result |
-| ----------- | ------ |
+| Typed | Result |
+| --- | --- |
 | `a` `a` | `â` |
 | `d` `d` | `đ` |
 | `a` `s` | `á` |
@@ -149,9 +149,10 @@ flowchart LR
 
     classDef core fill:#fef3c7,stroke:#e2b041,color:#78350f
     classDef io fill:#f3f4f6,stroke:#6b7280,color:#111827
+
 ```
 
-Modes are planned for Vietnamese, Hànyǔ Pīnyīn, Jarai and romanization systems of other Chinese varieties: Southern Min (Pe̍h-ōe-jī), Eastern Min (Bàng-uâ-cê), Northern Min (Kienning Colloquial Romanized), Hakka (Pha̍k-fa-sṳ), Hainanese (Bǽh-oe-tu) and so on, each with its own rules. Compared to Compose, which matches a complete sequence against a recipe, an IME-like mode makes a decision after every keystroke. In the character database these modes are declared as `IME` modes of a binding (see below). The architecture leaves room for further phonetic and orthographic input schemes.
+Modes are planned for Vietnamese, Hànyǔ Pīnyīn, Jarai and romanization systems of other Chinese varieties: Southern Min (Pe̍h-ōe-jī), Eastern Min (Bàng-uâ-cê), Northern Min (Kienning Colloquial Romanized), Hakka (Pha̍k-fa-sṳ), Hainanese (Bǽh-oe-tu) and so on, each with its own rules. Compared to Compose, which matches a complete sequence against a sequence rule, an IME-like mode makes a decision after every keystroke. In the character entry model these rules live inside `input` under `Mode(IME("..."), ...)`. The architecture leaves room for further phonetic and orthographic input schemes.
 
 ### Multiple representations
 
@@ -161,15 +162,15 @@ A character is data with several representations, not only a `char`:
 A →  &Abreve;  →  (&#258; OR &#x102;)  →  \u{0102}  →  \breve{A}
 ```
 
-Where available, Lampadion can output the character itself, an HTML entity, a numeric reference or a LaTeX command.
+Through `repr`, Lampadion can store and output HTML character references (`Dec`, `Hex`, `Named`), LaTeX (`Math`, `Text`), Typst and MS Windows Alt codes (including code pages).
 
 ### Symbol search
 
-A structured local library with identifiers, code points, tags and metadata. Search accepts full names or abbreviations:
+A structured local library with identifiers, code points, tags, localized titles and metadata. Search accepts full names or abbreviations:
 
 `latin small ligature turned oe with short stroke` or just `oe tur str` → `ꭂ`
 
-Facts that Unicode already defines (official names, categories, scripts, blocks) are taken from ICU rather than duplicated in the database.
+Facts that Unicode already defines (official names, categories, scripts, blocks, case mappings) are taken from ICU rather than duplicated in the database.
 
 ### Keyboard layouts
 
@@ -177,24 +178,24 @@ Lampadion keeps its own virtual layouts, separate from the system layout: QWERTY
 
 ### Extensions
 
-Everything extensible is meant to be user-extensible: bindings, recipes, layouts, input modes and mods. Mods are written in [Rune](https://rune-rs.github.io/) and live in their own namespaces, so they do not conflict with the base data.
+Everything extensible is meant to be user-extensible: bindings, sequences, layouts, input modes and mods. Mods are written in [Rune](https://rune-rs.github.io/) and live in their own namespaces, so they do not conflict with the base data.
 
 ## Architecture
 
-| Layer             | Technology                  |
-| ----------------- | --------------------------- |
-| Core              | Rust                        |
-| GUI               | Dioxus Desktop + SCSS       |
-| Mod scripting     | Rune                        |
+| Layer | Technology |
+| --- | --- |
+| Core | Rust |
+| GUI | Dioxus Desktop + SCSS |
+| Mod scripting | Rune |
 | Non-compiled data | RON (Rusty Object Notation) |
-| Localization      | Fluent (`.ftl`)             |
+| Localization | Fluent (`.ftl`) |
 
 Principles:
 
-- **The core does not depend on the operating system.** Platform-specific code (global keyboard hooks, input injection, layout detection, IME, keycode mapping) is isolated behind abstractions, because Windows and Linux need fundamentally different backends.
-- **Data-driven.** Characters, bindings, recipes, layouts and input modes live in external files and are loaded at runtime.
-- **Unicode first.** The model distinguishes scalar values, code points, sequences and grapheme clusters; the numeric code point stays directly accessible.
-- **IME is not a synonym for a global hotkey hook.** Intercepting key events, generating Unicode input, composition and system text-service APIs are treated as separate concerns.
+* **The core does not depend on the operating system.** Platform-specific code (global keyboard hooks, input injection, layout detection, IME, keycode mapping) is isolated behind abstractions, because Windows and Linux need fundamentally different backends.
+* **Data-driven.** Characters, bindings, sequences, layouts and input modes live in external files and are loaded at runtime or compiled into the binaries/artifacts.
+* **Unicode first.** The model distinguishes code points, sequences, raw text and reference text; numeric code points and values stay directly accessible.
+* **IME is not a synonym for a global hotkey hook.** Intercepting key events, generating Unicode input, composition and system text-service APIs are treated as separate concerns.
 
 ### Repository layout
 
@@ -206,16 +207,17 @@ apps/
     lampadion-launcher     # entry point
     lampadion-website      # presentation site, not part of the app
 crates/
-    lampadion-assets       # graphics, styles, sounds
+    lampadion-assets       # graphics and assets
     lampadion-binding
     lampadion-compose
-    lampadion-core
     lampadion-config
-    lampadion-data
+    lampadion-core
+    lampadion-data         # character sets, entries and data definitions (data/application, data/website)
     lampadion-db
     lampadion-encoding
     lampadion-extensions
     lampadion-ffi          # status undecided, Rust + Kotlin android keyboard app
+    lampadion-hot-reload
     lampadion-ipc
     lampadion-keyboard
     lampadion-l10n
@@ -224,13 +226,22 @@ crates/
     lampadion-modes
     lampadion-scripting
     lampadion-search
+    lampadion-styles       # SCSS / styles (styles/)
     lampadion-ui           # components shared by GUI and website
     lampadion-unicode
-data/                      # .ron
-    characters/
-    simulated_layout/      # latin/, cyrillic/, hellenic/
-    binding/
-locale/                    # .ftl, per ISO 639 / ISO 3166
+design/
+    app-icons.af
+    ui-icons.af
+docs/
+    concept/
+    en-US/
+    ru-RU/
+fuzz/
+    fuzz_targets/
+    Cargo.toml
+LICENSES/
+xtask/
+
 ```
 
 The launcher is the entry point: it starts the host and the Dioxus GUI. The host owns all application logic and feeds data to the GUI. The GUI draws the main window and the auxiliary ones (mode selector, input hint, and so on).
@@ -239,7 +250,7 @@ The launcher is the entry point: it starts the host and the Dioxus GUI. The host
 
 ```
 Lampadion/
-    assets/ X gone, now compiles into the gui bin
+    assets/                # X gone, now compiles into the gui bin
     bin/                   # host.exe, cli.exe, gui.exe
     data/                  # .ron X gone, now compiles into the host bin
     locale/                # .ftl X gone, now compiles into the host bin
@@ -277,104 +288,81 @@ Lampadion/
             extensions.ron
         profile.ron
     lampadion.exe          # launcher
+
 ```
 
-## Character database
+## Character database and sets
 
-Characters are described in RON files (format revision 2). A file has a `metadata` block (`id`, `namespace`, `name`, `order`, `description`, `schema_version`, `requires`) and a flat list of `entries`. Every entry is a **source**, which defines the values it produces, plus a common set of **properties** (collections, recipes, GUI groups, options, variation links and so on) that look the same for every source type and can be overridden locally.
+Character data is organized into loadable `CharacterSet` units (with `metadata`, optional `fields`, `domain`, `ui` targets, `requires`, `id_schema`, `merge_policy`, `defaults`, `validation`, `display_order` and `entries`) and entry definitions in RON format (character entry revision 4, character set revision 3).
 
-| Source                                           | What it describes                                                                                                        |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| Single entry (`value`)                         | One independent character or sequence                                                                                    |
-| Variation entry (`members` + `variation_of`) | Alternative forms of a parent character                                                                                  |
-| List entry (`members`)                         | An explicit list of independent characters                                                                               |
-| Matrix (`matrix` + `calculation_rule`)       | Regular grids such as alphabets, with `overrides` and `exclude` for Unicode gaps                                     |
-| Mixed matrix (`Fixed` / `Computed` cells)    | A matrix with hand-set or computed cells                                                                                 |
-| Referenced matrix (`referenced_matrix`)        | Composite characters assembled from existing entries, for example a base letter + every diacritic, collapsed through NFC |
-| Packed range (`PackedRange`)                   | A group of characters split by Unicode into separate physical ranges                                                     |
+| Entry / concept | What it represents |
+| --- | --- |
+| `CharacterEntry` | A standalone character or sequence entry with `id`, optional `id_schema`, `value`, `repr`, `collections`, `tags`, `titles`, `locale`, `ui`, `input`, `relations` and `options` |
+| `PhantomEntry` | A derived entry referencing another entry via `of` with `merge` and `overrides` for a specific input/UI context |
+| `MatrixEntry` | A grid of entries expanded from `id_template`, `axes`, `value` calculation rules, shared `metadata` and `overrides` |
 
 ```ron
-// A single entry: diacritic:acute
-Entry(
-	id: "acute",
-	value: Cp(0x0301),
-	collections: [Diacritic],
-	recipes: ["acute"],
-	ui: (
-		display_groups: [
-			(Forge, [Diacritic]),
-			(FastKeys, [DiacriticPrimary]),
-		],
-	),
-	binds: [
-		Mode(Default, [
-			Bind(
-				id: "acute_default",
-				key: A,
-				modifiers: [LeftCtrl, LeftAlt],
-			),
-		]),
-	],
+CharacterEntry(
+  id: "rune-elder_futhark-mannaz",
+  value: Cp(0x16D7),
+  collections: ["runes", "historical_scripts"],
+  ui: (
+    display_groups: [
+      DisplayGroup(tab: "domains", target: "germanic_runes", group: "elder_futhark"),
+    ],
+  ),
+  input: [
+    Mode(
+      Domain("germanic_runes"), (
+        list: [
+          Bind(
+            id: "ef_mannaz",
+            trigger: Key(Latin("M")),
+          ),
+        ]
+      )
+    ),
+  ]
 )
 ```
 
-```ron
-// A family of entries from one template: code points run in sequence,
-// {name} placeholders are filled from each member's variables
-Entry(
-	id_template: "ipa_n_let_tone_bar_{level}",
-	value_sequence: (start: Cp(0x02E5)),
-	recipes: ["tn {abbr}"],
-	members: [
-		Member(level: "extra_high", abbr: "eh"),   // U+02E5, recipe "tn eh"
-		Member(level: "high",       abbr: "h"),    // U+02E6, recipe "tn h"
-		// ...
-	],
-)
-```
+Highlights of the model:
 
-Highlights of the format:
-
-- **Namespaces.** The full id is `namespace:local_id`, for example `diacritic:acute`. Inside a namespace the prefix can be omitted; from outside, references use the full id. User files and mods live in their own namespaces. The characters `:` and `+` are reserved in hand-written ids.
-- **Value is not a `char`.** `Cp(0x0301)` is one code point, `Seq([...])` a sequence of code points, `RawTxt("...")` an arbitrary string. Normalization (`Preserve`, `Nfc`, `Nfd`, `Auto`) is a property of the entry, and the numeric code point stays directly accessible.
-- **Recipes live in the entry.** A recipe is the string a user types to get the entry's value. It may reference other entries with `${id}`, which is replaced by that entry's value (`$$` is a literal `$`). Duplicate recipes across entries are a validation error.
-- **Bindings live in the entry, grouped by mode.** All key bindings, input domains and IME modes use one `binds` system. `Mode(Default, …)` is always active (formerly "Fast Keys" in DSL-KeyPad), `Mode(Domain(…), …)` belongs to an activable input domain (for example `Domain::GermanicRunes`), and `Mode(IME(…), …)` to an IME-like mode (for example `IME::Vietnamese` or `IME::HanyuPinyin`). A `Bind` is a logical `key` plus a list of `modifiers`, where left and right variants are distinct (`RightAlt`, `LeftAlt`, `RightControl`, `LeftControl`, `RightShift`, `LeftShift`, `RightSuper`, `LeftSuper`).
-- **Binds can also be stored separately.** A bind has its own `id`, so a dedicated bind file can override it. There it must name its `target_entry` explicitly; inside an entry the target is inferred.
-- **Variations.** `variation_of` links an entry to its parent and `hidden` keeps it out of the main lists. Regular variation sets (mathematical alphabets, fullwidth, circled, and so on) are one matrix that gives only the start code point of each form; irregular ones (modifier letters, small capitals, subscripts) are `members` lists.
-- **Templates remove repetition.** `{name}` placeholders, `value_sequence` (with a positive, negative or larger step) and `${id}` references mean that members only state what differs between them. A member's own property replaces the entry's.
-- **Unicode facts come from ICU.** Official names, categories, scripts and Unicode versions are not duplicated in the database. It stores only what ICU does not have: recipes, bindings, grouping, variations, HTML/LaTeX representations and search tokens.
-- **Loading pipeline.** Declarations are parsed, expanded into flat entries (referenced matrices last, in dependency order), resolved into `Symbol` records stored as `full id → Symbol`, validated (duplicate ids and values, unassigned code points, unresolved references, cycles) and indexed by value, search tokens and recipes.
+* **Identifiers and schemas.** Raw identifiers follow `namespace:case-type-common_name+modifier+modifier`, normalize into underscore form, and are parsed according to a `CharacterIdSchema` declared on the set (and selected per entry via `id_schema` when multiple schemas exist).
+* **Values and expressions.** `value` supports `Cp(...)`, `Chr(...)`, `Seq([...])`, `RawTxt("...")` and `RefTxt("...")` with `${namespace:identifier}` entry references.
+* **Unified `input` modes.** Bindings and sequences are grouped inside `input` by `Mode(...)`: `Default`, `Domain("...")`, `IME("...")` and `Compose`. Triggers include `Key(...)` (logical keys such as `Latin("A")`, `Cyrillic("Ф")`, `Hellenic("Ω")`, `Common("F2")` or physical `Hid(0x04)`) with `modifiers` and `state` (`CapsLock`, `NumLock`, `ScrollLock`), as well as `InputSequence(...)` with `case` (`Follow`, `PartialFollow`, `SelectiveFollow`, `None`), `sequence` and optional `display_sequence`.
+* **Structural `relations`.** Relationships are modeled explicitly via `Relation(type, target, kind, exists, naming)` using `VariationOf`, `DerivedFrom`, `ComposedFrom`, `EquivalentTo` and `RelatedTo` (including virtual targets when `exists: false` and naming modes `Auto`, `Source`, `Alias`, `Ignore`) instead of parsing identifiers or keeping legacy alteration/qualifier fields.
+* **Sets, defaults and validation.** `CharacterSet` defines `merge_policy` (`Replace`, `Append`, `MergeByModeKind`, `Union`, `DeepMerge`, `UnionByKey`), `defaults` (with `Field(...)` / `OptionalField(...)` wired from `fields`) and load-time `validation` (`resolve_relations`, `resolve_refs`, `value_range`, `implicit_value_from_range`, `check_qualifier_collisions`, `check_input_conflicts`).
+* **ICU and Fluent localization.** Unicode properties come from ICU, while localized names, `.preview` titles, `.tag` patterns and `.meaning` texts are driven by Fluent (`.ftl`) patterns, segment variables and per-entry/namespace overrides.
 
 ## Platforms
 
-- **Windows** and **Linux** are the primary targets.
-- macOS may be considered later.
+* **Windows** and **Linux** are the primary targets.
+* macOS may be considered later.
 
 Global keyboard hooks, input injection, active-layout detection, IME and keycode mapping differ substantially between platforms, so each gets its own backend.
 
 ## Status and roadmap
 
-The project is at the design stage: the character database format (revision 2) is drafted and under discussion. Open questions:
+The project is at the design and active architecture stage: character entry (rev. 4), character set (rev. 3) and localization concepts are being refined alongside the workspace crates. Open design and implementation questions include:
 
-- the identifier set for keys and modifiers in `binds`, and how binds are parametrised by template members (the old `{key}` shorthand of `alt_layout_key` is gone);
-- whether recipes are matched against text produced by the system layout, while bindings work at the key level;
-- recipe processing modes (case, order, special modes for Vietnamese and Pinyin);
-- a `patch` mode for modifying base entries from user files and mods;
-- a matrix instead of four separate entries for the IPA tone bars;
-- shared, named axis sets for matrices (for example the `a`-`z` axis);
-- whether `schema_version` and `requires` are needed in file metadata.
+* finalizing the identifier set for keys, modifiers and states in `input` bindings, and how binds are parameterized across template/matrix entries;
+* recipe/sequence matching rules (system layout text vs. logical/HID keys, case handling, and `IME` modes for Vietnamese, Pinyin and other romanizations);
+* `patch` / override semantics for modifying base sets from user profiles and mods (including `.lec` packaging details);
+* matrix axis conventions (`Range`, `AxisItem`, `Computed` rules, named/shared axes and `CellOverride` ergonomics);
+* `schema_version`, `requires` and `has_legend` / `suppress_repr` details in set and entry schemas.
 
 ## Notes
 
-- **Use the extended character set for text only.** Using these characters in passwords, file names and similar places is risky.
-- **Games with anti-cheat.** Tools that hook keyboard input at the system level can be flagged by some anti-cheat systems. Close Lampadion before playing such games.
+* **Use the extended character set for text only.** Using these characters in passwords, file names and similar places is risky.
+* **Games with anti-cheat.** Tools that hook keyboard input at the system level can be flagged by some anti-cheat systems. Close Lampadion before playing such games.
 
 ## License
 
 Lampadion is free and open-source software distributed under the
 Mozilla Public License 2.0 (MPL-2.0).
 
-Graphics assets (`crates/lampadion-assets/assets/graphics/design/` and `.../icons/`) are licensed separately under CC-BY-NC-SA-4.0, see `REUSE.toml`.
+Graphics assets (`crates/lampadion-assets/...` and `design/`) are licensed separately under CC-BY-NC-SA-4.0, see `REUSE.toml`.
 
 The project is developed independently. Voluntary donations may be
 introduced in the future as an optional way to support its development.
@@ -382,11 +370,11 @@ They will never affect access to the software or its features.
 
 ## Community
 
-- [Code of Conduct](https://github.com/Lampadion/.github/blob/main/CODE_OF_CONDUCT.md)
-- [Terms of Use](https://github.com/Lampadion/.github/blob/main/TERMS_OF_USE.md)
-- [Contributing](https://github.com/Lampadion/Core/blob/main/CONTRIBUTING.md)
-- [Security](https://github.com/Lampadion/Core/blob/main/SECURITY.md)
-- [Support](https://github.com/Lampadion/Core/blob/main/SUPPORT.md)
+* [Code of Conduct](https://www.google.com/search?q=https://github.com/Lampadion/.github/blob/main/CODE_OF_CONDUCT.md)
+* [Terms of Use](https://www.google.com/search?q=https://github.com/Lampadion/.github/blob/main/TERMS_OF_USE.md)
+* [Contributing](https://www.google.com/search?q=https://github.com/Lampadion/Core/blob/main/CONTRIBUTING.md)
+* [Security](https://www.google.com/search?q=https://github.com/Lampadion/Core/blob/main/SECURITY.md)
+* [Support](https://www.google.com/search?q=https://github.com/Lampadion/Core/blob/main/SUPPORT.md)
 
 ## Contributors
 

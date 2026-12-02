@@ -1,14 +1,13 @@
 // SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
 // SPDX-License-Identifier: MPL-2.0
 //
-// Revision 3 2026/11/30
+// Revision 4 2026/12/02
 //
 //
 // Concept of a character entry in a character set. This concept is used to define
 // the structure and properties of individual characters within a character set,
-// including their metadata, representations, input bindings, and relationships
-// to other characters.
-//
+// including their representations, input bindings, and relationships to other
+// characters.
 //
 // =============================================================================
 // General conventions
@@ -21,35 +20,21 @@
 // A field is considered optional when it has a default value, such as an empty
 // string, None, false, true, or another predefined value.
 //
-// Inherited fields:
-// A field marked with “~” (e.g. name~) is inherited from the source structure.
-// Such fields provide contextual information but cannot be used in
-// CharacterEntry definitions.
-//
 // Data available from ICU:
 // Information that can be retrieved directly from ICU does not need to be
 // explicitly stored in CharacterEntry.
+//
+// All structured facts about a character — what it is a variation of, what it
+// is derived from, what it is composed of, and what it is equivalent or related
+// to — are expressed through `relations`, not through per-entry metadata
+// fields. Locale patterns and the GUI read `relations` instead of parsing
+// identifiers.
 //
 // =============================================================================
 // CharacterEntry
 // =============================================================================
 
 CharacterEntry(
-	metadata: (
-		case?: None, // Capital, Small, Mixed, None
-		type?: None, // Character, Symbol, Letter, Logogram, Ligature, Digraph etc.
-		name?: None, // “ae” “mannaz”
-		domain?: [],
-		// [
-		// 	DomainLevel(1, "germanic_runic"),
-		// 	DomainLevel(2, "elder_futhark")
-		// ]
-		copy_number?: None,   // 1, 2: «regulus-2»
-		qualifiers?: [],      // ["white"], ["reversed"], ["red"] (beforeType и beforeLetter)
-		aliases?: [],         // ["vapor"]: additional names of one character (tagAdditive)
-		number?: None, // 1, 2
-	),
-
 	id: "character_entry_identifier",
 
 	// -------------------------------------------------------------------------
@@ -62,13 +47,19 @@ CharacterEntry(
 	// Raw identifiers follow the general form:
 	// “namespace:case-type-common_name+modifier+modifier”
 	//
+	// The exact set and order of hyphen-separated segments is declared by the
+	// identifier schema selected for this entry (see `id_schema` below and
+	// CharacterSet.id_schema). Segments are named; the schema determines which
+	// of them are required or optional, and therefore which variables are
+	// available to locale patterns.
+	//
 	// During processing, the identifier is normalized into a single
 	// underscore-separated form:
 	// “namespace:case_type_letter_modifier_modifier”
 	//
 	// Examples:
-	// “germanic_runic:n-rune-m-(elder_futhark:mannaz)”
-	//     → “germanic_runic:n_rune_m_elder_futhark_mannaz”
+	// “germanic:n-rune-m-elder_futhark-mannaz”
+	//     → “germanic:n_rune_m_elder_futhark_mannaz”
 	//
 	// “latin:c-lig-ae+acute”
 	//     → “latin:c_lig_ae_acute”
@@ -77,25 +68,43 @@ CharacterEntry(
 	// stages, as it allows individual identifier components to be parsed
 	// consistently.
 	//
-	// Raw identifiers may also encode additional metadata, such as a
-	// subnamespace or a character name. This is particularly relevant to
-	// writing systems with named subsets, such as Germanic runes.
+	// Structured information retained in the raw identifier is what allows the
+	// processing pipeline to derive the data required for search, locale
+	// generation, and related operations, without asking the author to repeat
+	// it manually in every entry.
 	//
 	// For example, the first identifier above contains:
-	// - Namespace: Germanic runic
-	// - Type: Rune
-	// - Subnamespace: Elder Futhark
-	// - Name: Mannaz
+	// - Namespace: germanic
+	// - Type segment (type): rune
+	// - Common name segment (common_name): m
+	// - Alphabet segment (alphabet, optional): elder_futhark
+	// - Name segment (name): mannaz
 	//
 	// These components correspond to the information used to generate a
 	// localized description, such as:
 	// “Germanic rune Elder Fuþark Mannaz”
 	//
-	// Retaining structured information in raw identifiers allows the
-	// processing pipeline to derive metadata and other auxiliary data
-	// required for search, locale generation, and related operations.
-	// This reduces the need to enter the same information manually when
-	// creating datasets and avoids repetitive work.
+	// Which segments exist and what each of them is called is defined by the
+	// set’s identifier schema, not by this concept. A set may declare several
+	// schemas and assign them to entries as needed.
+
+	id_schema?: None,
+
+	// Selects the identifier schema used to parse this entry’s `id`.
+	//
+	// The value is a schema name declared in the enclosing CharacterSet’s
+	// `id_schema.schemas` block. The schema determines which hyphen-separated
+	// segments are expected in the raw identifier, their roles, and,
+	// consequently, which variables are available to locale patterns.
+	//
+	// If omitted, the set’s default schema is used. A set declares a default
+	// via `id_schema.default`; if the set declares exactly one schema and
+	// names it “default”, the field may be omitted as well.
+	//
+	// Only a schema name is accepted here. An entry cannot declare its own
+	// schema: the set of schemas must be known to the loader in advance so
+	// that identifier parsing, cross-schema collision checks, locale key
+	// derivation, and mod compatibility can be validated at load time.
 
 	value: Cp(0x0032),
 
@@ -283,21 +292,6 @@ CharacterEntry(
 	],
 
 	// -------------------------------------------------------------------------
-	// Locale generation
-	// -------------------------------------------------------------------------
-
-	locale?: (
-		// Specifies an alternative identifier to use when generating localized
-		// information for this entry.
-		//
-		// The referenced identifier does not need to correspond to an existing
-		// CharacterEntry. It serves as an instruction to the locale generator
-		// and does not establish a direct entry dependency.
-		//
-		reference_locale?: "locale_identifier",
-	),
-
-	// -------------------------------------------------------------------------
 	// User interface
 	// -------------------------------------------------------------------------
 
@@ -329,9 +323,9 @@ CharacterEntry(
 		//
 		display_groups?: [
 			DisplayGroup(
-				tab: "ui_tab_identifier", // e.g. Compose
-				target: "display_target_identifier", // e.g Latin (means primary section in tab’s content list)
-				group?: "display_group_identifier", // e.g. Letters, Ligatures, Digraphs, etc. (means subsection in tab’s content list)
+				tab: "ui_tab_identifier", // e.g. “compose”
+				target: "display_target_identifier", // e.g “latin” (means primary section in tab’s content list)
+				group?: "display_group_identifier", // e.g. “letters”, “ligatures”, “digraphs”, etc. (means subsection in tab’s content list)
 			)
 		],
 	),
@@ -541,24 +535,24 @@ CharacterEntry(
 					InputSequence(
 						id: "compose:sequence_identifier",
 
-            // Defines how the case of the input sequences is adjusted
-            // to match the case of the source CharacterEntry.
-            //
-            // Available values:
-            //
-            // Follow:
-            //     Adjusts the case of the entire sequence.
-            //
-            // PartialFollow(u8):
-            //     Adjusts the case of the first n characters.
-            //
-            // SelectiveFollow([u8]):
-            //     Adjusts the case of characters at the specified positions.
-            //
-            // None:
-            //     Preserves the original case of the sequences.
-            //
-            case: Follow,
+						// Defines how the case of the input sequences is adjusted
+						// to match the case of the source CharacterEntry.
+						//
+						// Available values:
+						//
+						// Follow:
+						//     Adjusts the case of the entire sequence.
+						//
+						// PartialFollow(u8):
+						//     Adjusts the case of the first n characters.
+						//
+						// SelectiveFollow([u8]):
+						//     Adjusts the case of characters at the specified positions.
+						//
+						// None:
+						//     Preserves the original case of the sequences.
+						//
+						case: Follow,
 
 						// The actual sequence that must be typed in Compose
 						// mode to produce this character.
@@ -573,7 +567,7 @@ CharacterEntry(
 						// Difference example of sequence and display sequence:
 						//
 						// sequence: RefTxt("${latin:c_let_a}${diacritic:acute}")
-						//   → Á
+						//   → Á
 						//     two characters, but appears as a single character
 						// display_sequence: RefTxt("${latin:c_let_a}${dotted_circle}${diacritic:acute}")
 						//   → A◌́
@@ -588,37 +582,192 @@ CharacterEntry(
 	// Relations
 	// -------------------------------------------------------------------------
 	//
-	// Defines relationships between this entry and other character entries.
+	// Relations connect this entry to other character entries, or to identifiers
+	// of characters that do not exist as entries. They are the single source of
+	// structural facts about a character: what it is a variation of, what it is
+	// derived from, what it is composed of, and what it is equivalent or related
+	// to.
 	//
-	// VariationOf:
-	//     Indicates that this entry represents a variation of another entry.
+	// Localization (names, aliases, search tags) and the GUI (variations panel,
+	// “all derived forms”, “all characters with this mark”) read relations
+	// instead of parsing identifiers.
 	//
-	// Available relation types:
-	//     VariationOf,
-	//     DerivedFrom,
-	//     ComposedFrom,
-	//     EquivalentTo,
-	//     RelatedTo
+	// -------------------------------------------------------------------------
+	// Relation fields
+	// -------------------------------------------------------------------------
 	//
-	// Examples:
+	// type:
+	//     VariationOf, DerivedFrom, ComposedFrom, EquivalentTo, RelatedTo
+	//     (see “Relation types” below).
 	//
-	//    Relation(type: VariationOf, target: "latin:c_let_a", kind: "math_bold"),   // 𝐀
-	//    Relation(type: VariationOf, target: "latin:c_let_a", kind: "circled"),    // Ⓐ
-	//    Relation(type: ComposedFrom, target: "latin:c_lig_ae", kind: "base"),
-	//    Relation(type: ComposedFrom, target: "diacritic:acute", kind: "mark"),
+	// target:
+	//     Identifier of the other character. Both the raw form
+	//     (“cyrillic:c-let-z-dzelo”) and the normalized form
+	//     (“cyrillic:c_let_z_dzelo”) are accepted; the loader normalizes it.
+	//     A target that does not exist as an entry is parsed by the same
+	//     identifier grammar, so localization can still use its parts.
 	//
-	// cyrillic:c-let-z-dzelo-reversed
-	//    → Relation(type: DerivedFrom, target: "cyrillic:c-let-z-dzelo", kind: "reversed")
+	// kind?:
+	//     Clarifies the relation. A string, or a list of strings. A single string
+	//     is shorthand for a one-element list. The meaning depends on the type.
+	//     The allowed values come from registries (variation kinds, qualifiers),
+	//     which can be extended by mods.
 	//
-	// yijing:n-sym-monogram-1-yin
-	//    → Relation(type: EquivalentTo, target: "taixuanjing:n-monogram-1-di", exists: false)
+	// exists?: true
+	//     false means that the target is only an identifier and is not required
+	//     to exist as an entry (a virtual target).
+	//     Allowed for DerivedFrom, EquivalentTo and RelatedTo.
+	//     VariationOf and ComposedFrom always require an existing target.
+	//     If exists is true and the target is missing, loading fails.
+	//     If exists is false and an entry with this id appears, the loader warns
+	//     that the flag can be removed.
 	//
+	// naming?: Auto
+	//     The role of the target in name generation.
+	//     Auto   - chosen by the relation type (see below).
+	//     Source - names are generated from the target’s identifier, the entry
+	//              keeps its own domain, case and type.
+	//     Alias  - names of the target are added as additional titles and tags.
+	//     Ignore - the relation does not affect names.
+	//
+	// Order matters. Relations of the same type keep their order in the list.
+	// Relations must not form cycles.
+	//
+	// -------------------------------------------------------------------------
+	// Relation types
+	// -------------------------------------------------------------------------
+	//
+	// VariationOf
+	//     The same abstract character in another Unicode presentation form:
+	//     mathematical alphabets, circled, fullwidth, modifier letter, subscript,
+	//     small capital and so on. kind is a single value from the variation
+	//     registry (math_bold, circled, fullwidth, modifier ...).
+	//     Replaces the legacy “alterations”. The fallback chains of the legacy
+	//     program (superscript → modifier, fraktur → blackletter, bold → heavy)
+	//     belong to the registry, not to entries.
+	//     naming: Auto = Source (variation word + name of the target).
+	//
+	// DerivedFrom
+	//     A distinct character whose shape is obtained by modifying the shape
+	//     of the target (reversed, sideways, half, rounded, tall, long_legged).
+	//     kind is a list of qualifiers in the order they are applied (the
+	//     innermost first). The title lists them from the outermost to the
+	//     innermost, like Unicode names: “reversed half H”.
+	//     naming: Auto = Source (qualifiers + name of the target).
+	//
+	//     If intermediate steps exist as entries, the nearest existing step is
+	//     the target and only the remaining qualifiers are listed:
+	//         latin:c-let-h-half-reversed
+	//             → Relation(type: DerivedFrom, target: "latin:c-let-h-half", kind: ["reversed"])
+	//         (if latin:c-let-h-half did not exist:)
+	//             → Relation(type: DerivedFrom, target: "latin:c-let-h", kind: ["half", "reversed"])
+	//
+	// ComposedFrom
+	//     The character is composed of other entries. kind defines the role:
+	//     base - the base character; exactly one, and it comes first.
+	//     mark - a combining mark; marks follow the base in the order of application.
+	//     part - an equal part of a compound symbol (a digram of two monograms,
+	//            a ligature of two letters). Parts keep their order; the same
+	//            target may repeat. Parts are not mixed with base and marks.
+	//     If an intermediate composite exists as an entry, it is used as the base:
+	//         latin:s-let-a+breve+acute
+	//             → base: latin:s-let-a+breve, mark: diacritic:acute
+	//     naming: Auto = Source (name of the base + marks, or names of the parts).
+	//
+	// EquivalentTo
+	//     The same character known under another identifier, usually in another
+	//     domain or writing system (an IPA letter and the Latin letter, parallel
+	//     symbols of Yijing and Taixuanjing). The target may be virtual.
+	//     naming: Auto = Alias (the names of the target are added as search tags
+	//     and alternative titles). naming: Source generates the name as if
+	//     the entry were the target. This replaces the legacy reference_locale.
+	//
+	// RelatedTo
+	//     A loose association without identity or derivation: a symbol and the
+	//     concept it denotes, a symbol of another system with a similar meaning.
+	//     kind is an optional list of qualifiers applied to the target’s name
+	//     when it is used as an alias (for example, “obsolete”).
+	//     The target may be virtual. naming: Auto = Alias.
+	//
+	// -------------------------------------------------------------------------
+	// Relations created from the raw identifier (proposed)
+	// -------------------------------------------------------------------------
+	//
+	// The identifier parser creates relations itself, so the same fact is not
+	// entered twice:
+	//     “+mark” parts       → ComposedFrom (base, then marks)
+	//     qualifier parts after the name → DerivedFrom with kind
+	//     (“latin:c-let-z-dzelo-reversed” → DerivedFrom, kind: ["reversed"])
+	// A trailing part is treated as a qualifier only if it is registered as one.
+	// Explicit relations are always allowed. An explicit relation with the same
+	// type and target replaces the automatic one.
+	//
+	// -------------------------------------------------------------------------
+	// Cases of the legacy DSL KeyPad covered by relations
+	// -------------------------------------------------------------------------
+	//
+	// alterations (bold, fraktur, circled, fullwidth, modifier, subscript,
+	//   combining, smallCapital ...)
+	//     → VariationOf with kind
+	//       Relation(type: VariationOf, target: "latin:c-let-a", kind: "math_bold")      // 𝐀
+	//       Relation(type: VariationOf, target: "latin:c-let-a", kind: "circled")        // Ⓐ
+	//
+	// postfixes (lat_c_let_a__breve__acute, ligature + diacritic)
+	//     → ComposedFrom
+	//       latin:c-lig-ae+acute
+	//       Relation(type: ComposedFrom, target: "latin:c-lig-ae", kind: "base"),
+	//       Relation(type: ComposedFrom, target: "diacritic:acute", kind: "mark"),
+	//
+	// beforeLetter qualifiers and “symbol.letter: ${...}”
+	//   (dzelo reversed, o sideways, h half reversed, v rounded, ye yat tall)
+	//     → DerivedFrom with an ordered kind
+	//       Relation(type: DerivedFrom, target: "cyrillic:c-let-z-dzelo", kind: "reversed")
+	//       Relation(type: DerivedFrom, target: "latin:c-let-h", kind: ["half", "reversed"])
+	//       latin:s-let-o-sideways+solidus_long
+	//         → DerivedFrom(latin:s-let-o, kind: ["sideways"]) and
+	//           ComposedFrom(latin:s-let-o-sideways, base) + ComposedFrom(diacritic:solidus_long, mark)
+	//
+	// symbols built from other symbols (Yijing digram, trigram, hexagram; the
+	//   “${monogram×2}” recipes)
+	//     → ComposedFrom with kind: "part"; a repeated part is repeated in the list
+	//       yijing:n-sym-digram-1-greater_yin
+	//       Relation(type: ComposedFrom, target: "yijing:n_sym_monogram_1_yin", kind: "part"),
+	//       Relation(type: ComposedFrom, target: "yijing:n_sym_monogram_1_yin", kind: "part"),
+	//     The parts may later serve as the source of default Compose sequences
+	//     (not decided).
+	//
+	// proxy / reference to another entry (IPA letters that are Latin or Greek letters)
+	//     → EquivalentTo (with PhantomEntry, see below)
+	//       Relation(type: EquivalentTo, target: "latin:c-let-b", naming: Source)
+	//
+	// referenceLocale (a name generated from another identifier)
+	//     → naming: Source on any relation, the target can be virtual
+	//       Relation(type: EquivalentTo, target: "sumerian:n-logogram-example", exists: false, naming: Source)
+	//
+	// tagAdditive of the same writing system (vapor for spirit, putrefaction)
+	//     → no relation needed; add as an alias/tag on the entry itself
+	//
+	// tagAdditive of another writing system (Taixuanjing for Yijing,
+	//   an astrological modality for alchemical regulus 2)
+	//     → EquivalentTo / RelatedTo with a virtual target
+	//       yijing:n-sym-monogram-1-yin
+	//       Relation(type: EquivalentTo, target: "taixuanjing:n-monogram-1-di", exists: false),
+	//       Relation(type: RelatedTo, target: "astrological:n-sym-mutable_zodiacal_modality", exists: false),
+	//       Relation(type: RelatedTo, target: "alchemical:n-sym-element_water", kind: ["obsolete"]),
+	//
+	// Not covered by relations:
+	//     - upper/lower case pairs (ICU case mapping);
+	//     - copyNumber, secondName, legend (options and attributes of the entry);
+	//     - a reference whose source depends on a user setting
+	//       (legacy “Referencing_Rule_Latin”): postponed together with PhantomEntry.
 	//
 	relations?: [
 		Relation(
 			type: VariationOf,
 			target: "character_entry_identifier",
-			kind?: None,
+			kind?: None, // "math_bold" or ["half", "reversed"]
+			exists?: true,
+			naming?: Auto, // Auto | Source | Alias | Ignore
 		),
 	],
 
@@ -680,34 +829,3 @@ PhantomEntry(
 		input: [...],
 	),
 )
-
-
-/*
-	НЕ ЗАБЫТЬ
-
-	В целом часть меток локализации можно оставить на плечах .ftl файлов
-
-	В DSL KeyPad использовалось куча ненужнывх полей в самой записи символа для настройки локализации
-	Хотя можно просто сделать проверку для .ftl файлов, например, если
-	У целевой записи (domain → id) есть подключ meaning — значит локализация будет с использованием параметра meaning, как пример
-
-	Или, например, legacy beforeType (любой before/after) можно так реализовать благодарс кросс-референсу Fluent
-
-	На стороне .ftl файлов можно так же определить базовые шаблоны генерации тегов и заголовков
-	Это так же обеспечит лёгкость интеграции новых языков, ведь больше не потребуется вводить паттерн шаблона в раст-логику
-
-	Там же можно будет и спокойно выбирать склонения через .ftl и опять таки убрать с логики приложения необходимость это делать
-
-	Да и если так подумать, можно ввести локальные шаблоны хоть для каждого домена на уровне .ftl файлов, например:
-	domain-title-pattern-gothic = { $domain } { $type } { $name }
-	Отличается от:
-	title-pattern = { $domain } { $case } { $type } { $name }
-
-	Это так же устранит ненужные ветвления логики, когда на каком-то языка необходимо как-то иначе оформить паттерн для конкретной письменности
-
-*/
-
-/*
-	Рассмотреть rkyv для предкомпиляции встроенной библиотеки
-	Подумать над совместимостью rkyv и локализацией символов через моды
-*/

@@ -1,43 +1,43 @@
 # SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
 # SPDX-License-Identifier: MPL-2.0
 
-domain-gothic = { -adj-sk(stem: "готск") }
+gothic = { -adj-sk(stem: "готск") }
 
-domain-gothic-label = Готское письмо
-domain-gothic-description = Готское письмо — это древнегерманская письменность, использовавшаяся для записи готского языка. Она была создана в IV веке епископом Ульфилой и использовалась до конца Средневековья. Готское письмо имеет уникальные символы и отличается от других германских письменностей.
+gothic-label = Готское письмо
+gothic-description = Готское письмо — это древнегерманская письменность, использовавшаяся для записи готского языка. Она была создана в IV веке епископом Ульфилой и использовалась до конца Средневековья. Готское письмо имеет уникальные символы и отличается от других германских письменностей.
 
 # Готская буква Аза
 # Готское число 90
-domain-gothic-title-pattern = { CAPITALIZE(domain-gothic) } { $type } { $name }
-    .tag-pattern = { domain-gothic } { $type } { $name }
+gothic-title-pattern = { CAPITALIZE(gothic) } { $type } { $name }
+    .tag-pattern = { gothic } { $type } { $name }
 # готская буква Аза
 # готское число 90
 
-# Перечень символов домена
-gothic-n-let-a-ahza = Аза
-gothic-n-let-b-bairkan = Баиркан
-gothic-n-let-d-dagz = Дагз
-gothic-n-let-e-aihvus = Эйз
-gothic-n-let-f-faihu = Файху
-gothic-n-let-g-giba = Гиба
-gothic-n-let-h-hagl = Хагл
-gothic-n-let-h-hwair = Хвайр
-gothic-n-let-i-eis = Ииз
-gothic-n-let-k-kusma = Кусма
-gothic-n-let-k-iggws = Энгуз
-gothic-n-let-l-lagus = Лагус
-gothic-n-let-m-manna = Манна
-gothic-n-let-n-nauths = Наутс
-gothic-n-let-o-othal = Отал
-gothic-n-let-p-pairthra = Пертра
-gothic-n-let-q-qairthra = Квертра
-gothic-n-let-r-raida = Райда
-gothic-n-let-s-sugil = Сугил
-gothic-n-let-t-thiuth = Тют
-gothic-n-let-t-teiws = Тюз
-gothic-n-let-u-urus = Урус
-gothic-n-let-w-winja = Винья
-gothic-n-let-y-jer = Гаар
-gothic-n-let-z-ezek = Эзек
-gothic-n-num-ninety = 90
-gothic-n-num-nine-hundred = 900
+# Перечь символов домена
+gothic-let-ahza = Аза
+gothic-let-bairkan = Баиркан
+gothic-let-dagz = Дагз
+gothic-let-aihvus = Эйз
+gothic-let-faihu = Файху
+gothic-let-giba = Гиба
+gothic-let-hagl = Хагл
+gothic-let-hwair = Хвайр
+gothic-let-eis = Ииз
+gothic-let-kusma = Кусма
+gothic-let-iggws = Энгуз
+gothic-let-lagus = Лагус
+gothic-let-manna = Манна
+gothic-let-nauths = Наутс
+gothic-let-othal = Отал
+gothic-let-pairthra = Пертра
+gothic-let-qairthra = Квертра
+gothic-let-raida = Райда
+gothic-let-sugil = Сугил
+gothic-let-thiuth = Тют
+gothic-let-teiws = Тюз
+gothic-let-urus = Урус
+gothic-let-winja = Винья
+gothic-let-jer = Гаар
+gothic-let-ezek = Эзек
+gothic-num-ninety = 90
+gothic-num-nine-hundred = 900

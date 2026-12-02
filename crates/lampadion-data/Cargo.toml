@@ -11,6 +11,8 @@ homepage.workspace = true
 repository.workspace = true
 
 [dependencies]
+# Для архивации .ron как .rkyv и встраивания в бинарник приложения
+rkyv.workspace = true
 
 [lints]
 workspace = true

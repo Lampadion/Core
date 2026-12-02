@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
 // SPDX-License-Identifier: MPL-2.0
 //
-// Revision 2 2026/12/01
+// Revision 3 2026/12/02
 //
 //
 // Concept of a character set. This concept is used to define the structure
@@ -18,7 +18,7 @@
 // unit. It provides:
 //
 // - Inherited defaults for all entries in the file.
-// - An identifier schema for parsing raw identifiers.
+// - One or more identifier schemas for parsing raw identifiers.
 // - Declarative merge policy for defaults and overrides.
 // - Dependency declarations on other sets.
 // - Validation rules applied at load time.
@@ -52,14 +52,26 @@ CharacterSet(
 	metadata: (
 		// Unique identifier of the set. Must follow the form
 		// “character_set:<name>”. Validated at load time.
-		id: "germanic_runic",
+		id: "germanic_runes",
 
 		// The namespace shared by entries in this set.
 		//
 		// Optional: sets that group unrelated characters may omit it.
-		// If omitted and `id_schema.allow_implicit_namespace` is true,
-		// `implicit_namespace` must be provided instead.
-		namespace?: "germanic_runic",
+		// If omitted, entries in this set must not use a namespace prefix,
+		// and locale keys are derived without one.
+		//
+		// The namespace is used in localization, e.g. namespace-entry-name
+		// → germanic-rune-...-ansuz. It does not have to participate in
+		// name generation: whether it appears in a title is decided by the
+		// Fluent pattern. If the pattern does not reference { $namespace }
+		// or an equivalent construct, the namespace key is not requested.
+		// Therefore a localization key for the namespace is required only
+		// for the cases that explicitly use it.
+		namespace?: (
+			id: "germanic",
+			// Override the localization key for the namespace when needed.
+			label_key?: "...",
+		),
 
 		// Display priority in the UI. Within the same dependency level,
 		// lower values are shown first. Ties are broken lexicographically
@@ -67,87 +79,112 @@ CharacterSet(
 		ui_order: 10,
 	),
 
-	// Типизация кастомных полей
+	// Typing of custom fields.
+	//
+	// Custom fields are declared once per set and then referenced from
+	// `defaults` via `Field(...)` / `OptionalField(...)`. Each entry then
+	// supplies the concrete value at its root, and the value is forwarded
+	// to the place where the field is referenced.
+	//
+	// Example: `group: String` declares that entries may carry a `group`
+	// field of type `String`; `defaults` may then wire that value into a
+	// `DisplayGroup(...)` and an entry provides `group: "elder_futhark"`.
+	//
 	fields: (
 		group: String,
 		bind: (
 			id: String,
 			trigger: Key,
+			...
 		)
 	),
 
+	// -------------------------------------------------------------------------
+	// Domain
+	// -------------------------------------------------------------------------
 	domain?: (
 		// Unique identifier of the domain.
 		// If omitted, the domain is inferred from the set’s namespace.
 		id?: "germanic_runes",
 
-		// If register is true, the domain is registered in the global domain registry.
-		// If register is false, the domain will not be registered
+		// If register is true, the domain is registered in the global domain
+		// registry. If register is false, the domain is not registered.
 		register?: true,
 
 		// Icon for the domain, used in the UI. If omitted, a default icon is used.
-		// If the domain is registered, the icon is also registered in the global icon registry.
+		// If the domain is registered, the icon is also registered in the global
+		// icon registry.
 		//
 		// Available values:
-		// - Builtin("<name of built-in icon>"): use a built-in icon. See the list of built-in icons in the documentation.
-		// - File("<path to icon file>"): use a custom icon from a file
-		// - None: no icon is used
+		// - Builtin("<name of built-in icon>"): use a built-in icon. See the list
+		//   of built-in icons in the documentation.
+		// - File("<path to icon file>"): use a custom icon from a file.
+		// - None: no icon is used.
 		//
 		// Examples:
-		// - Builtin("domain.germanic-runes"): use the built-in icon
-		// - File("icons/germanic_runes.svg"): use a custom icon from a file
-		// If File(...) used by extension, the file path is relative to the extension’s root directory.
-		// The file must be a valid SVG file.
+		// - Builtin("domain.germanic-runes"): use the built-in icon.
+		// - File("icons/germanic_runes.svg"): use a custom icon from a file.
+		// If File(...) is used by an extension, the file path is relative to the
+		// extension’s root directory. The file must be a valid SVG file:
 		//   “<extension-name>/assets/graphics/icons/germanic_runes.svg”
 		logo?: Builtin("domain.germanic-runes"),
 
-		// If current chracter set is a continuation of another character set, you can reference another
-		// character set’s domain to include current character set into referenced domain.
+		// If the current character set is a continuation of another character
+		// set, reference another set’s domain here to include the current set
+		// into that domain.
 		descendant_of?: "germanic_runes",
 
-		// Текст, который отобразится в поле превью домена в селекторе
-		preview?: "ᚷᛖᚱᛗᚨᚾᚱᛒᚢ ᚱᚢᛒᛖᚾᚾ"
+		// Text shown in the domain preview field of the selector.
+		preview?: "ᚷᛖᚱᛗᚨᚾᚱᛒᚢ ᚱᚢᛒᛖᚾᚾ",
 
-		// Указывает тип целевой раскладки (latin, cyrillic, hellenic)
-		// Позволяет избежать конфликтов и реализовать одновременную активацию нескольких
-		// Доменов, если все они расположены строго на своих целеых раскладках
-		target_layout_category?: "latin"
+		// Target layout category of the domain (latin, cyrillic, hellenic).
+		// Avoids conflicts and allows several domains to be activated at the
+		// same time when each of them lives on its own target layout.
+		target_layout_category?: "latin",
 
-		// Указывает ключ локализации для текущего домена.
-		// Если не указан, в качестве ключа используеся идентификатор домена
-		// germanic → domain-germanic-label
+		// Localization key for the current domain.
+		// If omitted, the namespace is used as the key.
+		// germanic → germanic-label
 		label_key?: "germanic",
 	),
 
+	// -------------------------------------------------------------------------
+	// UI targets
+	// -------------------------------------------------------------------------
 	ui?: (
 		targets?: [
-			// Объявляет новый таргет, который окажется новым списком внутри вкладки
-			// Объявить можно несколько таргетов сразу
+			// Declares a new target, which becomes a new list inside a tab.
+			// Several targets can be declared at once.
 			Target(
 				id: "germanic_runes",
-				// Идентификатор вкладки, в которую попадёт таргет
+
+				// Identifier of the tab the target belongs to.
 				of: "domains",
-				// Объявляет от какого таргета зависит текущий
+
+				// Declares which target the current one depends on.
 				requires?: ["latin_ligatures"],
-				// Указывает после какого таргета должен располагаться текущий, влияет на позицию в интерфейсе вкладки
-				// After(...) Before(...)
+
+				// Position of the current target inside the tab’s list.
+				// After(...) or Before(...).
 				insert?: After("latin_ligatures"),
 
-				// Указывает ключ локализации для таргета
-				// Если не указан в качестве ключа используется идентификатор таргета
+				// Localization key for the target.
+				// If omitted, the target identifier is used as the key:
 				// <target-key>-label = ...
 				label_key?: "domain_germanic",
 
-				// Логические группы, на которые разделён таргет. В интерфейсе это визуализируется через явный разделитель
+				// Logical groups the target is split into. In the UI they are
+				// rendered with an explicit separator.
 				groups?: [
 					Group(
 						id: "elder_futhark",
 						order: 10,
 
-						// Указывает ключ локализации для группы
-						// Если не указан, в качестве ключа используется идентификатор группы
+						// Localization key for the group.
+						// If omitted, the group identifier is used as the key:
 						// <target-key>-<group-key>-label = ...
-						// domain_germanic + elder_futhark → domain-germanic-elder-futhark-label
+						// domain_germanic + elder_futhark
+						//     → domain-germanic-elder-futhark-label
 						label_key?: "elder_futhark",
 					),
 					Group(
@@ -157,7 +194,7 @@ CharacterSet(
 				],
 			),
 		],
-	)
+	),
 
 	// -------------------------------------------------------------------------
 	// Dependencies
@@ -190,33 +227,59 @@ CharacterSet(
 	// Raw identifiers follow the general form from CharacterEntry:
 	//     “namespace:case-type-common_name+modifier+modifier”
 	//
-	// The schema below describes the hyphen-separated segments between the
-	// namespace and the “+”-separated modifiers.
+	// The schema describes the hyphen-separated segments between the namespace
+	// and the “+”-separated modifiers.
 	//
-	// Domain(n) denotes an n-th level subdomain segment. It is used instead
-	// of dedicated segment variants so that arbitrary nesting depth can be
-	// expressed without introducing new enum variants per level.
+	// A set may declare a single schema or several named schemas. Entries then
+	// select one via `CharacterEntry.id_schema`. This lets one set cover
+	// entries with different identifier shapes (e.g. runes and punctuation)
+	// without splitting them into separate sets.
+	//
+	// Single-schema form:
+	//
+	//     id_schema: CharacterIdSchema(
+	//         segments: [
+	//             Required("case"),         // n
+	//             Required("type"),         // rune
+	//             Required("common_name"),  // m
+	//             Optional("alphabet"),     // elder_futhark
+	//             Required("name"),         // mannaz
+	//         ],
+	//     ),
+	//
+	// Multi-schema form:
+	//
+	//     id_schema: (
+	//         default: "rune",
+	//         schemas: (
+	//             rune: CharacterIdSchema(segments: [...]),
+	//             punct: CharacterIdSchema(segments: [...]),
+	//         ),
+	//     ),
+	//
+	// In the multi-schema form, entries select a schema explicitly:
+	//
+	//     CharacterEntry → id_schema: "punct"
+	//
+	// If an entry omits `id_schema`, the set’s default schema is used. If the
+	// set declares exactly one schema, it is used as the default.
+	//
+	// Segment names are free-form. They are used in two places:
+	// - to describe the shape of raw identifiers for the parser;
+	// - to expose variables to locale patterns, e.g. the pattern
+	//   “germanic-title-pattern = { CAPITALIZE(germanic) } { $type } { $alphabet } { $name }”
+	//   receives $type, $alphabet, and $name from the entry’s raw identifier.
+	// A segment name that does not appear in any locale pattern is still
+	// parsed and validated, but is not requested during localization.
 	//
 	id_schema: CharacterIdSchema(
 		segments: [
-			Required(Case),          // n
-			Required(Type),          // rune
-			Required(CommonName),    // m
-			Optional(Domain(2)),     // elder_futhark
-			Optional(Name),          // mannaz
+			Required("case"),         // n
+			Required("type"),         // rune
+			Required("common_name"),  // m
+			Optional("alphabet"),     // elder_futhark
+			Required("name"),         // mannaz
 		],
-
-		// Modifiers introduced with “+”. If `allowed` is None, any identifier
-		// is accepted; otherwise the loader rejects unknown modifiers.
-		modifiers?: (
-			allowed?: [
-				Acute,
-				Macron,
-				Reversed,
-				Inverted,
-			],
-			max_count?: 3,
-		),
 	),
 
 	// -------------------------------------------------------------------------
@@ -238,8 +301,9 @@ CharacterSet(
 			// Style fields are recursively merged (field by field).
 			style?: DeepMerge,
 
-			// Display groups are unioned by (tab, target); duplicates collapse.
-			display_groups?: UnionByKey(tab, target),
+			// Display groups are unioned by (tab, target, group); duplicates
+			// collapse.
+			display_groups?: UnionByKey(tab, target, group),
 		),
 
 		// Input merge behavior.
@@ -265,17 +329,17 @@ CharacterSet(
 	// Defaults
 	// -------------------------------------------------------------------------
 	//
-	// Values inherited by every entry in this file, unless overridden
-	// locally. See `merge_policy` for how each field is merged.
+	// Values inherited by every entry in this file, unless overridden locally.
+	// See `merge_policy` for how each field is merged.
 	//
-	// Every field in `defaults` possibly has a `Field(...)` wrapper,
-	// which indicates that the field is inherited from the set and
-	// can be overridden by the entry. If a field is not wrapped in
-	// `Field(...)`, it is considered a fixed default and cannot be
-	// overridden by the entry.
+	// Every field in `defaults` may be wrapped in `Field(...)`, which indicates
+	// that the field is inherited from the set and can be overridden by the
+	// entry. If a field is not wrapped in `Field(...)`, it is considered a fixed
+	// default and cannot be overridden by the entry.
 	//
-	// Name written in `Field(...)` means the custom field at the
-	// root of the symbol record that will pass the value.
+	// The name written in `Field(...)` is the custom field declared in
+	// `fields` above. The entry supplies the value at its root, and the value
+	// is forwarded to the place where `Field(...)` is referenced.
 	//
 	defaults: (
 		collections?: [
@@ -291,7 +355,9 @@ CharacterSet(
 				DisplayGroup(
 					tab: "domains",
 					target: "germanic_runes",
-					group: Field("group"), // If specified with Field, specifies a custom field at the root of the symbol record that will pass the value
+					// If specified via Field, the value is taken from the
+					// entry’s custom field of that name.
+					group: Field("group"),
 				),
 			],
 		),
@@ -376,8 +442,8 @@ CharacterSet(
 
 		// A regular character entry.
 		//
-		// The namespace “germanic_runic:” and the domain segment “elder_futhark”
-		// are resolved from the set metadata and id_schema.
+		// The namespace “germanic:” and the segments of the raw identifier are
+		// resolved from the set metadata and the selected identifier schema.
 		//
 		// The `input` item is a bare `Bind`, which is wrapped into
 		// `Mode(default_input_mode, ...)` at load time.
@@ -385,28 +451,34 @@ CharacterSet(
 		CharacterEntry(
 			id: "n-rune-f-elder_futhark-mannaz",
 			value: Cp(0x16D7),
-			// Group is a custom field at the root of the symbol record that will pass the value to the display group target.
+
+			// `group` is a custom field declared in `fields` above. It is
+			// forwarded to the display group via `Field("group")` in `defaults`:
 			//
-			// DisplayGroup(
-			// 	tab: "domains",
-			// 	target: "germanic_runes",
-			// 	→ group: "elder_futhark",
-			// ),
+			//     DisplayGroup(
+			//         tab: "domains",
+			//         target: "germanic_runes",
+			//         group: "elder_futhark",
+			//     )
 			//
 			group?: "elder_futhark",
-			// The `bind` field is a custom field at the root of the symbol record that will pass the value to the input mode.
+
+			// `bind` is a custom field declared in `fields` above. It is
+			// forwarded to the input mode via `Field("bind.*")` in `defaults`:
 			//
-			// input: [
-			// 	Mode(
-			// 		Domain(GermanicRunes), (
-			// 			list: [
-			// 				Bind(
-			// 					id: "ef_mannaz",
-			// 					trigger: Key(Latin("M")),
-			// 				),
-			// 			]
-			// 		)
-			// 	),
+			//     input: [
+			//         Mode(
+			//             Domain(GermanicRunes), (
+			//                 list: [
+			//                     Bind(
+			//                         id: "ef_mannaz",
+			//                         trigger: Key(Latin("M")),
+			//                     ),
+			//                 ]
+			//             )
+			//         )
+			//     ]
+			//
 			bind?: (
 				id: "ef_mannaz",
 				trigger: Key(Latin("M")),

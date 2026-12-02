@@ -28,11 +28,12 @@ This document describes what the main words mean in the project: in the document
     - [Forge](#forge)
     - [IME-like modes](#ime-like-modes)
     - [Domain](#domain)
-  - [7. Character database](#7-character-database)
-    - [Entries](#entries)
-    - [Identifiers](#identifiers)
+  - [7. Character database and sets](#7-character-database-and-sets)
+    - [Sets and entries](#sets-and-entries)
+    - [Identifiers and schemas](#identifiers-and-schemas)
     - [Entry properties](#entry-properties)
-    - [Entry generators](#entry-generators)
+    - [Relations](#relations)
+    - [Matrix generation](#matrix-generation)
   - [8. Extensibility and user data](#8-extensibility-and-user-data)
   - [9. Platform](#9-platform)
   - [10. Not to be confused](#10-not-to-be-confused)
@@ -50,7 +51,7 @@ flowchart LR
     KEY(["Physical key<br/>+ modifiers"]):::io
     LAY["Active layout<br/>and set (Latin, Cyrillic…)"]:::platform
     BIND["Binding<br/>one keypress → character"]:::core
-    FORGE["Forge (Compose)<br/>recipe → character"]:::core
+    FORGE["Forge (Compose)<br/>sequence → character"]:::core
     IME["IME-like mode<br/>decision after every keystroke"]:::core
     DB[("Character database")]:::data
     OUT(["Character or sequence<br/>in the application"]):::io
@@ -74,23 +75,23 @@ The graphical interface sits *on top of* this system. It is used for browsing, s
 
 Some concepts have two names. The **interface name** is what users see: it is shorter and easier to grasp than a neutral technical term. The **code name** is used in code and data.
 
-| Interface name | Code name  |
-| -------------- | ---------- |
-| Recipe         | `Sequence` |
-| Forge          | `Compose`  |
+| Interface name | Code name |
+| --- | --- |
+| Recipe | `InputSequence` |
+| Forge | `Compose` |
 
 ---
 
 ## 3. The application and its parts
 
-**Core**
-: Logic that does not depend on the operating system: the character model, recipe and mode processing, the database.
+**Core** (`lampadion-core`, `lampadion-model`, `lampadion-unicode`, etc.)
+: Logic that does not depend on the operating system: the character model, sequence and mode processing, the database.
 
 **Host** (`lampadion-host`)
-: The process that holds all application logic. It receives input, applies bindings, recipes and modes, and passes data to the GUI for display.
+: The process that holds all application logic. It receives input, applies bindings, sequences and modes, and passes data to the GUI for display.
 
-**GUI** (`lampadion-gui`)
-: The Dioxus Desktop interface. Draws the main window and the auxiliary ones: the mode selector, the input hint (IME/Compose), and so on. Contains no input logic.
+**GUI** (`lampadion-gui`, `lampadion-ui`, `lampadion-styles`)
+: The Dioxus Desktop interface and shared UI components styled with SCSS (`crates/lampadion-styles/styles/`). Draws the main window and the auxiliary ones: the mode selector, the input hint (IME/Compose), and so on. Contains no input logic.
 
 **Launcher** (`lampadion-launcher`)
 : The entry point. Starts the host and the GUI.
@@ -101,14 +102,14 @@ Some concepts have two names. The **interface name** is what users see: it is sh
 **Platform backend**
 : Code that isolates everything that works differently on Windows and Linux: global keyboard hooks, text injection, layout detection, keycode mapping, IME. The core accesses it only through abstractions. See [Platform](#9-platform).
 
-**Data** (`data/*.ron`)
-: Everything extensible is stored in external files and read at runtime: characters, bindings, layouts, modes. The format is RON (Rusty Object Notation).
+**Data** (`lampadion-data`, `crates/lampadion-data/data/`)
+: Character sets, entries, simulated layouts and bindings stored in RON (Rusty Object Notation) files (`application/` and `website/` subfolders) and compiled or loaded for the runtime.
 
-**Localization** (l10n, `locale/*.ftl`)
-: Interface texts and localized names in Fluent format. Stored per language (`ISO 639` / `ISO 3166`).
+**Localization** (`lampadion-l10n`, `.ftl`)
+: Interface texts, patterns, declension terms and localized names in Fluent format.
 
-**Scripting**
-: Mods are written in Rune. See [Extensibility](#8-extensibility-and-user-data).
+**Scripting** (`lampadion-scripting`, `lampadion-extensions`)
+: Mods and extensions are written in Rune. See [Extensibility and user data](#8-extensibility-and-user-data).
 
 ---
 
@@ -136,16 +137,29 @@ Some concepts have two names. The **interface name** is what users see: it is sh
 : Bringing a sequence to a standard form. NFC collapses into a precomposed character, NFD decomposes into a base and marks. This is part of data processing, not a visual effect. The result depends on the version of the Unicode tables.
 
 **ICU**
-: The source of Unicode facts. Official names, categories, scripts, blocks and the version in which a character appeared are **not duplicated** in the database: the GUI and search ask ICU for them.
+: The source of Unicode facts. Official names, categories, scripts, blocks, case mappings and the version in which a character appeared are **not duplicated** in the database: the GUI and search ask ICU for them.
 
-**Value**
-: The result of an entry. It is not a `char` but a type with several forms: a single character (`Cp`), a sequence (`Seq`) or an arbitrary string (`RawTxt`).
+**Value** (`value`)
+: The actual content produced by an entry. It is not a `char`, but a typed expression supporting several forms:
+
+* `Cp(0x0032)` — a single Unicode code point;
+* `Chr('2')` — a single character, cast to `Cp(...)`;
+* `Seq([...])` — a sequence of code points;
+* `RawTxt("...")` — literal text without reference resolution;
+* `RefTxt("...")` — text supporting `${namespace:identifier}` references to other entries alongside ordinary literal text.
 
 **Representation** (`repr`)
-: Another way of writing the same character that is not in ICU: an HTML entity (`&Abreve;`), a numeric reference (`&#258;`), a LaTeX command (`\breve{A}`). In Lampadion a character is data with several representations, not just a `char`.
+: Another way of writing the same character that is not in ICU:
+
+* `HtmlCharacterReference` (`Dec("&#8212;")`, `Hex("&#x2014;")`, `Named("&mdash;")`);
+* `LaTeX` (`Math("...")`, `Text("...")`, with optional `packages`);
+* `Typst` (`Typst("...")`, with optional `packages`);
+* `MsWindowsAltCode` (`AltCode("0151")`, with `code_pages`).
+
+Entries may also suppress inherited or generated representations via `options.suppress_repr`.
 
 **Variation** (glyph variation)
-: A variant of a base character related to it and defined by Unicode: for `A` these are `ᴬ`, `𝐀`, `𝔄`, `Ａ`, `Ⓐ`, `🅰` and so on. Separate kinds: Regional Indicator Symbols and Unicode Tags. More in the [character database](#7-character-database).
+: A variant of a base character in another Unicode presentation form (mathematical alphabets, circled, fullwidth, modifier letter, subscript, small capital, and so on). Modeled through a `VariationOf` relation rather than a separate metadata field. See [Relations](#relations).
 
 ---
 
@@ -154,54 +168,54 @@ Some concepts have two names. The **interface name** is what users see: it is sh
 Lampadion distinguishes several levels that are easy to confuse. The path from the hand to the character looks like this:
 
 ```
-physical key → keycode → (system layout) → logical key identifier → character
+physical key → keycode / USB HID usage → (system layout) → logical key identifier → character
 ```
 
 **Physical key**
 : A specific button on the keyboard, regardless of what is printed on it.
 
-**Keycode** (scancode / keycode)
-: The number the OS uses to identify a physical key. Code tables differ between Windows and Linux, so the mapping is isolated in the platform backend.
+**Keycode and USB HID Usage ID** (`Hid(...)`)
+: The number the OS uses to identify a physical key (WinAPI ScanCode, macOS CGKeyCode, Linux evdev), mapped internally to layout- and OS-independent USB HID Usage IDs (for example, `Key(Hid(0x04))` for the physical `A` key).
 
-**Modifier**
-: A key that changes the meaning of other keys. **Left and right variants are considered different:** `RAlt + A` and `LAlt + A` are different events, as are `LCtrl + LAlt + A`. Combinations of several modifiers are allowed.
+**Modifier** (`modifiers`)
+: A key that changes the meaning of other keys. **Left and right variants are considered different:** `RightAlt + A` and `LeftAlt + A` are different events, as are `LeftControl + LeftAlt + A`. Side-agnostic modifiers (`Alt`, `Control`, `Shift`, `Super`) match either side, with lower priority than side-specific ones. `RightAlt` matches both `RAlt` and `AltGr` by default.
 
-| Modifier                 | Left          | Right          |
-| ------------------------ | ------------- | -------------- |
-| Shift                    | `LeftShift`   | `RightShift`   |
-| Control                  | `LeftControl` | `RightControl` |
-| Alt                      | `LeftAlt`     | `RightAlt`     |
-| Super (Win / Cmd / Meta) | `LeftSuper`   | `RightSuper`   |
+| Modifier | Left | Right | Either side |
+| --- | --- | --- | --- |
+| Shift | `LeftShift` | `RightShift` | `Shift` |
+| Control | `LeftControl` | `RightControl` | `Control` |
+| Alt | `LeftAlt` | `RightAlt` | `Alt` |
+| Super (Win / Cmd / Meta) | `LeftSuper` | `RightSuper` | `Super` |
 
-**Lock state**
-: Toggle keys are distinguished by their on / off state:
+**Lock state** (`state`)
+: Toggle keys can be required to be on or off in a binding:
 
-| Toggle key | States   |
-| ---------- | -------- |
-| CapsLock   | On / Off |
-| NumLock    | On / Off |
-| ScrollLock | On / Off |
+| Toggle key | States |
+| --- | --- |
+| CapsLock | `CapsLock(true/false)` |
+| NumLock | `NumLock(true/false)` |
+| ScrollLock | `ScrollLock(true/false)` |
 
 **System layout**
 : The layout selected in the OS. It determines which character the application receives on an ordinary keypress.
 
 **Active layout**
-: The layout in effect at the moment. It can change while the program is running, and Lampadion must notice this.
+: The layout in effect at the moment. It can change while the program is running, and Lampadion tracks this.
 
 **Layout set**
-: A family of layouts by script: `Latin`, `Cyrillic`, `Hellenic`, and others. Bindings belong to a set: the same gesture gives a different result in different sets (`RAlt + A` → `Ă` in Latin and `RAlt + Ф` → `Ѳ` in Cyrillic). This is the basis of **multilayer bindings**.
+: A family of layouts by script: `Latin`, `Cyrillic`, `Hellenic`, and others. Bindings belong to a set (or `Common` for layout-independent keys like `Key(Common("F2"))`): the same physical gesture gives a different result in different sets (`RAlt + A` → `Ă` in Latin and `RAlt + Ф` → `Ѳ` in Cyrillic). This is the basis of **multilayer bindings**.
 
 **Layout**
-: A specific arrangement of characters on the keys (QWERTY, ЙЦУКЕН). Not to be confused with a set: a set groups layouts of the same script, while a layout is a single scheme.
+: A specific arrangement of characters on the keys (QWERTY, ЙЦУКЕН). Not to be confused with a layout set: a set groups layouts of the same script, while a layout is a single scheme.
 
-**Logical key identifier**
-: An identifier of a key *within a set*: “the `A` key of the Latin set”, “the `Ф` key of the Cyrillic set”. It links the physical key, the layout and the result.
+**Logical key identifier** (`Key(...)`)
+: An identifier of a key *within a layout set* (e.g. `Key(Latin("A"))`, `Key(Cyrillic("Ф"))`, `Key(Hellenic("Ω"))`), a layout-independent key (`Key(Common("F2"))`), or a physical USB HID key (`Key(Hid(0x04))`).
 
-**Simulated layout** (`data/simulated_layout/`)
-: Lampadion’s own layout, separate from the system one: QWERTY, AZERTY, Dvorak, Colemak, ЙЦУКЕН, Diktor and others. Built-in ones may be adapted and need not copy the originals exactly. User-defined layouts are supported.
+**Simulated layout**
+: Lampadion’s own virtual layout, separate from the system one: QWERTY, AZERTY, Dvorak, Colemak, ЙЦУКЕН, Diktor and others. Built-in ones may be adapted and need not copy the originals exactly. User-defined layouts are supported.
 
 **Gesture**
-: A single keypress or a combination of keypresses (key + modifiers). A binding maps a result to a gesture.
+: A single keypress or a combination of keypresses (trigger key + modifiers + lock state). A binding maps a result to a gesture.
 
 ---
 
@@ -212,39 +226,42 @@ Lampadion has three mechanisms for producing a character. They differ in **what*
 ### Binding
 
 **Binding** (`Bind`)
-: Maps a single keypress or combination (key + any modifiers, with left and right distinguished) to a specific character. The decision is made immediately, from one gesture. Each binding has its own `id`, so it can be overridden by a separate bindings file. In such a file `target_entry` must be specified; inside an entry the target is inferred.
+: Maps a trigger (`Key(...)` or, inside `IME` modes, an `InputSequence(...)`) together with optional `modifiers` and `state` requirements to a character entry. Each binding has its own `id` so it can be overridden in user files or extensions.
 
-**Binding mode** (`Mode(...)`)
-: A group of bindings in an entry that determines when they are in effect:
+**Input mode** (`input` / `Mode(...)`)
+: In `CharacterEntry`, all bindings and input sequences live inside `input` grouped by `Mode`:
 
-| Mode                 | When it is active                                                            |
-| -------------------- | ---------------------------------------------------------------------------- |
-| `Mode(Default, …)`   | Always; no switching required.                                               |
-| `Mode(Domain(…), …)` | While the corresponding domain is enabled (for example, Germanic runes).     |
-| `Mode(IME(…), …)`    | While the corresponding IME mode is enabled (for example, Vietnamese or Pinyin). |
+| Mode | Contents and when it is active |
+| --- | --- |
+| `Mode(Default, …)` | `Bind` list; always active without switching modes (formerly “Fast Keys”). |
+| `Mode(Domain("…"), …)` | `Bind` list; active while the named input domain is enabled. |
+| `Mode(IME("…"), …)` | `Bind` list (with `Key` or `InputSequence` triggers); active while the IME mode is enabled. |
+| `Mode(Compose, …)` | `InputSequence` list (with optional `force_suggest_at_end`); active in Compose/Forge mode. |
 
 ### Forge
 
 **Forge** (`Compose`)
-: An additional input mode in which one sequence of characters is turned into another character or sequence. It exists because the keyboard does not have enough keys to reach most characters. Forge is only one of the mechanisms, not the whole system.
+: An input mode in which a typed sequence of characters is turned into another character or sequence. It exists because the keyboard does not have enough keys to reach most characters. Forge is only one of the mechanisms, not the whole system.
 
-**Recipe** (`Sequence`)
-: A sequence of characters that Forge processes to obtain another character or another sequence. Examples: `AE` → `Æ`, `OE` → `Œ`, `TH` → `Þ`, `ІѦ` → `Ѩ`. A recipe can refer to other entries, so “`A` + a combining acute” is written as a reference rather than a literal. A recipe is matched against the whole sequence rather than taken from a flat hotkey table. User-defined recipes are supported. The entry specifies what to type and what to show in the GUI (`shown_sequence`).
+**Recipe** (`InputSequence`)
+: A sequence declaration inside `Mode(Compose, ...)` (or as a trigger in `Mode(IME("..."), ...)`). It defines:
+
+* `id` — unique sequence identifier;
+* `case` — how sequence casing follows the source entry (`Follow`, `PartialFollow(u8)`, `SelectiveFollow([u8])`, or `None`);
+* `sequence` — the actual text typed (`RawTxt("...")` or `RefTxt("...")`);
+* `display_sequence` — optional alternative representation shown in the GUI (for example, inserting a dotted circle `◌` so a combining mark renders separately).
 
 **Sequence buffer**
 : The accumulated characters that have not yet turned into a result.
 
-**Recipe lookup**
+**Sequence lookup**
 : After each character there are three possible outcomes:
 
-| Outcome                          | What happens                                  |
-| -------------------------------- | --------------------------------------------- |
-| Full match                       | The result is output (`A`, `E` → `Æ`).        |
-| Prefix of a longer recipe        | The system waits for the next character.      |
-| No match                         | The sequence is cancelled.                    |
-
-**Recipe processing mode**
-: Matching rules: letter case, character order and special cases (for example, for Vietnamese or Pinyin). Not yet fully described.
+| Outcome | What happens |
+| --- | --- |
+| Full match | The result is output (`A`, `E` → `Æ`). |
+| Prefix of a longer recipe | The system waits for the next character. |
+| No match | The sequence is cancelled. |
 
 ### IME-like modes
 
@@ -258,88 +275,102 @@ Models: Vietnamese Telex/VNI. Modes are planned for Vietnamese, Hanyu Pinyin, Ja
 
 ### Domain
 
-**Domain** (input domain)
-: A named, switchable set of bindings and/or an IME component that defines an input layout for a writing system or a set of characters. Examples: the [International Phonetic Alphabet](https://en.wikipedia.org/wiki/International_Phonetic_Alphabet), [I Ching](https://en.wikipedia.org/wiki/I_Ching) and [Taixuanjing](https://en.wikipedia.org/wiki/Taixuanjing) *lines*, mathematics (character sets), [Germanic runes](https://en.wikipedia.org/wiki/Runes), [Glagolitic](https://en.wikipedia.org/wiki/Glagolitic_script), [Gothic](https://en.wikipedia.org/wiki/Gothic_alphabet), the [Cypriot syllabary](https://en.wikipedia.org/wiki/Cypriot_syllabary) (writing systems). A domain’s bindings live in entries under `Mode(Domain(…), …)`, and the IME component under `Mode(IME(…), …)`. The architecture must allow new domains to be added **without changing the core**.
+**Domain** (`domain` in `CharacterSet`, `Mode(Domain("..."), ...)`)
+: A named, switchable input context defining bindings and/or an IME component for a writing system or a set of characters (e.g., IPA, Germanic runes, Glagolitic, Gothic, Cypriot syllabary, I Ching). A domain can specify an icon (`Builtin` or `File`), preview text, `descendant_of` inheritance and a `target_layout_category` (`latin`, `cyrillic`, `hellenic`) so multiple domains on different layout categories can stay active simultaneously without conflicts.
 
 **Alternative input**
 : A general name for the capabilities provided by enabling a domain: separate modes for writing systems and special character sets.
 
 ---
 
-## 7. Character database
+## 7. Character database and sets
 
-The database is described by RON files. One entry is one character together with everything that relates to it.
+Character definitions are grouped into `CharacterSet` units written in RON files.
 
-### Entries
+### Sets and entries
+
+**Character set** (`CharacterSet`)
+: A loadable unit grouping entries together with:
+
+* `metadata` (`id`, optional `namespace`, `ui_order`);
+* `fields` — custom field types forwarded into `defaults` via `Field(...)` / `OptionalField(...)`;
+* `domain` — optional domain registration and UI metadata;
+* `ui` — `targets` and logical `groups` declarations;
+* `requires` — dependencies on other sets’ `entries` and `ui_groups`;
+* `id_schema` — one or more `CharacterIdSchema` definitions for parsing raw identifiers;
+* `merge_policy` — explicit rules (`Union`, `DeepMerge`, `UnionByKey`, `Replace`, `Append`, `MergeByModeKind`) for combining `defaults` and `PhantomEntry` overrides;
+* `defaults` — inherited fields for entries in the set;
+* `validation` — load-time checks (`resolve_relations`, `resolve_refs`, `value_range`, `implicit_value_from_range`, `check_qualifier_collisions`, `check_input_conflicts`);
+* `display_order` (`Manual`, `Alphabetical`, `ByIdSchema`, `ByCodepoint`) and `entries`.
 
 **Entry**
-: A declaration in a database file. There are three kinds:
+: An item inside `CharacterSet.entries`. The core entry kinds are:
 
-| Kind              | What it is                                                                                                                      |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `CharacterEntry`  | A single character.                                                                                                             |
-| `CharactersEntry` | The same fields, but several code points (`codepoints`) and characters (`characters`) in one entry.                             |
-| `TemplateEntry`   | Generates a family of entries from `id_template` and a list of `members`. Fields set at the root act as the base for every member. |
+| Kind | What it is |
+| --- | --- |
+| `CharacterEntry` | An individual character or sequence with `id`, optional `id_schema`, `value`, `repr`, `collections`, `tags`, `titles`, `locale`, `ui`, `input`, `relations` and `options`. |
+| `PhantomEntry` | A derived entry (`id`, `of`, `merge`, `overrides`) that reuses an existing `CharacterEntry` in a different input/UI context (for example, exposing a Latin or punctuation character inside the IPA domain). |
+| `MatrixEntry` | A grid generator that expands `id_template` across `axes` using `value: Computed(...)` rules, shared `metadata`, `options` and point `overrides` (`CellOverride`). |
 
 **Symbol** (resolved entry)
-: A flat entry obtained after templates and references have been expanded. A declaration (`Entry`) and a resolved entry (`Symbol`) are different levels: the former lives in a file, the latter in memory.
+: A resolved, normalized entry in memory after schemas, defaults, matrices, phantoms and references have been processed.
 
-**Member**
-: An element of the `members` list in a template entry. States only how it differs from the others.
+### Identifiers and schemas
 
-**Identifier template** (`id_template`)
-: A template such as `ipa_n_let_tone_bar_{level}` from which each member’s `id` is built. `{name}` substitutes the member variable of the same name.
+**Raw identifier and normalized identifier**
+: Raw identifiers follow the structured syntax `namespace:case-type-common_name+modifier+modifier` (with hyphen-separated segments and `+`-separated modifiers), for example `germanic:n-rune-m-elder_futhark-mannaz` or `latin:c-lig-ae+acute`. During loading, the normalizer converts the identifier into an underscore-separated canonical key (`germanic:n_rune_m_elder_futhark_mannaz`, `latin:c_lig_ae_acute`) while keeping the parsed segments available for localization and automatic relation derivation.
 
-### Identifiers
+**Identifier schema** (`CharacterIdSchema`)
+: Declares the expected `Required(...)` and `Optional(...)` segments for raw identifiers in a `CharacterSet`. A set may declare a single schema or several named schemas selected per entry via `id_schema`. Segment names become variables (`$case`, `$type`, `$alphabet`, `$name`, etc.) in Fluent localization patterns.
 
-**Identifier** (id)
-: A unique name of an entry. The full form is `namespace:local_id` (for example, `diacritic:acute`). The full id is the storage key.
+**Namespace** (`metadata.namespace`)
+: Groups entries (`germanic`, `latin`, `diacritic`, `ipa`) and prevents collisions across sets and mods. Sets of unrelated characters (such as basic punctuation) may omit the namespace.
 
-**Local id**
-: The part of the id after `:`; this is what is written in the file.
-
-**Namespace**
-: The part of the id before the first `:`. Groups entries (`diacritic`, `latin`, `ipa`) and prevents conflicts. Mods live in their own namespaces and do not collide with the base data. The characters `:` and `+` are forbidden in hand-written ids.
-
-**Reference** (`${id}`)
-: Substitution of another entry’s value into a recipe or another field. Within its own namespace the namespace may be omitted; entries of another namespace are referenced by full id.
+**Reference** (`${namespace:identifier}`)
+: Substitution of another entry’s value inside `RefTxt("...")` (for example in `value`, `sequence`, or `display_sequence`).
 
 ### Entry properties
 
-**Collection**
-: A logical group of characters (for example, `Diacritic`). Not to be confused with an interface tab.
+**Collection** (`collections`)
+: A logical category of characters (e.g. `["runes", "historical_scripts"]`). Not to be confused with a GUI tab or target.
 
-**Display group** and **tab**
-: Determine where an entry is shown in the GUI: a pair “tab, group in the list”. The tab itself knows which property to read.
+**UI presentation and display group** (`ui`)
+: Controls how an entry appears in the interface:
 
-**Variation** (`variation_of`) and **hidden entry** (`hidden`)
-: `variation_of` marks an entry as a variant of another one. `hidden` removes an entry from the main GUI lists (this is how variations are usually hidden).
+* `display_value` — overrides the displayed glyph without changing the underlying `value`;
+* `style` — presentation overrides (`font_family`, `font_size`, `weight`, `italic`, `color`, `text_decoration`, `line_height`);
+* `display_groups` — `DisplayGroup(tab, target, group)` tuples placing the entry into a UI tab, target list and optional subsection.
 
-**Phantom** (`phantoms`)
-: A duplicate of an entry under a different `id` and with different parameters. Example: a dedicated entry for an IPA character inside the IPA domain.
+**Localized titles and tags** (`titles`, `tags`, `locale`)
+: Per-locale `Title` items (`Default`, `Preview`, `Alternative`) and `Tag` items (`hidden` flag affects GUI visibility only, keeping tags searchable).
 
-**Tag**
-: An additional search token. For most characters tags are not written by hand but created by general rules at initialization.
+**Entry options** (`options`)
+: Per-entry flags: `count_in_total`, `hidden`, `has_legend` and `suppress_repr`.
 
-**Search**
-: Search by name, abbreviation, tag and code. Accepts full names and abbreviations: `latin small ligature turned oe with short stroke` or `oe tur str` → `ꭂ`.
+### Relations
 
-**Composition**
-: A description of a composite character: a base character and a set of combining marks. Makes it possible to search “all with a breve” from data rather than by parsing the id string.
+**Relation** (`relations`)
+: The single source of structural facts connecting an entry to other entries (or to virtual target identifiers when `exists: false`). Localization and the GUI read `relations` instead of parsing identifier strings.
 
-### Entry generators
+| Relation type | Meaning |
+| --- | --- |
+| `VariationOf` | The same abstract character in another Unicode presentation form (`kind`: `math_bold`, `circled`, `fullwidth`, `modifier`, `subscript`, `small_capital`, etc.). |
+| `DerivedFrom` | A distinct character whose shape modifies the target’s shape (`kind`: ordered list of qualifiers such as `["half", "reversed"]`, `sideways`, `rounded`, `tall`). |
+| `ComposedFrom` | A composite character built from other entries (`kind`: `"base"` + `"mark"` entries in order, or `"part"` entries for compound symbols like Yijing digrams/trigrams). |
+| `EquivalentTo` | The same character known under another identifier in another domain or writing system (e.g. IPA and Latin, or Yijing and Taixuanjing). |
+| `RelatedTo` | A loose semantic or historical association without identity or derivation (with optional qualifiers like `["obsolete"]`). |
 
-**Matrix**
-: Generation of a grid of characters along axes (for example, letter × case) with a starting code point and a calculation rule.
+Each relation may also specify `naming` (`Auto`, `Source`, `Alias`, `Ignore`) to control how the target participates in localized name and alias generation.
 
-**Referenced matrix**
-: Automatic assembly of composite characters (base + diacritic) from references to already existing entries, with normalization and skipping of combinations for which there is no precomposed form.
+### Matrix generation
 
-**Value sequence** (`value_sequence`)
-: A shorthand for members whose code points run consecutively: `start` and `step` are specified.
+**Matrix entry** (`MatrixEntry`)
+: Generates regular grids of characters (such as `A–Z` / `a–z` or full Unicode blocks) from:
 
-**Overrides**
-: Exceptions for individual matrix cells where Unicode breaks regularity (for example, the italic `h` is `ℎ`).
+* `id_template` — identifier template filled from axis variables (e.g. `"{case}-let-{letter}"`);
+* `axes` — `Range(start, end, step)` or explicit `AxisItem(key, vars, base_value, step)` lists;
+* `value: Computed(...)` — rule computing each cell’s value (`AddCodePoint(step)` from an axis base and offset);
+* `overrides` — `CellOverride(where: (...), ...)` rules for individual cells that deviate from the regular grid.
 
 ---
 
@@ -347,26 +378,26 @@ The database is described by RON files. One entry is one character together with
 
 Everything that can be extended should be extensible by the user.
 
-**Mod** (extension)
-: An extension written in Rune. Lives in its own namespace and does not conflict with the base data. Through it, new collections, display groups and input sets are registered.
+**Mod / Extension**
+: An extension package living in its own namespace so it does not collide with base sets. Extensions can ship `assets/`, `data/` (RON and/or precompiled `.rkyv`), `locale/` (`.ftl`), `styles/` (`.scss`), and `runes/` (`.rn` scripts with `main.rn`), or be packaged into a `.lec` (*Lampadion Extension Container*).
 
 **Rune**
-: The scripting language for mods.
+: The scripting language for mods and custom logic.
 
 **Profile** (`user/profile-<name>/`)
 : A folder of user data. It contains:
 
-| File or folder      | Contents                                                              |
-| ------------------- | --------------------------------------------------------------------- |
-| `bindings/`         | User-defined bindings; `default.ron` is always enabled.               |
-| `compose/`          | User-defined recipes (`.ron`, `.XCompose`); `default.ron` is always enabled. |
-| `simulated_layout/` | User-defined simulated layouts.                                       |
-| `config.ron`        | Profile settings.                                                     |
-| `favorite.ron`      | Favorite characters.                                                  |
-| `extensions.ron`    | Enabled extensions.                                                   |
+| File or folder | Contents |
+| --- | --- |
+| `bindings/` | User-defined bindings; `default.ron` is always enabled. |
+| `compose/` | User-defined sequences (`.ron`, `.XCompose`); `default.ron` is always enabled. |
+| `simulated_layout/` | User-defined simulated layouts. |
+| `config.ron` | Profile settings. |
+| `favorite.ron` | Favorite characters. |
+| `extensions.ron` | Enabled extensions. |
 
 **User data**
-: Custom bindings, recipes, layouts, modes and mods. They change the base data only through explicit overrides, not by editing other people’s entries.
+: Custom bindings, sequences, layouts, modes and mods. They change the base data only through explicit overrides, not by editing built-in entries.
 
 ---
 
@@ -382,25 +413,25 @@ Everything that can be extended should be extensible by the user.
 : Finding out the active system layout and tracking its changes.
 
 **Keycode mapping**
-: Reducing system codes to a single internal form.
+: Translating native OS codes (WinAPI ScanCode, macOS CGKeyCode, Linux evdev) to USB HID Usage IDs and logical key identifiers.
 
-All four items (and IME) are implemented separately for Windows and Linux. What works through the Windows keyboard APIs cannot be assumed to work the same way on Linux. macOS is considered later.
+All four items (and system IME integration) are implemented separately for Windows and Linux. What works through the Windows keyboard APIs cannot be assumed to work the same way on Linux. macOS is considered later.
 
 ---
 
 ## 10. Not to be confused
 
-| Concept                | What it is                                                                         | How it differs                                                                                                        |
-| ---------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| **Binding**            | Gesture → character, decided immediately                                           | Recipe: a sequence of characters, decided by a match                                                                  |
-| **Recipe**             | A sequence of characters for Forge                                                 | Binding: a keypress; a recipe is matched against **text** after the system layout                                     |
-| **Forge**              | Full match of a sequence against a recipe                                          | IME mode: decision after every keystroke, with rewriting                                                              |
-| **IME-like mode**      | A mode of interpreting typing inside Lampadion                                     | System IME: an OS mechanism                                                                                           |
-| **IME** (in general)   | Processing of composed input                                                       | Hotkey hook: intercepting events. Interception, input generation, composition and OS text services are separate tasks |
-| **Domain**             | A switchable set of bindings / IME component for a writing system or character set | Set: a family of layouts by script (Latin, Cyrillic)                                                                  |
-| **Set**                | A family of layouts; determines the meaning of a logical key                       | Layout: a specific scheme (QWERTY, ЙЦУКЕН)                                                                            |
-| **System layout**      | The layout in the OS                                                               | Simulated layout: Lampadion’s own scheme                                                                              |
-| **Collection**         | A logical group of characters                                                      | Tab and group: a place in the GUI                                                                                     |
-| **Variation**          | A related variant of a character                                                   | Phantom: a duplicate of an entry under a different id                                                                 |
-| **Entry**              | A declaration in a file                                                            | Symbol: a resolved entry in memory                                                                                    |
-| **Code point**         | A Unicode number                                                                   | Grapheme cluster: what the user sees                                                                                  |
+| Concept | What it is | How it differs |
+| --- | --- | --- |
+| **Binding** | Gesture (`Key` + modifiers + lock state) → character, decided immediately | Recipe (`InputSequence`): a sequence of text characters, decided by a match |
+| **Recipe (`InputSequence`)** | A sequence of characters for Forge or an IME trigger | Binding (`Key`): a physical/logical key event; a sequence is matched against **text** |
+| **Forge (`Compose`)** | Full match of a sequence against an `InputSequence` | IME mode: decision after every keystroke, with syllable/word rewriting |
+| **IME-like mode (`IME`)** | A mode of interpreting typing inside Lampadion | System IME: an OS text-service mechanism |
+| **IME** (in general) | Processing of composed input | Hotkey hook: intercepting events. Interception, input generation, composition and OS text services are separate tasks |
+| **Domain** | A switchable input context (bindings / IME) for a writing system or character set | Layout set: a family of keyboard layouts by script (`Latin`, `Cyrillic`, `Hellenic`) |
+| **Layout set** | A family of layouts; determines the meaning of a logical key | Layout: a specific key arrangement (QWERTY, ЙЦУКЕН) |
+| **System layout** | The layout in the OS | Simulated layout: Lampadion’s own virtual scheme |
+| **Collection** | A logical category of characters (`collections`) | UI target and display group: where the entry appears in the GUI (`DisplayGroup`) |
+| **Variation** | A separate entry linked via `Relation(type: VariationOf, ...)` | Phantom (`PhantomEntry`): an alias/wrapper entry (`of`) exposing an existing entry in another input/UI context |
+| **Entry** | A declaration in a `CharacterSet` file (`CharacterEntry`, `PhantomEntry`, `MatrixEntry`) | Symbol: a resolved, normalized entry in memory |
+| **Code point** | A Unicode scalar/number (`Cp`) | Grapheme cluster: what the user perceives as one character |
