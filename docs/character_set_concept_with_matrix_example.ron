@@ -1,0 +1,112 @@
+// Черновой эскиз матричного набора для базовой латиницы A-Z / a-z (без alterations).
+
+CharacterSet(
+	metadata: (
+		id: "latin_basic_az",
+		namespace: "latin",
+		ui_order: 10,
+		locale_domain: "latin",
+	),
+
+	id_schema: CharacterIdSchema(
+		segments: [
+			Required(Case),       // c | s
+			Required(Type),       // let
+			Required(CommonName), // a..z
+		],
+	),
+
+	merge_policy: (
+		collections?: Union,
+		ui?: (
+			style?: DeepMerge,
+			display_groups?: UnionByKey(tab, target),
+		),
+		input?: Replace,
+		repr?: Replace,
+		relations?: Replace,
+	),
+
+	defaults: (
+		collections?: [
+			"latin",
+			"basic_latin",
+		],
+		ui?: (
+			display_groups?: [
+				DisplayGroup(
+					tab: "Latin",
+					target: "Basic Letters",
+				),
+			],
+		),
+	),
+
+	validation: (
+		resolve_relations?: Strict,
+		resolve_refs?: Strict,
+		check_qualifier_collisions?: true,
+		check_input_conflicts?: Warn,
+	),
+
+	display_order?: Manual,
+
+	entries: [
+		MatrixEntry(
+			// Шаблон нормализованного/целевого идентификатора:
+			id_template: "{case}-let-{letter}",
+
+			// Оси матрицы:
+			// 1) буква от 'a' до 'z' (индекс 0..25, сдвиг +0x01 за шаг)
+			// 2) регистр: capital (0x0041) и small (0x0061)
+			axes: (
+				letter: Range(
+					start: "a",
+					end: "z",
+					step: 1,
+				),
+				case_axis: [
+					AxisItem(
+						key: "capital",
+						vars: (case: "c"),
+						base_value: Cp(0x0041), // 'A'
+						step: 1,
+					),
+					AxisItem(
+						key: "small",
+						vars: (case: "s"),
+						base_value: Cp(0x0061), // 'a'
+						step: 1,
+					),
+				],
+			),
+
+			// Правило вычисления значения для ячейки (letter_idx, case_item)
+			value: Computed(
+				from_axis: case_axis,
+				offset_from: letter,
+				rule: AddCodePoint(step: 1), // 0x0041 + i -> A..Z; 0x0061 + i -> a..z
+			),
+
+			// Общие для всех ячеек базовой матрицы свойства
+			metadata: (
+				type: Letter,
+			),
+
+			options?: (
+				count_in_total?: true,
+				hidden?: false,
+			),
+
+			// Точечные переопределения для отдельных букв/регистров (если понадобятся)
+			overrides?: [
+				// Например, если для конкретной буквы нужно задать свой ui/input/repr,
+				// не ломая остальные 50 ячеек:
+				// CellOverride(
+				//     where: (letter: "q", case_axis: "capital"),
+				//     input: [...],
+				// ),
+			],
+		),
+	],
+)
