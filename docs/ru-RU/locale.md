@@ -72,8 +72,9 @@ gothic = { -adj-sk(stem: "готск") }
 gothic-label = Готское письмо
 gothic-description = Готское письмо — это древнегерманская письменность, использовавшаяся для записи готского языка. Она была создана в IV веке епископом Ульфилой и использовалась до конца Средневековья. Готское письмо имеет уникальные символы и отличается от других германских письменностей.
 
-gothic-title-pattern = { CAPITALIZE(gothic) } { $type } { $name }
-    .tag-pattern = { gothic } { $type } { $name }
+gothic-pattern-title = { CAPITALIZE(gothic) } { $type } { $name }
+gothic-pattern-preview = { CAPITALIZE($type) } { $name }
+gothic-pattern-tag = { gothic } { $type } { $name }
 
 gothic-let-ahza = Аза
 gothic-let-bairkan = Баиркан
@@ -103,6 +104,11 @@ gothic-let-ezek = Эзек
 gothic-num-ninety = 90
 gothic-num-nine-hundred = 900
 
+# gothic-let-ahza:
+# title     → Готская буква Аза
+# preview   → Буква Аза
+# tag       → готская буква аза
+#
 ```
 
 Примеры того, какие полные названия и теги получаются из ключей и переменных сегментов по `gothic-title-pattern` и `.tag-pattern` (при подстановке локализованных значений `$type` и `$name`):
