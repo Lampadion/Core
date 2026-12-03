@@ -4,7 +4,7 @@
 -->
 
 <p align="center">
-  <img src="https://github.com/Lampadion/Graphics/raw/refs/heads/main/icons/app/lampadion.svg" width="96"/>
+  <img src="crates/presentation/lampadion-assets/assets/graphics/icons/application/logo.svg" width="96"/>
 </p>
 
 $$
