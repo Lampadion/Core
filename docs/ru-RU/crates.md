@@ -220,6 +220,10 @@ flowchart TB
 
 Внешние и межпроцессные границы обмена данными и вызовами.
 
+### `lampadion-env`
+
+Платформенное окружение ОС: определение системного языка и локали, параметры среды и системные запросы к ОС, не относящиеся к контуру клавиатурного ввода.
+
 ### `lampadion-ipc`
 
 Протокол и транспорт межпроцессного взаимодействия (`IPC`) между компонентами приложения (хост, GUI, лаунчер, CLI).
@@ -279,6 +283,7 @@ crates/
         lampadion-pipeline
         lampadion-platform
     integration/
+        lampadion-env
         lampadion-ffi      # status undecided, Rust + Kotlin Android keyboard app
         lampadion-ipc
     presentation/

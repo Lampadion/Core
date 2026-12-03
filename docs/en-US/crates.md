@@ -221,6 +221,10 @@ File change watching and hot reloading for configurations, datasets, localizatio
 
 External and inter-process data and call boundaries.
 
+### `lampadion-env`
+
+OS environment layer: system language and locale detection, environment parameters, and OS queries outside the keyboard input pipeline.
+
 ### `lampadion-ipc`
 
 Inter-process communication (`IPC`) protocol and transport across application components (host, GUI, launcher, CLI).
@@ -280,6 +284,7 @@ crates/
         lampadion-pipeline
         lampadion-platform
     integration/
+        lampadion-env
         lampadion-ffi      # status undecided, Rust + Kotlin Android keyboard app
         lampadion-ipc
     presentation/

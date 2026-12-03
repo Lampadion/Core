@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-env                                                            ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Платформенное окружение ОС: определение системного языка/локали,     ║
+# ║     параметры среды и системные возможности вне контура ввода.           ║
+# ║ EN: OS environment layer: system locale/language detection, environment  ║
+# ║     properties, and system capabilities outside the input layer.         ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[package]
+name = "lampadion-env"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+categories.workspace = true
+keywords.workspace = true
+homepage.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

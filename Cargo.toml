@@ -41,6 +41,7 @@ lampadion-data = { path = "crates/services/lampadion-data" }
 lampadion-db = { path = "crates/services/lampadion-db" }
 lampadion-domains = { path = "crates/services/lampadion-domains" }
 lampadion-encoding = { path = "crates/core/lampadion-encoding" }
+lampadion-env = { path = "crates/integration/lampadion-env" }
 lampadion-expand = { path = "crates/services/lampadion-expand" }
 lampadion-extensions = { path = "crates/extensions/lampadion-extensions" }
 lampadion-ffi = { path = "crates/integration/lampadion-ffi" }
