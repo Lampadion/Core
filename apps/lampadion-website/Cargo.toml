@@ -21,6 +21,7 @@ categories.workspace = true
 keywords.workspace = true
 homepage.workspace = true
 repository.workspace = true
+publish.workspace = true
 
 [dependencies]
 lampadion-assets.workspace = true

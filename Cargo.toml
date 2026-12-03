@@ -27,6 +27,7 @@ keywords = [
 ]
 homepage = "https://github.com/Lampadion"
 repository = "https://github.com/Lampadion/Core"
+publish = false
 
 [workspace.dependencies]
 # Workspace

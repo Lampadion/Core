@@ -1,3 +1,15 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-search                                                         ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Поиск символов и записей по названиям, сокращениям, кодовым точкам,  ║
+# ║     тегам и метаданным (включая справочные данные ICU и Unihan).         ║
+# ║ EN: Search over symbols and entries by names, abbreviations, code points,║
+# ║     tags, and metadata (including ICU and Unihan reference data).        ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
 [package]
 name = "lampadion-search"
 description = "Lampadion Search"
@@ -10,6 +22,7 @@ categories.workspace = true
 keywords.workspace = true
 homepage.workspace = true
 repository.workspace = true
+publish.workspace = true
 
 [dependencies]
 
