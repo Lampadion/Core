@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-domains                                                        ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Доменные режимы ввода для отдельных письменностей и наборов          ║
+# ║     символов: состояние домена, контекст и доменные привязки.            ║
+# ║ EN: Domain input modes for dedicated scripts and character sets:         ║
+# ║     domain state, context, and domain-scoped bindings.                   ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[package]
+name = "lampadion-domains"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+categories.workspace = true
+keywords.workspace = true
+homepage.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

@@ -131,6 +131,10 @@ Multilayer key bindings (`Bind`) scoped by layout set, modifiers, lock states, a
 
 Sequence engine (`Compose` / `InputSequence`): sequence buffer management, prefix/match lookup, casing rules, and reference expansion.
 
+### `lampadion-domains`
+
+Domain input modes for specific scripts and specialized character sets: managing active domain state, context, and bindings scoped to a domain.
+
 ### `lampadion-ime`
 
 IME-like input engine: per-keystroke interpretation, syllable/word buffer tracking, rewrite rules, and replacing previously emitted text (schemes modeled after Telex, VNI, Pinyin, and other romanizations).
@@ -268,6 +272,7 @@ crates/
     input/
         lampadion-binding
         lampadion-compose
+        lampadion-domains
         lampadion-ime
         lampadion-keyboard
         lampadion-layout
