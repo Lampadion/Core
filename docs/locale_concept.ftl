@@ -9,7 +9,11 @@
 #
 # ENTRY-IDENTIFIER:
 #     The normalized identifier of a CharacterEntry (the underscore-separated
-#     form produced by the id normalizer, e.g. "n_rune_f_elder_futhark_mannaz").
+#     form produced by the id normalizer, e.g. "rune_elder_futhark_mannaz").
+#     In a Fluent key, underscores become hyphens and the namespace separator
+#     ":" becomes a hyphen as well: "c_let_a" → "c-let-a",
+#     "germanic:rune_elder_futhark_mannaz" → "germanic-rune-elder-futhark-mannaz".
+#     The key is used as is and is never parsed back.
 #
 # NAMESPACE:
 #     The namespace declared in CharacterSet.metadata.namespace. It is not a
@@ -34,29 +38,40 @@
 #     Sk = sklonenie (declension). Used to agree grammatically with the
 #     surrounding noun in the target language.
 #
+# PATTERN KEYS:
+#     Title patterns are separate messages named by the scope they apply to
+#     and by what they produce:
+#         <scope>-pattern-title    full title
+#         <scope>-pattern-preview  short title for the character preview panel
+#         <scope>-pattern-tag      title-derived search tag
+#     <scope> is either "default" or a namespace (e.g. "germanic").
+#
 # =============================================================================
-# Default title patterns
+# Default patterns
 # =============================================================================
 #
-# Used when no domain-specific title pattern is defined for the entry's
-# domain. The variables available here are the segments of the entry’s
+# Used when no namespace-specific pattern is defined for the entry's
+# namespace. The variables available here are the segments of the entry’s
 # identifier schema: $case, $type, $name, and any others the schema declares.
 # The exact set of variables depends on the schema selected by the entry
 # (see CharacterSet.id_schema and CharacterEntry.id_schema).
 #
-# .preview:
+# default-pattern-title:
+#     Full title of the entry.
+#
+# default-pattern-preview:
 #     Title used in the character preview panel. Should be shorter than the
 #     full title, since the preview panel has limited space. Typically omits
-#     the domain prefix.
+#     the namespace prefix.
 #
-# .tag:
+# default-pattern-tag:
 #     Tag text generated for the entry when no explicit tags are declared
 #     in CharacterEntry.tags. This is the title-derived tag, not a
 #     replacement for explicit tags.
 #
-default-title-pattern = ...
-    .preview = ...
-    .tag = ...
+default-pattern-title = ...
+default-pattern-preview = ...
+default-pattern-tag = ...
 
 # =============================================================================
 # Entry
@@ -83,27 +98,30 @@ DOMAIN-description = Domain description
 #
 NAMESPACE = { -adj-sk(stem: "готск") }
 
-# DOMAIN-DOMAIN-LEVEL = старшего футарка
-
-# Domain-specific title pattern. Overrides default-title-pattern for
-# entries belonging to this domain.
+# Namespace-specific patterns. Override default-pattern-title,
+# default-pattern-preview and default-pattern-tag for entries belonging to
+# this namespace. Each of the three can be overridden independently.
 #
 # Available variables: the segments of the entry’s identifier schema
-# (e.g. $case, $type, $name, and any others the schema declares). The domain
-# label itself is referenced via DOMAIN (the adjective form), not passed as
+# (e.g. $case, $type, $name, and any others the schema declares). The namespace
+# itself is referenced via NAMESPACE (the adjective form), not passed as
 # a variable.
 #
-# .preview:
-#     Preview panel title for this domain. Capitalizes the case and omits
-#     the domain prefix, since the preview panel already shows context.
+# NAMESPACE-pattern-title:
+#     Full title for this namespace.
 #
-# .tag:
-#     Title-derived tag for this domain. Uses the adjective form of the
-#     domain name so the tag reads naturally in the target language.
+# NAMESPACE-pattern-preview:
+#     Preview panel title for this namespace. Capitalizes the first segment
+#     and omits the namespace prefix, since the preview panel already shows
+#     context.
 #
-NAMESPACE-title-pattern = { CAPITALIZE(DOMAIN) } { $case } { $type } { $name }
-    .preview = { CAPITALIZE($case) } { $type } { $name }
-    .tag = { DOMAIN } { $case } { $type } { $name }
+# NAMESPACE-pattern-tag:
+#     Title-derived tag for this namespace. Uses the adjective form of the
+#     namespace so the tag reads naturally in the target language.
+#
+NAMESPACE-pattern-title = { CAPITALIZE(NAMESPACE) } { $case } { $type } { $name }
+NAMESPACE-pattern-preview = { CAPITALIZE($case) } { $type } { $name }
+NAMESPACE-pattern-tag = { NAMESPACE } { $case } { $type } { $name }
 
 # =============================================================================
 # Domain entry override
@@ -114,8 +132,8 @@ NAMESPACE-title-pattern = { CAPITALIZE(DOMAIN) } { $case } { $type } { $name }
 # domains where each domain uses a different traditional name).
 #
 # .preview:
-#     Preview panel text for this entry within this domain. Overrides the
-#     .preview derived from NAMESPACE-title-pattern.
+#     Preview panel text for this entry within this namespace. Overrides the
+#     text derived from NAMESPACE-pattern-preview.
 #
 # .meaning:
 #     Explanatory text describing what the entry means. Shown in the
@@ -129,45 +147,44 @@ NAMESPACE-ENTRY-IDENTIFIER = Name
 # Example
 # =============================================================================
 
-germanic-label = Германские руны
-germanic-elder-futhark-label = Старший футарк
-germanic-futhorc-label = Футорк
-germanic-younger-futhark-label = Младший футарк
+germanic-label                       = Германские руны
+germanic-elder-futhark-label         = Старший футарк
+germanic-futhorc-label               = Футорк
+germanic-younger-futhark-label       = Младший футарк
 germanic-younger-later-futhark-label = Поздний младший футарк
-germanic-almanac-label = Рунический альманах
-germanic-medieval-label = Средневековые руны
-germanic-punctuation-label = Руническая пунктуация
+germanic-almanac-label               = Рунический альманах
+germanic-medieval-label              = Средневековые руны
+germanic-punctuation-label           = Руническая пунктуация
 
-germanic-description = Рунные символы, используемые германскими народами в раннем средневековье.
+germanic-description                 = Рунные символы, используемые германскими народами в раннем средневековье.
 # etc.
 
-germanic = { -adj-sk(stem: "германск") }
-germanic-elder-futhark = { -adj-sk(stem: "старш") } { -adj-sk(stem: "футарк") }
-germanic-futhorc = { -adj-sk(stem: "футорк") }
-germanic-younger-futhark = { -adj-sk(stem: "младш") } { -adj-sk(stem: "футарк") }
+germanic                       = { -adj-sk(stem: "германск") }
+germanic-elder-futhark         = { -adj-sk(stem: "старш") } { -adj-sk(stem: "футарк") }
+germanic-futhorc               = { -adj-sk(stem: "футорк") }
+germanic-younger-futhark       = { -adj-sk(stem: "младш") } { -adj-sk(stem: "футарк") }
 germanic-younger-later-futhark = { -adj-sk(stem: "поздн") } { -adj-sk(stem: "младш") } { -adj-sk(stem: "футарк") }
-germanic-almanac = { -adj-sk(stem: "руническ") } { -adj-sk(stem: "альманах") }
-germanic-medieval = { -adj-sk(stem: "средневеков") } { -adj-sk(stem: "руны") }
-germanic-punctuation = { -adj-sk(stem: "руническ") } { -adj-sk(stem: "пунктуация") }
+germanic-almanac               = { -adj-sk(stem: "руническ") } { -adj-sk(stem: "альманах") }
+germanic-medieval              = { -adj-sk(stem: "средневеков") } { -adj-sk(stem: "руны") }
+germanic-punctuation           = { -adj-sk(stem: "руническ") } { -adj-sk(stem: "пунктуация") }
 
 
-germanic-title-pattern = { CAPITALIZE(germanic) } { $type } { $alphabet } { $name }
-    .preview = { CAPITALIZE($type) } { $alphabet } { $name }
-    .tag = { germanic } { $type } { $alphabet } { $name }
+germanic-pattern-title   = { CAPITALIZE(germanic) } { $type } { $alphabet } { $name }
+germanic-pattern-preview = { CAPITALIZE($type) } { $alphabet } { $name }
+germanic-pattern-tag     = { germanic } { $type } { $alphabet } { $name }
 
 
-# namespace → germanic
 # schema segments → type, common_name, alphabet, name
 # namespace → germanic
 # type → rune
 # alphabet → elder_futhark
 # name → ansuz
-germanic-rune-elder-futhark-ansuz = Ансуз
+germanic-rune-elder-futhark-ansuz    = Ансуз
 germanic-rune-elder-futhark-berkanan = Беркана
-germanic-rune-elder-futhark-dagaz = Дагаз
-germanic-rune-elder-futhark-ehwaz = Эваз
+germanic-rune-elder-futhark-dagaz    = Дагаз
+germanic-rune-elder-futhark-ehwaz    = Эваз
 # etc.
 
-germanic-rune-futhorc-beorc = Бьорк
-germanic-rune-futhorc-daeg = Дэй
+germanic-rune-futhorc-beorc          = Бьорк
+germanic-rune-futhorc-daeg           = Дэй
 # etc.

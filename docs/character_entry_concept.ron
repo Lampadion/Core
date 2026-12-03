@@ -24,11 +24,12 @@
 // Information that can be retrieved directly from ICU does not need to be
 // explicitly stored in CharacterEntry.
 //
-// All structured facts about a character — what it is a variation of, what it
-// is derived from, what it is composed of, and what it is equivalent or related
+// All structured facts about a character — what it is a variation of, what it is
+// derived from, what it is composed of, and what it is equivalent or related
 // to — are expressed through `relations`, not through per-entry metadata
-// fields. Locale patterns and the GUI read `relations` instead of parsing
-// identifiers.
+// fields. The raw identifier is parsed into named segments (for example case
+// and type) that tell what kind of character the entry is. Locale patterns and
+// the GUI use the identifier segments and `relations` together.
 //
 // =============================================================================
 // CharacterEntry
@@ -36,6 +37,20 @@
 
 CharacterEntry(
 	id: "character_entry_identifier",
+	// id: (
+	// 	case: "c",
+	// 	type: "let",
+	// 	common_name: "a",
+	// 	mark: ["breve", "acute"]
+	// )
+
+	// id: RegistryStrID("c-let-a+breve+acute")
+	// id: DeclarativeID((
+	// 	case: "c",
+	// 	type: "let",
+	// 	common_name: "a",
+	// 	mark: ["breve", "acute"]
+	// ))
 
 	// -------------------------------------------------------------------------
 	// Character identifier
@@ -58,8 +73,8 @@ CharacterEntry(
 	// “namespace:case_type_letter_modifier_modifier”
 	//
 	// Examples:
-	// “germanic:n-rune-m-elder_futhark-mannaz”
-	//     → “germanic:n_rune_m_elder_futhark_mannaz”
+	// “germanic:rune-elder_futhark-mannaz”
+	//     → “germanic:rune_elder_futhark_mannaz”
 	//
 	// “latin:c-lig-ae+acute”
 	//     → “latin:c_lig_ae_acute”
@@ -76,7 +91,6 @@ CharacterEntry(
 	// For example, the first identifier above contains:
 	// - Namespace: germanic
 	// - Type segment (type): rune
-	// - Common name segment (common_name): m
 	// - Alphabet segment (alphabet, optional): elder_futhark
 	// - Name segment (name): mannaz
 	//
@@ -137,7 +151,7 @@ CharacterEntry(
 	//     Cp(0x01E3),
 	//     Seq([Cp(0x0061), Cp(0x0304)]),
 	//     RawTxt("æ\u{0304}"),
-	//     RefTxt("${latin:capital_ligature_ae}${diacritic:macron}")
+	//     RefTxt("${latin:c_lig_ae}${diacritic:macron}")
 	//
 	// RefTxt is an extended form of RawTxt. It supports references to other
 	// entries while also allowing ordinary text to be included in the same
@@ -245,30 +259,15 @@ CharacterEntry(
 	// - Default:
 	//   The primary title for the given locale.
 	//
-	// - Preview:
-	//   A title specifically intended for the character preview panel.
-	//
 	// - Alternative:
 	//   An alternative title or name.
 	//
-	// GUI title selection:
-	// If a Preview title exists for the current locale, it is used as the
-	// title in the character preview panel.
-	//
-	// Otherwise, the first Default title available for the current locale
-	// is used instead.
 	//
 	titles?: [
 		Title(
 			locale: "en-US",
 			content: "title text",
 			kind?: Default,
-			hidden?: false
-		),
-		Title(
-			locale: "en-US",
-			content: "text",
-			kind?: Preview,
 			hidden?: false
 		),
 		Title(
@@ -589,8 +588,9 @@ CharacterEntry(
 	// to.
 	//
 	// Localization (names, aliases, search tags) and the GUI (variations panel,
-	// “all derived forms”, “all characters with this mark”) read relations
-	// instead of parsing identifiers.
+	// “all derived forms”, “all characters with this mark”) use relations together
+	// with the identifier segments: segments give the kind of character (case,
+	// type), relations give its connections to other characters.
 	//
 	// -------------------------------------------------------------------------
 	// Relation fields
@@ -824,7 +824,6 @@ PhantomEntry(
 	// Only the properties required for the phantom entry need to be specified.
 	//
 	overrides: (
-		locale: (...),
 		ui: (...),
 		input: [...],
 	),

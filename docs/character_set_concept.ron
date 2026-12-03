@@ -239,9 +239,7 @@ CharacterSet(
 	//
 	//     id_schema: CharacterIdSchema(
 	//         segments: [
-	//             Required("case"),         // n
 	//             Required("type"),         // rune
-	//             Required("common_name"),  // m
 	//             Optional("alphabet"),     // elder_futhark
 	//             Required("name"),         // mannaz
 	//         ],
@@ -274,11 +272,10 @@ CharacterSet(
 	//
 	id_schema: CharacterIdSchema(
 		segments: [
-			Required("case"),         // n
-			Required("type"),         // rune
-			Required("common_name"),  // m
-			Optional("alphabet"),     // elder_futhark
-			Required("name"),         // mannaz
+			Required("case"),         // c
+			Required("type"),         // let
+			Required("common_name"),  // t
+			Required("name"),         // thorn
 		],
 	),
 
@@ -449,7 +446,7 @@ CharacterSet(
 		// `Mode(default_input_mode, ...)` at load time.
 		//
 		CharacterEntry(
-			id: "n-rune-f-elder_futhark-mannaz",
+			id: "rune-elder_futhark-mannaz",
 			value: Cp(0x16D7),
 
 			// `group` is a custom field declared in `fields` above. It is

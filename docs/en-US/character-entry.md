@@ -10,7 +10,7 @@ This document describes the structure and properties of `CharacterEntry` and `Ph
 ## General Conventions
 
 - **Optional fields:** Marking fields with `?` in prose or examples (such as `id_schema?`) is used solely for documentation purposes to indicate that a field is optional, and is not part of RON syntax. A field is optional when it has a default value (such as an empty string, `None`, `false`, `true`, or another predefined default).- **ICU as a source of Unicode facts:** Information already available from ICU does not need to be duplicated inside `CharacterEntry`.
-- **Structural facts in `relations`:** All structured facts about a character — what it is a variation of, what it is derived from, what it is composed of, and what it is equivalent or related to — are expressed through `relations` rather than per-entry metadata fields. Localization patterns and the GUI read `relations` instead of parsing identifier strings.
+- **Identifier segments and `relations`:** At load time the raw identifier is parsed into named segments (for example `case` and `type`) that tell what kind of character the entry is. Structural facts — what it is a variation of, what it is derived from, what it is composed of, and what it is equivalent or related to — are expressed through `relations` rather than per-entry metadata fields. Localization patterns and the GUI use both.
 
 ## Structure of `CharacterEntry` and `PhantomEntry`
 
@@ -23,7 +23,6 @@ CharacterEntry(
 	collections?: [...],
 	tags?: [...],
 	titles?: [...],
-	locale?: (...),
 	ui?: (...),
 	input?: [...],
 	relations?: [...],
@@ -62,12 +61,11 @@ Raw character identifiers follow the general form `namespace:case-type-common_na
 - `Typst` (`Typst`, with optional `packages`)
 - `MsWindowsAltCode` (`AltCode`, with `code_pages`)
 
-## Collections, Tags, Titles, and Locale Generation
+## Collections, Tags, Titles
 
 - **Collections (`collections`):** Lists of collection identifiers grouping entries logically
 - **Tags (`tags`):** Localized search/label entries per `locale` with `content` and optional `hidden` flag (`hidden` affects GUI presentation only; hidden tags remain part of the entry for other components)
-- **Titles (`titles`):** Localized names per `locale` with `content`, optional `kind` (`Default`, `Preview`, `Alternative`), and optional `hidden` flag; in the GUI character preview panel, a `Preview` title for the active locale takes precedence, falling back to the first available `Default` title for that locale
-- **Locale generation (`locale`):** Currently provides `reference_locale`, an instruction to the locale generator specifying an alternative identifier without creating a direct entry dependency
+- **Titles (`titles`):** Localized names per `locale` with `content`, optional `kind` (`Default`, `Alternative`), and optional `hidden` flag
 
 ## User Interface (`ui`)
 
@@ -96,7 +94,7 @@ In `Mode(Compose, ...)`, each `InputSequence` defines `id`, `case` (`Follow`, `P
 
 ## Structural Relations (`relations`)
 
-`relations` connects an entry to other character entries or to target identifiers that do not exist as entries, serving as the single source of structural facts for localization and GUI views. Relations of the same type preserve their list order and must not form cycles.
+`relations` connects an entry to other character entries or to target identifiers that do not exist as entries, serving as the single source of structural facts about connections between characters; localization and GUI views use it together with the identifier segments. Relations of the same type preserve their list order and must not form cycles.
 
 ### Relation Fields
 
@@ -122,4 +120,4 @@ The identifier parser can also synthesize `ComposedFrom` (from `+mark` parts) an
 
 ## Phantom Entries (`PhantomEntry`)
 
-`PhantomEntry` defines a derived entry reusing an existing `CharacterEntry` (`of`) under a new `id`, applying selective property overrides (`overrides`, such as `locale`, `ui`, and `input`) so the same character can be exposed in a specific input context like an IPA domain without duplicating a full character definition.
+`PhantomEntry` defines a derived entry reusing an existing `CharacterEntry` (`of`) under a new `id`, applying selective property overrides (`overrides`, such as `ui`, and `input`) so the same character can be exposed in a specific input context like an IPA domain without duplicating a full character definition.

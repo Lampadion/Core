@@ -308,7 +308,7 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 
 | Kind | What it is |
 | --- | --- |
-| `CharacterEntry` | An individual character or sequence with `id`, optional `id_schema`, `value`, `repr`, `collections`, `tags`, `titles`, `locale`, `ui`, `input`, `relations` and `options`. |
+| `CharacterEntry` | An individual character or sequence with `id`, optional `id_schema`, `value`, `repr`, `collections`, `tags`, `titles`, `ui`, `input`, `relations` and `options`. |
 | `PhantomEntry` | A derived entry (`id`, `of`, `merge`, `overrides`) that reuses an existing `CharacterEntry` in a different input/UI context (for example, exposing a Latin or punctuation character inside the IPA domain). |
 | `MatrixEntry` | A grid generator that expands `id_template` across `axes` using `value: Computed(...)` rules, shared `metadata`, `options` and point `overrides` (`CellOverride`). |
 
@@ -318,7 +318,7 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 ### Identifiers and schemas
 
 **Raw identifier and normalized identifier**
-: Raw identifiers follow the structured syntax `namespace:case-type-common_name+modifier+modifier` (with hyphen-separated segments and `+`-separated modifiers), for example `germanic:n-rune-m-elder_futhark-mannaz` or `latin:c-lig-ae+acute`. During loading, the normalizer converts the identifier into an underscore-separated canonical key (`germanic:n_rune_m_elder_futhark_mannaz`, `latin:c_lig_ae_acute`) while keeping the parsed segments available for localization and automatic relation derivation.
+: Raw identifiers follow the structured syntax `namespace:case-type-common_name+modifier+modifier` (with hyphen-separated segments and `+`-separated modifiers), for example `germanic:rune-elder_futhark-mannaz` or `latin:c-lig-ae+acute`. During loading, the normalizer converts the identifier into an underscore-separated canonical key (`germanic:rune_elder_futhark_mannaz`, `latin:c_lig_ae_acute`) while keeping the parsed segments available for localization and automatic relation derivation.
 
 **Identifier schema** (`CharacterIdSchema`)
 : Declares the expected `Required(...)` and `Optional(...)` segments for raw identifiers in a `CharacterSet`. A set may declare a single schema or several named schemas selected per entry via `id_schema`. Segment names become variables (`$case`, `$type`, `$alphabet`, `$name`, etc.) in Fluent localization patterns.
@@ -341,8 +341,8 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 * `style` — presentation overrides (`font_family`, `font_size`, `weight`, `italic`, `color`, `text_decoration`, `line_height`);
 * `display_groups` — `DisplayGroup(tab, target, group)` tuples placing the entry into a UI tab, target list and optional subsection.
 
-**Localized titles and tags** (`titles`, `tags`, `locale`)
-: Per-locale `Title` items (`Default`, `Preview`, `Alternative`) and `Tag` items (`hidden` flag affects GUI visibility only, keeping tags searchable).
+**Localized titles and tags** (`titles`, `tags`)
+: Per-locale `Title` items (`Default`, `Alternative`) and `Tag` items (`hidden` flag affects GUI visibility only, keeping tags searchable).
 
 **Entry options** (`options`)
 : Per-entry flags: `count_in_total`, `hidden`, `has_legend` and `suppress_repr`.
@@ -350,7 +350,7 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 ### Relations
 
 **Relation** (`relations`)
-: The single source of structural facts connecting an entry to other entries (or to virtual target identifiers when `exists: false`). Localization and the GUI read `relations` instead of parsing identifier strings.
+: The single source of structural facts connecting an entry to other entries (or to virtual target identifiers when `exists: false`). Localization and the GUI read `relations` together with the identifier segments.
 
 | Relation type | Meaning |
 | --- | --- |
