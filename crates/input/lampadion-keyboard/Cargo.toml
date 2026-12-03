@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-keyboard                                                       ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Нормализация событий клавиатуры, физические и логические ключи/коды, ║
+# ║     модификаторы и состояния замков.                                     ║
+# ║ EN: Keyboard event normalization, physical/logical keys and codes,       ║
+# ║     modifiers, and lock states.                                          ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[package]
+name = "lampadion-keyboard"
+description = "Lampadion keyboard management crate"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+categories.workspace = true
+keywords.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[features]
+default = []
+backend = ["dep:keytap"]
+
+[dependencies]
+keytap = { workspace = true, optional = true }
+
+[lints]
+workspace = true

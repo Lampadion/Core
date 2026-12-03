@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-data                                                           ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Первичный слой работы с .ron-данными (data/application,              ║
+# ║     data/website): загрузка, разбор и доступ к наборам данных.           ║
+# ║ EN: Primary layer for working with RON data (data/application,           ║
+# ║     data/website): loading, parsing, and access to datasets.             ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[package]
+name = "lampadion-data"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+categories.workspace = true
+keywords.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
+# Для архивации .ron как .rkyv и встраивания в бинарник приложения
+rkyv.workspace = true
+
+[lints]
+workspace = true

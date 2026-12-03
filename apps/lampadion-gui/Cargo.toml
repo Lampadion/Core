@@ -1,3 +1,15 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-gui                                                            ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Графический интерфейс (Dioxus): главное окно, поиск символов,        ║
+# ║     настройки и вспомогательные окна (выбор режима, подсказки ввода).    ║
+# ║ EN: Graphical interface (Dioxus): main window, symbol search, settings,  ║
+# ║     and auxiliary windows (mode selector, input hints).                  ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
 [package]
 name = "lampadion-gui"
 version.workspace = true

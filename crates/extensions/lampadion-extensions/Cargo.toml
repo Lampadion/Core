@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-extensions                                                     ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Управление расширениями и модами: манифесты, пространства имён,      ║
+# ║     пользовательские переопределения и жизненный цикл расширений.        ║
+# ║ EN: Extensions and mods management: manifests, namespaces, user          ║
+# ║     overrides, and extension lifecycle.                                  ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[package]
+name = "lampadion-extensions"
+description = "Lampadion Extensions"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+categories.workspace = true
+keywords.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+
+[lints]
+workspace = true

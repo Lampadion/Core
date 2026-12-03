@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-assets                                                         ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Графические ассеты, иконки и статические ресурсы для GUI и           ║
+# ║     презентационных материалов.                                          ║
+# ║ EN: Graphics assets, icons, and static resources for the GUI and         ║
+# ║     presentation materials.                                              ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[package]
+name = "lampadion-assets"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+categories.workspace = true
+keywords.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
+lampadion-model.workspace = true
+dioxus.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+lampadion-hot-reload.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+gloo-net = { workspace = true }
+
+[build-dependencies]
+svg-to-icons.workspace = true
+
+[lints]
+workspace = true

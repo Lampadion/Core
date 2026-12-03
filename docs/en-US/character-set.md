@@ -5,7 +5,7 @@
 
 # Character Set Concept (Revision 3)
 
-This document describes the structure and properties of `CharacterSet` in Lampadion (Revision 3, `2026/12/02`). A `CharacterSet` groups character entry definitions into a single loadable unit with inherited defaults, identifier schemas, merge policies, dependency declarations, validation rules, and logical/UI grouping. Sets may or may not have a namespace; sets grouping unrelated characters (such as punctuation or common diacritics) may omit the namespace completely. Entry types accepted inside `entries` are governed by the entry schema and may expand in future revisions.
+This document describes the structure and properties of `CharacterSet` in Lampadion (Revision 3, `2026/12/03`). A `CharacterSet` groups character entry definitions into a single loadable unit with inherited defaults, identifier schemas, merge policies, dependency declarations, validation rules, and logical/UI grouping. Sets may or may not have a namespace; sets grouping unrelated characters (such as punctuation or common diacritics) may omit the namespace completely. Entry types accepted inside `entries` are governed by the entry schema and may expand in future revisions.
 
 ## General Conventions
 
@@ -88,7 +88,7 @@ CharacterSet(
 `metadata` identifies and orders the set:
 
 * `id` — unique set identifier validated at load time, following the `character_set:<name>` form;
-* `namespace` — optional shared namespace (`id` and optional `label_key` override) for entries in the set. If omitted, entries must not use a namespace prefix and locale keys are derived without one. Whether the namespace appears in generated titles is controlled by the Fluent pattern (for example, referencing `{ $namespace }`), so a namespace localization key is only required when used;
+* `namespace` — optional shared namespace (`id` and optional `label_key` override) for entries in the set. If omitted, entries must not use a namespace prefix and locale keys are derived without one. Whether the namespace appears in generated titles is controlled by the Fluent pattern (for example, referencing `{ CAPITALIZE(NAMESPACE) }`), so a namespace localization key is only required when used;
 * `ui_order` — display priority in the UI (lower values first within the same dependency level, with ties broken lexicographically by `metadata.id`).
 
 ## Custom Fields (`fields`)
@@ -127,10 +127,12 @@ CharacterSet(
 
 ## Identifier Schema (`id_schema`)
 
-`id_schema` defines how hyphen-separated segments between the namespace and `+`-separated modifiers in raw identifiers (`namespace:case-type-common_name+modifier+modifier`) are parsed and validated.
+`id_schema` defines how entry identifiers in the set are interpreted and validated. An identifier is written either as a `RegistryStrID` string (`namespace:case-type-common_name+mark+mark`) or as a `DeclarativeID` block (see the character entry concept).
 
 * **Single-schema vs. multi-schema:** A set may define a single `CharacterIdSchema(segments: [...])` or a `(default: "...", schemas: (...))` map where entries choose a schema via `id_schema` (defaulting to the set's default or a sole `default` schema).
-* **Segments:** Segments can be `Required("...")`, `Optional("...")`. Segment names validate identifier structure and expose variables (`$type`, `$alphabet`, `$name`, etc.) to Fluent locale patterns.
+* **Segments:** Segments can be `Required("...")`, `Optional("...")`. For a string, the schema defines how hyphen-separated parts are matched to roles (strictly by position); for a block, it defines which part names are schema segments and in what order they must appear. A required segment must be present. An optional segment may be absent: in a string via the `!` marker (or by omission at the end when no unknown parts follow it), in a block by not writing the field.
+* **Segments do not limit the content of an identifier:** parts beyond the schema are allowed and are treated as unknown fields. The names `mark` and `unknown<N>` are reserved and cannot be segment names.
+* **Variables:** Segment names expose variables (`$type`, `$alphabet`, `$name`, etc.) to Fluent locale patterns.
 
 ## Merge Policy (`merge_policy`)
 

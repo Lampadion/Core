@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-query                                                          ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Составные запросы, фильтрация, обход связей и проекции данных по     ║
+# ║     хранилищу символов, поиску, локалям и контексту ввода.               ║
+# ║ EN: Composable queries, filtering, relation traversal, and data          ║
+# ║     projections over the symbol store, search, locales, and input state. ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[package]
+name = "lampadion-query"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+categories.workspace = true
+keywords.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

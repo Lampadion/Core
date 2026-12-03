@@ -1,5 +1,14 @@
 [workspace]
-members = ["crates/*", "apps/*", "xtask"]
+members = [
+  "crates/core/*",
+  "crates/extensions/*",
+  "crates/input/*",
+  "crates/integration/*",
+  "crates/presentation/*",
+  "crates/services/*",
+  "apps/*",
+  "xtask",
+]
 resolver = "3"
 
 [workspace.package]
@@ -21,26 +30,36 @@ repository = "https://github.com/Lampadion/Core"
 
 [workspace.dependencies]
 # Workspace
-lampadion-assets = { path = "crates/lampadion-assets" }
-lampadion-binding = { path = "crates/lampadion-binding" }
-lampadion-compose = { path = "crates/lampadion-compose" }
-lampadion-core = { path = "crates/lampadion-core" }
-lampadion-config = { path = "crates/lampadion-config" }
-lampadion-db = { path = "crates/lampadion-db" }
-lampadion-encoding = { path = "crates/lampadion-encoding" }
-lampadion-extensions = { path = "crates/lampadion-extensions" }
-lampadion-hot-reload = { path = "crates/lampadion-hot-reload" }
-lampadion-ipc = { path = "crates/lampadion-ipc" }
-lampadion-keyboard = { path = "crates/lampadion-keyboard", default-features = false }
-lampadion-layout = { path = "crates/lampadion-layout" }
-lampadion-model = { path = "crates/lampadion-model" }
-lampadion-modes = { path = "crates/lampadion-modes" }
-lampadion-scripting = { path = "crates/lampadion-scripting" }
-lampadion-search = { path = "crates/lampadion-search" }
-lampadion-styles = { path = "crates/lampadion-styles" }
-lampadion-ui = { path = "crates/lampadion-ui" }
-lampadion-unicode = { path = "crates/lampadion-unicode" }
-lampadion-l10n = { path = "crates/lampadion-l10n" }
+lampadion-assets = { path = "crates/presentation/lampadion-assets" }
+lampadion-binding = { path = "crates/input/lampadion-binding" }
+lampadion-compiler = { path = "crates/services/lampadion-compiler" }
+lampadion-compose = { path = "crates/input/lampadion-compose" }
+lampadion-config = { path = "crates/core/lampadion-config" }
+lampadion-core = { path = "crates/core/lampadion-core" }
+lampadion-data = { path = "crates/services/lampadion-data" }
+lampadion-db = { path = "crates/services/lampadion-db" }
+lampadion-encoding = { path = "crates/core/lampadion-encoding" }
+lampadion-expand = { path = "crates/services/lampadion-expand" }
+lampadion-extensions = { path = "crates/extensions/lampadion-extensions" }
+lampadion-ffi = { path = "crates/integration/lampadion-ffi" }
+lampadion-hot-reload = { path = "crates/extensions/lampadion-hot-reload" }
+lampadion-ime = { path = "crates/input/lampadion-ime" }
+lampadion-ipc = { path = "crates/integration/lampadion-ipc" }
+lampadion-keyboard = { path = "crates/input/lampadion-keyboard", default-features = false }
+lampadion-l10n = { path = "crates/services/lampadion-l10n" }
+lampadion-layout = { path = "crates/input/lampadion-layout" }
+lampadion-model = { path = "crates/core/lampadion-model" }
+lampadion-modes = { path = "crates/input/lampadion-modes" }
+lampadion-package = { path = "crates/extensions/lampadion-package" }
+lampadion-pipeline = { path = "crates/input/lampadion-pipeline" }
+lampadion-platform = { path = "crates/input/lampadion-platform" }
+lampadion-query = { path = "crates/services/lampadion-query" }
+lampadion-schema = { path = "crates/services/lampadion-schema" }
+lampadion-scripting = { path = "crates/extensions/lampadion-scripting" }
+lampadion-search = { path = "crates/services/lampadion-search" }
+lampadion-styles = { path = "crates/presentation/lampadion-styles" }
+lampadion-ui = { path = "crates/presentation/lampadion-ui" }
+lampadion-unicode = { path = "crates/core/lampadion-unicode" }
 # Unicode
 icu = { version = "2.4.0", features = ["compiled_data", "serde", "sync"] }
 # Input

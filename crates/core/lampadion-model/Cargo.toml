@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-encoding                                                       ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Представления (repr) символов (HTML, LaTeX, Typst, Alt-коды,         ║
+# ║     escape-формы), кодовые страницы и проверка совместимости, обратный   ║
+# ║     разбор последовательностей и форматирование кодов ввода.             ║
+# ║ EN: Character representations (repr: HTML, LaTeX, Typst, Alt codes,      ║
+# ║     escapes), code pages and compatibility checks, reverse decoding of   ║
+# ║     sequences, and input code formatting/parsing.                        ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[package]
+name = "lampadion-model"
+description = "Lampadion Model"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+categories.workspace = true
+keywords.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+
+[lints]
+workspace = true

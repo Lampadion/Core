@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-styles                                                         ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Стили (SCSS / CSS), темы оформления, дизайн-токены и правила для     ║
+# ║     GUI и веб-сайта.                                                     ║
+# ║ EN: Stylesheets (SCSS / CSS), themes, design tokens, and styling rules   ║
+# ║     for the GUI and website.                                             ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[package]
+name = "lampadion-styles"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+categories.workspace = true
+keywords.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+grass.workspace = true
+lampadion-hot-reload.workspace = true
+
+[build-dependencies]
+grass.workspace = true
+
+[features]
+default = []
+desktop = []
+
+[lints]
+workspace = true

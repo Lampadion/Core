@@ -1,3 +1,15 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-website                                                        ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Презентационный сайт проекта: описание возможностей, документация и  ║
+# ║     справочные данные для веба (не входит в состав самого приложения).   ║
+# ║ EN: Project presentation website: features, documentation, and web data  ║
+# ║     (not part of the desktop/runtime application itself).                ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
 [package]
 name = "lampadion-website"
 version.workspace = true

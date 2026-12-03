@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-expand                                                         ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Раскрытие GroupEntry (members), матриц (MatrixEntry) и производных   ║
+# ║     записей (PhantomEntry) с учётом переопределений.                     ║
+# ║ EN: Expansion of GroupEntry (members), MatrixEntry grids, and            ║
+# ║     PhantomEntry items with overrides applied.                           ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[package]
+name = "lampadion-expand"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+categories.workspace = true
+keywords.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

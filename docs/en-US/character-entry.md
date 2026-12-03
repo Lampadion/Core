@@ -5,12 +5,13 @@
 
 # Character Entry Concept (Revision 4)
 
-This document describes the structure and properties of `CharacterEntry` and `PhantomEntry` within a `CharacterSet` in Lampadion (Revision 4, `2026/12/02`).
+This document describes the structure and properties of `CharacterEntry` and `PhantomEntry` within a `CharacterSet` in Lampadion (Revision 4, `2026/12/03`).
 
 ## General Conventions
 
-- **Optional fields:** Marking fields with `?` in prose or examples (such as `id_schema?`) is used solely for documentation purposes to indicate that a field is optional, and is not part of RON syntax. A field is optional when it has a default value (such as an empty string, `None`, `false`, `true`, or another predefined default).- **ICU as a source of Unicode facts:** Information already available from ICU does not need to be duplicated inside `CharacterEntry`.
-- **Identifier segments and `relations`:** At load time the raw identifier is parsed into named segments (for example `case` and `type`) that tell what kind of character the entry is. Structural facts — what it is a variation of, what it is derived from, what it is composed of, and what it is equivalent or related to — are expressed through `relations` rather than per-entry metadata fields. Localization patterns and the GUI use both.
+- **Optional fields:** Marking fields with `?` in prose or examples (such as `id_schema?`) is used solely for documentation purposes to indicate that a field is optional, and is not part of RON syntax. A field is optional when it has a default value (such as an empty string, `None`, `false`, `true`, or another predefined default).
+- **ICU as a source of Unicode facts:** Information already available from ICU does not need to be duplicated inside `CharacterEntry`.
+- **Identifier and `relations`:** At load time the identifier is brought to declarative form: named parts (for example `case` and `type`) tell what kind of character the entry is. Structural facts — what it is a variation of, what it is derived from, what it is composed of, and what it is equivalent or related to — are expressed through `relations` rather than per-entry metadata fields. Localization patterns and the GUI use both.
 
 ## Structure of `CharacterEntry` and `PhantomEntry`
 
@@ -38,9 +39,15 @@ PhantomEntry(
 
 ## Identifier and Schema Selection (`id` and `id_schema`)
 
-Raw character identifiers follow the general form `namespace:case-type-common_name+modifier+modifier`, using hyphens between segments and `+` for modifiers. During loading, the identifier is normalized into an underscore-separated form such as `namespace:case_type_letter_modifier_modifier` (for example, `germanic:rune-elder_futhark-mannaz` → `germanic:rune_elder_futhark_mannaz` and `latin:c-lig-ae+acute` → `latin:c_lig_ae_acute`). Keeping the hyphen-based syntax in raw identifiers lets the loader parse named segments consistently so search and localization patterns can derive descriptions without manual repetition.
+The `id` field accepts one of two forms: `RegistryStrID("...")` (a string) or `DeclarativeID((...))` (an ordered block of explicitly named parts).
 
-`id_schema` selects a named schema declared in the enclosing `CharacterSet`'s `id_schema.schemas` block. That schema defines which hyphen-separated segments are required or optional and which variables are exposed to locale patterns. If omitted, the set's default schema is used (or the single schema named `default` when there is only one). Entries cannot define ad-hoc schemas inline because schemas must be known upfront to the loader for parsing, collision checks, locale key derivation, and mod compatibility validation.
+`RegistryStrID` is the registry string identifier used to refer to an entry wherever an identifier is needed: bindings, relations, `${...}` references, Fluent keys, GUI display. It does not have to be normalized: in a file it can be written in raw form `namespace:case-type-common_name+mark+mark` (hyphens between segments, `+` for marks, `!` in the position of an optional segment meaning that the segment is absent), and the loader normalizes it. The namespace is normally not written in the string; it comes from the set metadata.
+
+`DeclarativeID` is an ordered list of “name → value” pairs. A part named like a schema segment gets that segment's role; parts that are not in the schema are unknown fields (allowed in any number and in any position); `mark` is the list of marks in order of application; an optional segment is simply not written.
+
+At load time every entry is brought to declarative form according to its schema (string parts remaining after the last schema segment get the names `unknown1`, `unknown2`, and so on), and that form is what the entry stores. The normalized identifier is assembled from it: the namespace, the part values in block order joined with `_`, then the marks (for example, `germanic:rune-elder_futhark-mannaz` → `germanic:rune_elder_futhark_mannaz` and `latin:c-lig-ae+acute` → `latin:c_lig_ae_acute`). It is the entry's full identifier and the key of the store, and it is never parsed back. See `character-entry-identifier-in-localization.md` for details.
+
+`id_schema` selects a named schema declared in the enclosing `CharacterSet`'s `id_schema.schemas` block. That schema defines which segments are required or optional and which variables are exposed to locale patterns. If omitted, the set's default schema is used (or the single schema named `default` when there is only one). Entries cannot define ad-hoc schemas inline because schemas must be known upfront to the loader for identifier validation, collision checks, locale key derivation, and mod compatibility validation.
 
 ## Character Value (`value`)
 
@@ -112,7 +119,7 @@ In `Mode(Compose, ...)`, each `InputSequence` defines `id`, `case` (`Follow`, `P
 - `EquivalentTo` — equivalent entries across domains or scripts (including virtual targets), defaulting to `naming: Auto = Alias` (or `Source` to replace legacy `reference_locale`)
 - `RelatedTo` — loose semantic or historical associations (including virtual targets and optional qualifiers like `"obsolete"`), defaulting to `naming: Auto = Alias`
 
-The identifier parser can also synthesize `ComposedFrom` (from `+mark` parts) and `DerivedFrom` (from registered trailing qualifiers), with explicit relations of the same type and target taking precedence. Upper/lower case pairs (handled via ICU case mapping), `copyNumber`, `secondName`, `legend`, and user-setting-dependent references (`Referencing_Rule_Latin`) are outside `relations`.
+The loader can also synthesize `ComposedFrom` (from `mark`) and `DerivedFrom` (from unknown parts registered as qualifiers) from the declarative identifier, with explicit relations of the same type and target taking precedence. `ComposedFrom` does not depend on `mark`: a composite character without marks (for example, a ligature) is declared with an explicit relation. Upper/lower case pairs (handled via ICU case mapping), `copyNumber`, `secondName`, `legend`, and user-setting-dependent references (`Referencing_Rule_Latin`) are outside `relations`.
 
 ## Entry Options (`options`)
 

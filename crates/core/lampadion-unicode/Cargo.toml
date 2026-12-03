@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-unicode                                                        ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Работа с кодовыми точками, последовательностями, нормализацией /     ║
+# ║     композицией и свойствами символов из ICU.                            ║
+# ║ EN: Code points, sequences, normalization/composition, and character     ║
+# ║     properties backed by ICU.                                            ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[package]
+name = "lampadion-unicode"
+description = "Lampadion Unicode crate"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+categories.workspace = true
+keywords.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+
+[lints]
+workspace = true

@@ -149,7 +149,6 @@ flowchart LR
 
     classDef core fill:#fef3c7,stroke:#e2b041,color:#78350f
     classDef io fill:#f3f4f6,stroke:#6b7280,color:#111827
-
 ```
 
 Modes are planned for Vietnamese, Hànyǔ Pīnyīn, Jarai and romanization systems of other Chinese varieties: Southern Min (Pe̍h-ōe-jī), Eastern Min (Bàng-uâ-cê), Northern Min (Kienning Colloquial Romanized), Hakka (Pha̍k-fa-sṳ), Hainanese (Bǽh-oe-tu) and so on, each with its own rules. Compared to Compose, which matches a complete sequence against a sequence rule, an IME-like mode makes a decision after every keystroke. In the character entry model these rules live inside `input` under `Mode(IME("..."), ...)`. The architecture leaves room for further phonetic and orthographic input schemes.
@@ -197,55 +196,6 @@ Principles:
 * **Unicode first.** The model distinguishes code points, sequences, raw text and reference text; numeric code points and values stay directly accessible.
 * **IME is not a synonym for a global hotkey hook.** Intercepting key events, generating Unicode input, composition and system text-service APIs are treated as separate concerns.
 
-### Repository layout
-
-```
-apps/
-    lampadion-cli          # status undecided, maybe use for extensions compilation into .lec, commands for create extension, etc.
-    lampadion-host         # application logic
-    lampadion-gui          # Dioxus GUI and auxiliary windows
-    lampadion-launcher     # entry point
-    lampadion-website      # presentation site, not part of the app
-crates/
-    lampadion-assets       # graphics and assets
-    lampadion-binding
-    lampadion-compose
-    lampadion-config
-    lampadion-core
-    lampadion-data         # character sets, entries and data definitions (data/application, data/website)
-    lampadion-db
-    lampadion-encoding
-    lampadion-extensions
-    lampadion-ffi          # status undecided, Rust + Kotlin android keyboard app
-    lampadion-hot-reload
-    lampadion-ipc
-    lampadion-keyboard
-    lampadion-l10n
-    lampadion-layout
-    lampadion-model
-    lampadion-modes
-    lampadion-scripting
-    lampadion-search
-    lampadion-styles       # SCSS / styles (styles/)
-    lampadion-ui           # components shared by GUI and website
-    lampadion-unicode
-design/
-    app-icons.af
-    ui-icons.af
-docs/
-    concept/
-    en-US/
-    ru-RU/
-fuzz/
-    fuzz_targets/
-    Cargo.toml
-LICENSES/
-xtask/
-
-```
-
-The launcher is the entry point: it starts the host and the Dioxus GUI. The host owns all application logic and feeds data to the GUI. The GUI draws the main window and the auxiliary ones (mode selector, input hint, and so on).
-
 ### Release layout (Windows)
 
 ```
@@ -289,6 +239,7 @@ Lampadion/
         profile.ron
     lampadion.exe          # launcher
 
+
 ```
 
 ## Character database and sets
@@ -297,13 +248,14 @@ Character data is organized into loadable `CharacterSet` units (with `metadata`,
 
 | Entry / concept | What it represents |
 | --- | --- |
-| `CharacterEntry` | A standalone character or sequence entry with `id`, optional `id_schema`, `value`, `repr`, `collections`, `tags`, `titles`, `locale`, `ui`, `input`, `relations` and `options` |
+| `CharacterEntry` | A standalone character or sequence entry with `id`, optional `id_schema`, `value`, `repr`, `collections`, `tags`, `titles`, `ui`, `input`, `relations` and `options` |
 | `PhantomEntry` | A derived entry referencing another entry via `of` with `merge` and `overrides` for a specific input/UI context |
 | `MatrixEntry` | A grid of entries expanded from `id_template`, `axes`, `value` calculation rules, shared `metadata` and `overrides` |
+| `GroupEntry` | A compact grouping entry expanding `members` into multiple related entries |
 
 ```ron
 CharacterEntry(
-  id: "rune-elder_futhark-mannaz",
+  id: RegistryStrID("rune-elder_futhark-mannaz"),
   value: Cp(0x16D7),
   collections: ["runes", "historical_scripts"],
   ui: (
@@ -326,19 +278,10 @@ CharacterEntry(
 )
 ```
 
-Highlights of the model:
-
-* **Identifiers and schemas.** Raw identifiers follow `namespace:case-type-common_name+modifier+modifier`, normalize into underscore form, and are parsed according to a `CharacterIdSchema` declared on the set (and selected per entry via `id_schema` when multiple schemas exist).
-* **Values and expressions.** `value` supports `Cp(...)`, `Chr(...)`, `Seq([...])`, `RawTxt("...")` and `RefTxt("...")` with `${namespace:identifier}` entry references.
-* **Unified `input` modes.** Bindings and sequences are grouped inside `input` by `Mode(...)`: `Default`, `Domain("...")`, `IME("...")` and `Compose`. Triggers include `Key(...)` (logical keys such as `Latin("A")`, `Cyrillic("Ф")`, `Hellenic("Ω")`, `Common("F2")` or physical `Hid(0x04)`) with `modifiers` and `state` (`CapsLock`, `NumLock`, `ScrollLock`), as well as `InputSequence(...)` with `case` (`Follow`, `PartialFollow`, `SelectiveFollow`, `None`), `sequence` and optional `display_sequence`.
-* **Structural `relations`.** Relationships are modeled explicitly via `Relation(type, target, kind, exists, naming)` using `VariationOf`, `DerivedFrom`, `ComposedFrom`, `EquivalentTo` and `RelatedTo` (including virtual targets when `exists: false` and naming modes `Auto`, `Source`, `Alias`, `Ignore`) instead of parsing identifiers or keeping legacy alteration/qualifier fields.
-* **Sets, defaults and validation.** `CharacterSet` defines `merge_policy` (`Replace`, `Append`, `MergeByModeKind`, `Union`, `DeepMerge`, `UnionByKey`), `defaults` (with `Field(...)` / `OptionalField(...)` wired from `fields`) and load-time `validation` (`resolve_relations`, `resolve_refs`, `value_range`, `implicit_value_from_range`, `check_qualifier_collisions`, `check_input_conflicts`).
-* **ICU and Fluent localization.** Unicode properties come from ICU, while localized names, `.preview` titles, `.tag` patterns and `.meaning` texts are driven by Fluent (`.ftl`) patterns, segment variables and per-entry/namespace overrides.
-
 ## Platforms
 
 * **Windows** and **Linux** are the primary targets.
-* macOS may be considered later.
+* macOS and Android may be considered later.
 
 Global keyboard hooks, input injection, active-layout detection, IME and keycode mapping differ substantially between platforms, so each gets its own backend.
 
@@ -362,7 +305,7 @@ The project is at the design and active architecture stage: character entry (rev
 Lampadion is free and open-source software distributed under the
 Mozilla Public License 2.0 (MPL-2.0).
 
-Graphics assets (`crates/lampadion-assets/...` and `design/`) are licensed separately under CC-BY-NC-SA-4.0, see `REUSE.toml`.
+Graphics assets (`crates/presentation/lampadion-assets/...` and `design/`) are licensed separately under CC-BY-NC-SA-4.0, see `REUSE.toml`.
 
 The project is developed independently. Voluntary donations may be
 introduced in the future as an optional way to support its development.

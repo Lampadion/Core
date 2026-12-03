@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-core                                                           ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Базовые доменные типы, ошибки, идентификаторы и общие трейты ядра    ║
+# ║     без зависимости от операционной системы.                             ║
+# ║ EN: Core domain types, errors, identifiers, and shared traits with no    ║
+# ║     operating system dependencies.                                       ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[package]
+name = "lampadion-core"
+description = "Lampadion Core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+categories.workspace = true
+keywords.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
+#
+icu.workspace = true
+
+[lints]
+workspace = true

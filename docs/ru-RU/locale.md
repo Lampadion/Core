@@ -5,13 +5,13 @@
 
 # Концепт локализации во Fluent (Редакция 2)
 
-Документ описывает, как устроены сообщения, атрибуты, термины и переменные Fluent (`.ftl`) для символов, доменов и элементов интерфейса в Lampadion (редакция 2 от `2026/12/02`).
+Документ описывает, как устроены сообщения, атрибуты, термины и переменные Fluent (`.ftl`) для символов, доменов и элементов интерфейса в Lampadion (редакция 2 от `2026/12/03`).
 
 ## Базовые соглашения и вспомогательные средства
 
-* **`ENTRY-IDENTIFIER`** — нормализованный идентификатор `CharacterEntry` через подчёркивание, получаемый после нормализации идентификатора (например, `rune_elder_futhark_mannaz`).
-* **`NAMESPACE`** — пространство имён, объявленное в `CharacterSet.metadata.namespace`. Парсер добавляет его перед «сырым» идентификатором, а не обрабатывает как сегмент через дефис, и в ключах локализации оно участвует только при явном обращении из шаблона.
-* **Переменные сегментов (`$...`)** — именованные сегменты, объявленные в `CharacterSet.id_schema.segments` (например, `$case`, `$type`, `$common_name`, `$alphabet` и `$name`), выбираемые для каждой записи через `CharacterEntry.id_schema`, если набор задаёт несколько схем.
+* **`ENTRY-IDENTIFIER`** — нормализованный реестровый идентификатор `CharacterEntry` через подчёркивание (например, `rune_elder_futhark_mannaz`). В ключе Fluent `_` и `:` заменяются на `-` (`germanic:rune_elder_futhark_mannaz` → `germanic-rune-elder-futhark-mannaz`); ключ используется как есть и не разбирается обратно.
+* **`NAMESPACE`** — пространство имён, объявленное в `CharacterSet.metadata.namespace`. Загрузчик добавляет его перед идентификатором записи, это не сегмент идентификатора, и в ключах локализации оно участвует только при явном обращении из шаблона.
+* **Переменные сегментов (`$...`)** — роли декларативного идентификатора: сегменты, объявленные в `CharacterSet.id_schema.segments` (например, `$case`, `$type`, `$common_name`, `$alphabet` и `$name`), выбираемые для каждой записи через `CharacterEntry.id_schema`, если набор задаёт несколько схем, а также неизвестные поля записи (под своими именами или как `$unknown1`, `$unknown2`).
 * **`GROUP`** — идентификатор логической группы, объявленной в `CharacterSet.ui.targets[].groups`.
 * **`CAPITALIZE()`** — встроенная функция Fluent, переводящая первый символ строки в верхний регистр.
 * **`-adj-sk()`** — термин склонения (`sk` от *sklonenie*, грамматическое склонение), образующий от основы согласуемую адъективную форму для связи с существительным в целевом языке.
@@ -19,9 +19,9 @@
 ## Структура ключей локализации Fluent
 
 ```ftl
-default-title-pattern = ...
-    .preview = ...
-    .tag = ...
+default-pattern-title = ...
+default-pattern-preview = ...
+default-pattern-tag = ...
 
 ENTRY-IDENTIFIER = character name
 
@@ -29,9 +29,9 @@ DOMAIN-label = Domain label
 DOMAIN-description = Domain description
 NAMESPACE = { -adj-sk(stem: "...") }
 
-NAMESPACE-title-pattern = { CAPITALIZE(NAMESPACE) } { $case } { $type } {$name }
-    .preview = { CAPITALIZE($case) } { $type } {$name }
-    .tag = { NAMESPACE } { $case } { $type } {$name }
+NAMESPACE-pattern-title = { CAPITALIZE(NAMESPACE) } { $case } { $type } {$name }
+NAMESPACE-pattern-preview = { CAPITALIZE($case) } { $type } {$name }
+NAMESPACE-pattern-tag = { NAMESPACE } { $case } { $type } {$name }
 
 NAMESPACE-ENTRY-IDENTIFIER = Name
     .preview = Text on Preview panel

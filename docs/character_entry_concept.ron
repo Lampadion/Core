@@ -36,54 +36,86 @@
 // =============================================================================
 
 CharacterEntry(
-	id: "character_entry_identifier",
-	// id: (
-	// 	case: "c",
-	// 	type: "let",
-	// 	common_name: "a",
-	// 	mark: ["breve", "acute"]
-	// )
-
-	// id: RegistryStrID("c-let-a+breve+acute")
-	// id: DeclarativeID((
-	// 	case: "c",
-	// 	type: "let",
-	// 	common_name: "a",
-	// 	mark: ["breve", "acute"]
-	// ))
+	id: RegistryStrID("character_entry_identifier"),
 
 	// -------------------------------------------------------------------------
 	// Character identifier
 	// -------------------------------------------------------------------------
 	//
-	// The raw identifier may contain multiple hyphen-separated components,
-	// optionally supplemented by modifiers introduced with “+”.
+	// `id` accepts one of two forms:
 	//
-	// Raw identifiers follow the general form:
-	// “namespace:case-type-common_name+modifier+modifier”
+	//     id: RegistryStrID("c-let-a+breve+acute"),
 	//
-	// The exact set and order of hyphen-separated segments is declared by the
-	// identifier schema selected for this entry (see `id_schema` below and
-	// CharacterSet.id_schema). Segments are named; the schema determines which
-	// of them are required or optional, and therefore which variables are
-	// available to locale patterns.
+	//     id: DeclarativeID((
+	//         case: "c",
+	//         type: "let",
+	//         common_name: "a",
+	//         mark: ["breve", "acute"],
+	//     )),
 	//
-	// During processing, the identifier is normalized into a single
-	// underscore-separated form:
-	// “namespace:case_type_letter_modifier_modifier”
+	// RegistryStrID
+	//     A string identifier used wherever an entry is referenced: bindings,
+	//     relation targets, ${...} references, Fluent keys, GUI display. It does
+	//     not have to be normalized when written (it may be a raw string such as
+	//     “c-lig-ae+acute”); the loader normalizes it. The form is
+	//     “namespace:case-type-common_name+mark+mark”:
+	//       - hyphens separate segments;
+	//       - “+” separates marks (currently only diacritics);
+	//       - “_” inside a part is an ordinary character of the name;
+	//       - “!” in the place of an Optional segment means that the segment is
+	//         absent (“rune-!-ansuz”). It is allowed only for Optional
+	//         segments. An Optional segment at the end may simply be omitted if
+	//         no unknown parts follow it.
+	//     The namespace prefix is normally not written: it is added from
+	//     CharacterSet.metadata.namespace.
 	//
-	// Examples:
-	// “germanic:rune-elder_futhark-mannaz”
-	//     → “germanic:rune_elder_futhark_mannaz”
+	// DeclarativeID
+	//     An ordered list of (name, value) pairs; the order in the block is the
+	//     order of the identifier parts.
+	//       - A part named like a schema segment gets the role of that segment.
+	//       - A part not in the schema is an unknown field. Any number of
+	//         unknown fields is allowed, anywhere, including between schema
+	//         segments. What to do with them is up to the loader and the
+	//         localization generator.
+	//       - “mark” is the list of marks in order of application; it comes
+	//         last.
+	//       - An absent Optional segment is simply not written.
+	//     If RON cannot read the struct syntax as an ordered list, the
+	//     equivalent form is a list of pairs: DeclarativeID([(case: "c"), ...]).
 	//
-	// “latin:c-lig-ae+acute”
-	//     → “latin:c_lig_ae_acute”
+	// Both forms describe the same thing. At load time every entry is brought to
+	// the declarative form according to its schema, and that declarative form
+	// is what the entry stores internally. A string identifier is split
+	// positionally: parts are matched to schema segments in order, marks after
+	// “+” become `mark`, and parts left after the last schema segment get the
+	// names unknown1, unknown2, ... in order. Names “mark” and “unknown<N>” are
+	// reserved and cannot be schema segment names.
 	//
-	// The hyphen-based syntax is required at both the raw and processing
-	// stages, as it allows individual identifier components to be parsed
-	// consistently.
+	// Rules:
+	//   - Schema-named fields of a block must follow the schema order.
+	//     Required segments must be present.
+	//   - Part values must not contain “-”, “+” or “:” and must not be “!”.
+	//   - Repeating a field name is an error.
 	//
-	// Structured information retained in the raw identifier is what allows the
+	// Normalization:
+	//   The full registry identifier is assembled from the declarative form:
+	//   namespace (if any) + “:” + part values in block order joined with “_”,
+	//   then the marks. Absent segments do not appear. Names of unknown fields
+	//   do not affect the result.
+	//
+	//     “germanic:rune-elder_futhark-mannaz”
+	//         → “germanic:rune_elder_futhark_mannaz”
+	//     “germanic:rune-!-mannaz”
+	//         → “germanic:rune_mannaz”
+	//     “latin:c-lig-ae+acute”
+	//         → “latin:c_lig_ae_acute”
+	//
+	// The normalized identifier is the full identifier of the entry and the key
+	// of the symbol store. It is never parsed back: roles come from the
+	// declarative form. Two entries that produce the same normalized identifier
+	// are a load error.
+	//
+	// Structured information in the declarative identifier is what allows the
 	// processing pipeline to derive the data required for search, locale
 	// generation, and related operations, without asking the author to repeat
 	// it manually in every entry.

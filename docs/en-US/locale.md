@@ -5,13 +5,13 @@
 
 # Localization Concept in Fluent (Revision 2)
 
-This document describes how Fluent (`.ftl`) messages, attributes, terms, and variables work for characters, domains, and UI elements in Lampadion (Revision 2, `2026/12/02`).
+This document describes how Fluent (`.ftl`) messages, attributes, terms, and variables work for characters, domains, and UI elements in Lampadion (Revision 2, `2026/12/03`).
 
 ## Core Conventions and Helpers
 
-- **`ENTRY-IDENTIFIER`:** The normalized, underscore-separated identifier of a `CharacterEntry` (for example, `rune_elder_futhark_mannaz`).
-- **`NAMESPACE`:** The namespace declared in `CharacterSet.metadata.namespace`. The parser prepends it to raw identifiers rather than treating it as a hyphen-separated segment, and it participates in locale keys only when explicitly referenced by a pattern.
-- **Segment variables (`$...`):** Named segments declared in `CharacterSet.id_schema.segments` (such as `$case`, `$type`, `$common_name`, `$alphabet`, and `$name`), selected per entry via `CharacterEntry.id_schema` when a set declares multiple schemas.
+- **`ENTRY-IDENTIFIER`:** The normalized, underscore-separated registry identifier of a `CharacterEntry` (for example, `rune_elder_futhark_mannaz`). In a Fluent key, `_` and `:` become `-` (`germanic:rune_elder_futhark_mannaz` → `germanic-rune-elder-futhark-mannaz`); the key is used as is and is never parsed back.
+- **`NAMESPACE`:** The namespace declared in `CharacterSet.metadata.namespace`. The loader prepends it to the entry identifier; it is not an identifier segment, and it participates in locale keys only when explicitly referenced by a pattern.
+- **Segment variables (`$...`):** The roles of the declarative identifier: named segments declared in `CharacterSet.id_schema.segments` (such as `$case`, `$type`, `$common_name`, `$alphabet`, and `$name`), selected per entry via `CharacterEntry.id_schema` when a set declares multiple schemas, plus the entry's unknown fields (under their own names or as `$unknown1`, `$unknown2`).
 - **`GROUP`:** A logical group identifier declared under `CharacterSet.ui.targets[].groups`.
 - **`CAPITALIZE()`:** Built-in Fluent function that uppercases the first character of a string.
 - **`-adj-sk()`:** Declension term (`sk` for *sklonenie*, grammatical declension) that produces an inflected adjective form from a stem for grammatical agreement with surrounding nouns in the target language.
@@ -19,9 +19,9 @@ This document describes how Fluent (`.ftl`) messages, attributes, terms, and var
 ## Structure of Fluent Locale Keys
 
 ```ftl
-default-title-pattern = ...
-    .preview = ...
-    .tag = ...
+default-pattern-title = ...
+default-pattern-preview = ...
+default-pattern-tag = ...
 
 ENTRY-IDENTIFIER = character name
 
@@ -29,14 +29,13 @@ DOMAIN-label = Domain label
 DOMAIN-description = Domain description
 NAMESPACE = { -adj-sk(stem: "...") }
 
-NAMESPACE-title-pattern = { CAPITALIZE(NAMESPACE) } { $case } { $type } {$name }
-    .preview = { CAPITALIZE($case) } { $type } {$name }
-    .tag = { NAMESPACE } { $case } { $type } {$name }
+NAMESPACE-pattern-title = { CAPITALIZE(NAMESPACE) } { $case } { $type } {$name }
+NAMESPACE-pattern-preview = { CAPITALIZE($case) } { $type } {$name }
+NAMESPACE-pattern-tag = { NAMESPACE } { $case } { $type } {$name }
 
 NAMESPACE-ENTRY-IDENTIFIER = Name
     .preview = Text on Preview panel
     .meaning = What means the title
-
 ```
 
 ## Default Title Patterns

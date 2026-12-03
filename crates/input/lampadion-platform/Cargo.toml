@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-platform                                                       ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Платформенные абстракции и бэкенды ОС (Windows, Linux, macOS,        ║
+# ║     Android) для перехвата событий и инъекции ввода.                     ║
+# ║ EN: Platform abstractions and OS backends (Windows, Linux, macOS,        ║
+# ║     Android) for event hooks and input injection.                        ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[package]
+name = "lampadion-platform"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+categories.workspace = true
+keywords.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-ui                                                             ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Общие UI-компоненты и виджеты, переиспользуемые между GUI и сайтом.  ║
+# ║ EN: Shared UI components and widgets reused across the GUI and website.  ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[package]
+name = "lampadion-ui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+categories.workspace = true
+keywords.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
+lampadion-assets.workspace = true
+lampadion-model.workspace = true
+lampadion-styles.workspace = true
+dioxus.workspace = true
+dioxus-html-macro.workspace = true
+gloo-net = { workspace = true, optional = true }
+gloo-timers = { version = "0.3", features = ["futures"], optional = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+tokio = { workspace = true, features = ["time"] }
+
+[lints]
+workspace = true
+
+[features]
+website = ["dep:gloo-net", "dep:gloo-timers"]

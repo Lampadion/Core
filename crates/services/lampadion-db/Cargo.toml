@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-db                                                             ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Локальное хранилище символов, индексация, проверка связей/ссылок и   ║
+# ║     быстрые выборки для рантайма.                                        ║
+# ║ EN: Local symbol store, indexing, relation/reference resolution, and fast║
+# ║     runtime queries.                                                     ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[package]
+name = "lampadion-db"
+description = "Lampadion rust object notation (.ron) database management crate"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+categories.workspace = true
+keywords.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
+lampadion-encoding.workspace = true
+
+serde.workspace = true
+ron.workspace = true
+
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

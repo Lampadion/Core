@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-ffi                                                            ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Слой внешнего интерфейса (FFI / JNI) для интеграции ядра Rust с      ║
+# ║     Android-клавиатурой на Kotlin.                                       ║
+# ║ EN: Foreign Function Interface (FFI / JNI) layer for integrating the     ║
+# ║     Rust core with the Kotlin Android keyboard app.                      ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[package]
+name = "lampadion-ffi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+categories.workspace = true
+keywords.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

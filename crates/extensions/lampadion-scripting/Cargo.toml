@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-scripting                                                      ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Выполнение и компиляция скриптов/модов на Rune (.rn / .unit) и       ║
+# ║     хост-API, предоставляемый расширениям.                               ║
+# ║ EN: Execution and compilation of Rune scripts/mods (.rn / .unit) and     ║
+# ║     host APIs exposed to extensions.                                     ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[package]
+name = "lampadion-scripting"
+description = "Lampadion Rune-scripting (.rn) for extensions"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+categories.workspace = true
+keywords.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+
+[lints]
+workspace = true

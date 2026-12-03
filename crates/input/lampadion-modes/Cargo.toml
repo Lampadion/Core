@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-modes                                                          ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Режимы ввода (Default, Domain, IME-подобные машины состояний для     ║
+# ║     слогов и романизаций) и управление их контекстом.                    ║
+# ║ EN: Input modes (Default, Domain, IME-like syllable/romanization state   ║
+# ║     machines) and context handling.                                      ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[package]
+name = "lampadion-modes"
+description = "Lampadion Modes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+categories.workspace = true
+keywords.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+
+[lints]
+workspace = true

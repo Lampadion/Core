@@ -317,11 +317,14 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 
 ### Identifiers and schemas
 
-**Raw identifier and normalized identifier**
-: Raw identifiers follow the structured syntax `namespace:case-type-common_name+modifier+modifier` (with hyphen-separated segments and `+`-separated modifiers), for example `germanic:rune-elder_futhark-mannaz` or `latin:c-lig-ae+acute`. During loading, the normalizer converts the identifier into an underscore-separated canonical key (`germanic:rune_elder_futhark_mannaz`, `latin:c_lig_ae_acute`) while keeping the parsed segments available for localization and automatic relation derivation.
+**Registry string identifier** (`RegistryStrID`)
+: A string used to refer to an entry wherever an identifier is needed. In a file it may be raw (`namespace:case-type-common_name+mark+mark`) and is normalized afterwards. The normalized form (`germanic:rune_elder_futhark_mannaz`) is the entry's full identifier and the key of the store; it is never parsed back.
+
+**Declarative identifier** (`DeclarativeID`)
+: An ordered list of named parts: roles of schema segments, unknown fields, and `mark`. It is stored in the entry and serves as the source of roles for initialization and localization. A string identifier is brought to this form at load time.
 
 **Identifier schema** (`CharacterIdSchema`)
-: Declares the expected `Required(...)` and `Optional(...)` segments for raw identifiers in a `CharacterSet`. A set may declare a single schema or several named schemas selected per entry via `id_schema`. Segment names become variables (`$case`, `$type`, `$alphabet`, `$name`, etc.) in Fluent localization patterns.
+: Declares the expected `Required(...)` and `Optional(...)` segments for identifiers in a `CharacterSet`. Segments do not limit the content of an identifier: parts beyond the schema are allowed. A set may declare a single schema or several named schemas selected per entry via `id_schema`. Segment names become variables (`$case`, `$type`, `$alphabet`, `$name`, etc.) in Fluent localization patterns.
 
 **Namespace** (`metadata.namespace`)
 : Groups entries (`germanic`, `latin`, `diacritic`, `ipa`) and prevents collisions across sets and mods. Sets of unrelated characters (such as basic punctuation) may omit the namespace.

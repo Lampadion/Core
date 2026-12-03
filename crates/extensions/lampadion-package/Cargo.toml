@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-package                                                        ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Упаковка, распаковка, проверка целостности и чтение контейнеров      ║
+# ║     расширений (.lec: байткод Rune, стили, данные).                      ║
+# ║ EN: Packaging, unpacking, integrity checks, and reading of extension     ║
+# ║     containers (.lec: Rune bytecode, styles, data).                      ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[package]
+name = "lampadion-package"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+categories.workspace = true
+keywords.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
