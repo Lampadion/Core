@@ -43,6 +43,7 @@ lampadion-expand = { path = "crates/services/lampadion-expand" }
 lampadion-extensions = { path = "crates/extensions/lampadion-extensions" }
 lampadion-ffi = { path = "crates/integration/lampadion-ffi" }
 lampadion-hot-reload = { path = "crates/extensions/lampadion-hot-reload" }
+lampadion-icu = { path = "crates/services/lampadion-icu" }
 lampadion-ime = { path = "crates/input/lampadion-ime" }
 lampadion-ipc = { path = "crates/integration/lampadion-ipc" }
 lampadion-keyboard = { path = "crates/input/lampadion-keyboard", default-features = false }
@@ -60,6 +61,7 @@ lampadion-search = { path = "crates/services/lampadion-search" }
 lampadion-styles = { path = "crates/presentation/lampadion-styles" }
 lampadion-ui = { path = "crates/presentation/lampadion-ui" }
 lampadion-unicode = { path = "crates/core/lampadion-unicode" }
+lampadion-unihan = { path = "crates/services/lampadion-unihan" }
 # Unicode
 icu = { version = "2.4.0", features = ["compiled_data", "serde", "sync"] }
 # Input

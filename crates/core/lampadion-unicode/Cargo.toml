@@ -4,10 +4,10 @@
 # ╔══════════════════════════════════════════════════════════════════════════╗
 # ║ lampadion-unicode                                                        ║
 # ╟──────────────────────────────────────────────────────────────────────────╢
-# ║ RU: Работа с кодовыми точками, последовательностями, нормализацией /     ║
-# ║     композицией и свойствами символов из ICU.                            ║
-# ║ EN: Code points, sequences, normalization/composition, and character     ║
-# ║     properties backed by ICU.                                            ║
+# ║ RU: Базовые операции над кодовыми точками и последовательностями,        ║
+# ║     нормализация и композиция символов для ядра и конвейера обработки.   ║
+# ║ EN: Core operations on code points and sequences, character              ║
+# ║     normalization, and composition for the core and processing pipeline. ║
 # ╚══════════════════════════════════════════════════════════════════════════╝
 
 [package]

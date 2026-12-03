@@ -99,7 +99,7 @@ Configuration structures for the application, profiles, favorites, and merge/ove
 
 ### `lampadion-unicode`
 
-Code points and sequences, normalization/composition, and character properties sourced from ICU.
+Core operations on code points and sequences, character normalization, and composition for the core and processing pipeline.
 
 ### `lampadion-encoding`
 
@@ -168,6 +168,14 @@ Compilation and normalization of datasets, patches, and relations into forms rea
 ### `lampadion-db`
 
 Local symbol store, index construction, relation/reference resolution, and integrity validation on load.
+
+### `lampadion-icu`
+
+ICU service layer: querying Unicode character properties, categories, scripts, blocks, casing rules, and reference data powering the full Unicode map (`charmap`-style view alongside the curated library, and aiding development).
+
+### `lampadion-unihan`
+
+Unihan data service: parsing external `.txt` files from `Unihan.zip` (without a third-party Unihan crate) and exposing CJK character properties for the full Unicode map and search.
 
 ### `lampadion-query`
 
@@ -278,8 +286,10 @@ crates/
         lampadion-data     # RON data sources and primary data layer (data/application, data/website)
         lampadion-db
         lampadion-expand
+        lampadion-icu
         lampadion-l10n
         lampadion-query
         lampadion-schema
         lampadion-search
+        lampadion-unihan
 ```

@@ -99,7 +99,7 @@ flowchart TB
 
 ### `lampadion-unicode`
 
-Работа с кодовыми точками и последовательностями, нормализация/композиция и получение свойств символов через ICU.
+Базовые операции над кодовыми точками и последовательностями, нормализация и композиция символов для ядра и конвейера обработки.
 
 ### `lampadion-encoding`
 
@@ -167,6 +167,14 @@ flowchart TB
 ### `lampadion-db`
 
 Локальное хранилище символов, построение индексов, разрешение связей/ссылок и валидация целостности при загрузке.
+
+### `lampadion-icu`
+
+Сервис работы с ICU: получение свойств символов Unicode, категорий, скриптов, блоков, правил регистра и справочных данных для полной карты Unicode (вкладки в духе `charmap` рядом с кураторской библиотекой и для помощи при разработке).
+
+### `lampadion-unihan`
+
+Сервис разбора и доступа к данным Unihan: чтение и парсинг внешних `.txt`-файлов из `Unihan.zip` (без внешней готовой библиотеки) и предоставление свойств CJK-символов для полной карты Unicode и поиска.
 
 ### `lampadion-query`
 
@@ -277,8 +285,10 @@ crates/
         lampadion-data     # RON data sources and primary data layer (data/application, data/website)
         lampadion-db
         lampadion-expand
+        lampadion-icu
         lampadion-l10n
         lampadion-query
         lampadion-schema
         lampadion-search
+        lampadion-unihan
 ```
