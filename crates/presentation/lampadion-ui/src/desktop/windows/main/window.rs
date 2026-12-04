@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 use dioxus::prelude::*;
-use lampadion_model::gui::TabId;
+use lampadion_model::application::gui::TabId;
 
 use crate::desktop::tabs::TabRegistry;
 use crate::desktop::windows::main::tabs_builtin::register_builtin_tabs;

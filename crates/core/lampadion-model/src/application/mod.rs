@@ -3,3 +3,4 @@
 
 mod common;
 mod data;
+pub mod gui;

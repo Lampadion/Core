@@ -90,7 +90,7 @@ fn main() {
 		code.push_str("}\n\n");
 
 		code.push_str(&format!(
-			"impl From<{enum_name}> for lampadion_model::gui::IconRef {{\n\tfn from(i: {enum_name}) -> Self {{\n\t\tlampadion_model::gui::IconRef::Builtin(i.id().into())\n\t}}\n}}\n\n"
+			"impl From<{enum_name}> for lampadion_model::application::gui::IconRef {{\n\tfn from(i: {enum_name}) -> Self {{\n\t\tlampadion_model::application::gui::IconRef::Builtin(i.id().into())\n\t}}\n}}\n\n"
 		));
 	}
 

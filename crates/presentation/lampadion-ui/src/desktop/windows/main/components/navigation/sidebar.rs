@@ -6,7 +6,7 @@ use dioxus_html_macro::html;
 
 use crate::desktop::tabs::{TabEntry, TabRegistry};
 use crate::shared::Icon;
-use lampadion_model::gui::{IconRef, TabId};
+use lampadion_model::application::gui::{IconRef, TabId};
 
 #[component]
 pub fn Sidebar() -> Element {

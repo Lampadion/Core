@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use dioxus::{logger::tracing, prelude::*};
-use lampadion_model::gui::IconRef;
+use lampadion_model::application::gui::IconRef;
 
 #[component]
 pub fn Icon(icon: IconRef) -> Element {

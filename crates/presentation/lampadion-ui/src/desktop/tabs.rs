@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use dioxus::{logger::tracing, prelude::*};
-use lampadion_model::gui::{DividerAfter, TabDecl, TabGroupDecl, TabGroupId, TabId};
+use lampadion_model::application::gui::{DividerAfter, TabDecl, TabGroupDecl, TabGroupId, TabId};
 
 #[derive(Clone, PartialEq)]
 pub enum TabSource {

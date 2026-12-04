@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 use lampadion_assets::UiTab;
-use lampadion_model::gui::{DividerAfter, L10nKey, TabContent, TabDecl, TabGroupDecl, TabGroupId, TabId};
+use lampadion_model::application::gui::{DividerAfter, L10nKey, TabContent, TabDecl, TabGroupDecl, TabGroupId, TabId};
 
 use crate::desktop::tabs::{TabRegistry, TabSource};
 
