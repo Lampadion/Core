@@ -1,0 +1,126 @@
+name: "Domain Feature"
+description: "Create an implementation task for a character mapping domain."
+title: "〔Domain〕"
+type: Feature
+labels:
+  - domain
+assignees: []
+projects:
+  - "Lampadion/1"
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Define an implementation task for a character mapping domain in Lampadion.
+
+        A domain represents a thematic set of character mappings rather than a stateful IME—commonly used for historical scripts that do not require IME composition, as well as specialized symbol sets (such as alchemical symbols, I Ching or Taixuanjing trigrams/tetragrams, dominoes, or other thematic collections).
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Describe the domain, its purpose, and intended behavior.
+      placeholder: |
+        Implement support for ...
+
+        Explain what character set or thematic mapping domain is introduced and how keystroke/input mappings should work.
+    validations:
+      required: true
+
+  - type: textarea
+    id: specifications
+    attributes:
+      label: Specifications
+      description: Describe relevant script, symbol, or thematic specifications and mapping rules.
+      placeholder: |
+        - Domain theme / script:
+        - Character / symbol inventory:
+        - Keystroke / mapping conventions:
+        - Orthographic / structural rules:
+        - Special cases:
+    validations:
+      required: false
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Define the boundaries of the implementation.
+      placeholder: |
+        In scope:
+        - ...
+
+        Out of scope:
+        - ...
+    validations:
+      required: false
+
+  - type: textarea
+    id: requirements
+    attributes:
+      label: Implementation Requirements
+      description: List the expected implementation tasks.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: technical
+    attributes:
+      label: Technical Considerations
+      description: Describe architectural constraints, data/mapping representation, Unicode handling, and compatibility requirements.
+      placeholder: |
+        - Architecture:
+        - Unicode handling:
+        - Data representation:
+        - Compatibility:
+        - Dependencies:
+    validations:
+      required: false
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: Define verifiable conditions that must be satisfied for the task to be considered complete.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: testing
+    attributes:
+      label: Test Requirements
+      description: Describe the expected test coverage and validation procedures.
+      placeholder: |
+        - Unit tests:
+        - Integration tests:
+        - Edge cases:
+        - Regression tests:
+    validations:
+      required: false
+
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Provide linguistic documentation, Unicode charts, technical specifications, and other relevant sources.
+      placeholder: |
+        - https://...
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional Notes
+      description: Include supplementary information not covered by the previous sections.
+    validations:
+      required: false
