@@ -291,6 +291,14 @@ CharacterSet(
 	// Making this explicit avoids relying on undocumented conventions and
 	// makes the behavior predictable across sets and mods.
 	//
+	// This policy is the only rule for combining a default with an entry
+	// value. `Field(...)` in `defaults` is just a source of a value (the
+	// entry's custom field); it does not decide whether the entry may
+	// override anything.
+	//
+	// In every strategy below, the value of the entry wins over the default
+	// where both are present.
+	//
 	merge_policy: (
 		// Collections are set-unioned, preserving first-seen order.
 		collections?: Union,
@@ -298,43 +306,66 @@ CharacterSet(
 		// UI merge behavior.
 		ui?: (
 			// Style fields are recursively merged (field by field).
+			//
+			// An omitted field and an explicit `None` are the same thing:
+			// an entry cannot remove a style field set in `defaults` by
+			// writing `None`. To drop it, override it with a concrete value.
 			style?: DeepMerge,
 
 			// Display groups are unioned by (tab, target, group); duplicates
-			// collapse.
+			// collapse. `group` is optional: an absent group is a value of
+			// the key like any other, so (tab, target) and
+			// (tab, target, "letters") are different keys.
 			display_groups?: UnionByKey(tab, target, group),
 		),
 
 		// Input merge behavior.
 		//
-		// Replace: entries fully replace the default input.
-		// Append:  entries are appended after defaults.
-		// MergeByModeKind: defaults and entries are merged per Mode kind.
+		// Replace:
+		//     The entry's `input` fully replaces the default `input`. If the
+		//     entry declares no `input`, the default is used as is.
+		//
+		// Append:
+		//     The entry's modes are appended after the default modes.
+		//     A repeated `id` of a Bind or InputSequence (in the same mode)
+		//     is a load error.
+		//
+		// MergeByModeKind:
+		//     Defaults and entry are merged per mode. A mode is identified
+		//     by its kind and its identifier: Default, Compose,
+		//     Domain("ipa"), IME("vietnamese"). Within the same mode the
+		//     lists of Bind / InputSequence are merged by their `id`; on a
+		//     repeated `id` the entry wins. Modes present only on one side
+		//     are kept.
 		//
 		// Replace is the safe default, since mixing default and domain modes
 		// can produce unexpected bindings.
 		input?: Replace,
 
-		// Representations are never inherited: a Representation is tied to a
-		// concrete character value and must be declared per entry.
-		repr?: Replace,
+		// Entry options are merged field by field.
+		options?: DeepMerge,
 
-		// Relations are never inherited: otherwise every entry in a set would
-		// inherit the same relations.
-		relations?: Replace,
+		// Not configurable: `repr`, `relations`, `tags` and `titles` are
+		// never inherited from `defaults`.
+		//
+		// - repr: a Representation is tied to a concrete character value
+		//   and must be declared per entry.
+		// - relations: otherwise every entry in a set would inherit the same
+		//   relations.
+		// - tags, titles: they describe one specific character.
 	),
 
 	// -------------------------------------------------------------------------
 	// Defaults
 	// -------------------------------------------------------------------------
 	//
-	// Values inherited by every entry in this file, unless overridden locally.
-	// See `merge_policy` for how each field is merged.
+	// Values inherited by every entry in this file. How a default is combined
+	// with the value of an entry is defined only by `merge_policy`.
 	//
-	// Every field in `defaults` may be wrapped in `Field(...)`, which indicates
-	// that the field is inherited from the set and can be overridden by the
-	// entry. If a field is not wrapped in `Field(...)`, it is considered a fixed
-	// default and cannot be overridden by the entry.
+	// `Field(...)` or `OptionalField(...)` marks a place where the value is
+	// taken from a custom field of the entry. It is optional: an entry that
+	// needs several bindings or several display groups simply writes
+	// `input` / `ui.display_groups` itself.
 	//
 	// The name written in `Field(...)` is the custom field declared in
 	// `fields` above. The entry supplies the value at its root, and the value
@@ -381,31 +412,47 @@ CharacterSet(
 	// Validation
 	// -------------------------------------------------------------------------
 	//
-	// Rules applied at load time. Rules may be relaxed for draft sets.
+	// Rules applied at load time.
+	//
+	// Invariants. The following are always load errors and cannot be
+	// configured or relaxed:
+	//   - two entries with the same normalized identifier;
+	//   - cycles in `relations`;
+	//   - two entries with the same NamesakeOf (target, kind);
+	//   - “!” on a Required identifier segment, or fewer identifier parts
+	//     than Required segments.
+	//
+	// All the rules below use one severity scale:
+	//   Strict: reject the set.
+	//   Warn:   log a warning and continue.
+	//   Ignore: silently accept.
+	// There is no “draft” flag: a set is relaxed by lowering the severity of
+	// individual rules.
 	//
 	validation: (
 		// How to handle unresolved Relation targets.
-		// Strict: reject the set.
-		// Warn:   log a warning and continue.
-		// Ignore: silently accept.
 		resolve_relations?: Strict,
 
 		// How to handle unresolved RefTxt references.
 		resolve_refs?: Strict,
 
-		// If set, every entry’s `value` must fall within this codepoint range.
-		// Useful for script-specific sets.
-		value_range?: (0x16A0, 0x16FF),
+		// If set, every entry whose `value` is Cp must fall within one of
+		// these codepoint ranges (inclusive). Entries with Seq, RawTxt or
+		// RefTxt values are not checked.
+		// Useful for script-specific sets. A set whose block is split by gaps
+		// lists several ranges.
+		value_ranges?: [(0x16A0, 0x16FF)],
 
 		// If true, entries that omit `value` automatically receive the
-		// codepoint at their position within `value_range`.
+		// codepoint at their position within `value_ranges`.
 		//
 		// The n-th entry without an explicit `value` (counting only such
-		// entries, in declaration order) receives `value_range.start + n`.
+		// entries, in declaration order) receives the n-th codepoint of
+		// `value_ranges`, taking the ranges in the listed order and the
+		// codepoints of each range in ascending order.
 		//
-		// Requires `value_range` to be set. If `value_range` is absent or
-		// the derived codepoint exceeds `value_range.end`, the set fails
-		// validation.
+		// Requires `value_ranges` to be set. If `value_ranges` is absent or
+		// the ranges run out, the set fails validation.
 		//
 		// Useful for contiguous script blocks (e.g. runic, ogham) where
 		// declaration order matches codepoint order and repeating `value`
@@ -414,15 +461,45 @@ CharacterSet(
 		// Explicit `value` on an entry always takes precedence and does not
 		// advance the implicit counter.
 		//
+		// Note: this option generates values rather than checks them; it is
+		// kept here because it depends on `value_ranges`.
+		//
 		implicit_value_from_range?: false,
 
-		// Reject entries whose qualifiers or aliases collide with another
-		// entry in the same set.
-		check_qualifier_collisions?: true,
+		// Two entries of the set with the same (type, target, kind) in
+		// VariationOf, DerivedFrom or ComposedFrom relations claim to be the
+		// same thing (for example, two different “math_bold” variations of
+		// the same letter).
+		// NamesakeOf is covered by the invariants above. Name and alias
+		// collisions belong to the localization generator, not to this rule.
+		check_relation_collisions?: Strict,
 
 		// How to handle input bindings that conflict within this set.
+		// A conflict is the same mode, trigger, modifiers and state in two
+		// Bind items, or an identical `sequence` in two InputSequence items
+		// of the same mode. A sequence that is a prefix of another one is not
+		// a conflict.
 		// Conflicts across sets are handled by the global input resolver.
 		check_input_conflicts?: Warn,
+
+		// Every DisplayGroup must refer to an existing `target` and, if
+		// `group` is given, to a group declared for that target in
+		// `ui.targets[].groups`. The tab must be provided by
+		// `requires.ui_groups` or declared by this set.
+		check_display_groups?: Strict,
+
+		// Every value (Cp, Seq, and the resolved RefTxt) must form exactly
+		// one grapheme cluster unless the entry sets
+		// `options.allow_multi_grapheme`. RawTxt is not checked.
+		check_graphemes?: Strict,
+
+		// Code points of a value that are unassigned according to ICU.
+		check_unassigned_codepoints?: Warn,
+
+		// Two entries of the set whose values are equal after normalization
+		// (see `options.normalization`; an entry with Preserve is compared
+		// as written). Conflicts across sets are not checked here.
+		check_duplicate_values?: Warn,
 	),
 
 	// -------------------------------------------------------------------------
@@ -443,9 +520,6 @@ CharacterSet(
 		//
 		// The namespace “germanic:” and the segments of the raw identifier are
 		// resolved from the set metadata and the selected identifier schema.
-		//
-		// The `input` item is a bare `Bind`, which is wrapped into
-		// `Mode(default_input_mode, ...)` at load time.
 		//
 		CharacterEntry(
 			id: "rune-elder_futhark-mannaz",
