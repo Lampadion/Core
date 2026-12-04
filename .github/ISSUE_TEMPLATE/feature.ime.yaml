@@ -2,7 +2,9 @@
 name: "IME Feature"
 description: "Create an implementation task for an Input Method Engine feature."
 title: "〔IME Mode〕"
-labels: []
+type: Feature
+labels:
+  - ime
 assignees: []
 projects:
   - "Lampadion/1"
@@ -13,13 +15,17 @@ body:
       value: |
         Define an implementation task for the Lampadion Input Method Engine.
 
+        Provide relevant specifications and clearly define the expected implementation outcome.
+
   - type: textarea
-    id: summary
+    id: description
     attributes:
       label: Description
-      description: Describe the feature and its intended implementation.
+      description: Describe the feature, its purpose, and intended behavior.
       placeholder: |
         Implement support for ...
+
+        Explain what the feature introduces and how it should work.
     validations:
       required: true
 
@@ -32,7 +38,22 @@ body:
         - Orthography:
         - Character inventory:
         - Input conventions:
-        - Special rules:
+        - Composition rules:
+        - Special cases:
+    validations:
+      required: false
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Define the boundaries of the implementation.
+      placeholder: |
+        In scope:
+        - ...
+
+        Out of scope:
+        - ...
     validations:
       required: false
 
@@ -40,18 +61,58 @@ body:
     id: requirements
     attributes:
       label: Implementation Requirements
-      description: List the expected implementation details.
+      description: List the expected implementation tasks.
       placeholder: |
+        - [ ] ...
         - [ ] ...
         - [ ] ...
     validations:
       required: true
 
   - type: textarea
+    id: technical
+    attributes:
+      label: Technical Considerations
+      description: Describe architectural constraints, implementation details, and compatibility requirements.
+      placeholder: |
+        - Architecture:
+        - Unicode handling:
+        - Data representation:
+        - Compatibility:
+        - Dependencies:
+    validations:
+      required: false
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: Define verifiable conditions that must be satisfied for the task to be considered complete.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: testing
+    attributes:
+      label: Test Requirements
+      description: Describe the expected test coverage and validation procedures.
+      placeholder: |
+        - Unit tests:
+        - Integration tests:
+        - Edge cases:
+        - Regression tests:
+    validations:
+      required: false
+
+  - type: textarea
     id: references
     attributes:
       label: References
-      description: Provide linguistic documentation, specifications, and other relevant sources.
+      description: Provide linguistic documentation, technical specifications, and other relevant sources.
       placeholder: |
         - https://...
     validations:
@@ -61,6 +122,6 @@ body:
     id: additional
     attributes:
       label: Additional Notes
-      description: Any additional implementation considerations.
+      description: Include supplementary information not covered by the previous sections.
     validations:
       required: false
