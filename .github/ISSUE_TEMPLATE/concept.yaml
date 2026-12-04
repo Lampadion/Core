@@ -1,0 +1,126 @@
+name: "Concept Design"
+description: "Propose and specify an architectural, data, or subsystem concept for Lampadion."
+title: "〔Concept〕"
+type: Feature
+labels:
+  - concept
+assignees: []
+projects:
+  - "Lampadion/5"
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Define a design task for an abstract or architectural concept in Lampadion.
+
+        A concept specifies the model, structure, rules, and boundaries of a subsystem or component across any part of the application (data schemas, registries, composition/input pipelines, localization, UI/UX, extension/mod hooks, etc.).
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Describe the concept, the problem or subsystem it addresses, and its intended design.
+      placeholder: |
+        Define the concept for ...
+
+        Explain what part of the application this concept models, why it is needed, and how its core pieces fit together.
+    validations:
+      required: true
+
+  - type: textarea
+    id: specifications
+    attributes:
+      label: Specifications
+      description: Specify the core entities, fields/properties, rules, conventions, and invariants of the concept.
+      placeholder: |
+        - Core entities / structures:
+        - Fields / properties and defaults:
+        - Rules, invariants, and policies:
+        - Naming / identifier / serialization conventions:
+        - Special cases:
+    validations:
+      required: false
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Define what this concept covers and what is explicitly deferred or excluded.
+      placeholder: |
+        In scope:
+        - ...
+
+        Out of scope:
+        - ...
+    validations:
+      required: false
+
+  - type: textarea
+    id: requirements
+    attributes:
+      label: Design & Implementation Requirements
+      description: List the expected specification, modeling, and implementation tasks.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: technical
+    attributes:
+      label: Technical Considerations
+      description: Describe architectural constraints, data/schema representation, error handling, extensibility, and compatibility.
+      placeholder: |
+        - Architecture:
+        - Data / schema representation:
+        - Validation & error handling:
+        - Extensibility & compatibility:
+        - Dependencies:
+    validations:
+      required: false
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: Define verifiable conditions that must be satisfied for the concept to be considered complete.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: testing
+    attributes:
+      label: Test & Validation Requirements
+      description: Describe how the concept design, rules, edge cases, and implementations should be verified.
+      placeholder: |
+        - Schema / rule / invariant tests:
+        - Integration tests:
+        - Edge cases:
+        - Compatibility / regression checks:
+    validations:
+      required: false
+
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Link related concept documents, specifications, standards, or prior art.
+      placeholder: |
+        - ...
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional Notes
+      description: Include open questions, future revisions, or context not covered above.
+    validations:
+      required: false
