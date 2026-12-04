@@ -1,0 +1,637 @@
+2026/12/04
+├── .browserslistrc
+├── .cargo/
+│   └── config.toml
+├── .devcontainer/
+│   └── devcontainer.json
+├── .dockerignore
+├── .editorconfig
+├── .gitattributes
+├── .github/
+│   └── ISSUE_TEMPLATE/
+│       ├── concept.yaml
+│       ├── feature.domain.yaml
+│       └── feature.ime.yaml
+├── .gitignore
+├── .rustfmt.toml
+├── .vscode/
+│   └── settings.json
+├── CHANGELOG.md
+├── Cargo.toml
+├── LICENSE
+├── LICENSES/
+│   ├── CC-BY-NC-SA-4.0.txt
+│   ├── MIT.txt
+│   ├── MPL-2.0.txt
+│   └── Unicode-3.0.txt
+├── Makefile
+├── NOTICE
+├── README.md
+├── REUSE.toml
+├── TERMS_OF_USE.md
+├── about.hbs
+├── about.toml
+├── apps/
+│   ├── lampadion-cli/
+│   │   ├── Cargo.toml
+│   │   └── src/
+│   │       └── main.rs
+│   ├── lampadion-gui/
+│   │   ├── Cargo.toml
+│   │   ├── Dioxus.toml
+│   │   └── src/
+│   │       ├── main.rs
+│   │       ├── runtime/
+│   │       │   ├── context.rs
+│   │       │   ├── mod.rs
+│   │       │   └── window_manager.rs
+│   │       ├── shared/
+│   │       │   └── mod.rs
+│   │       └── windows/
+│   │           ├── common.rs
+│   │           ├── input_hint.rs
+│   │           ├── main.rs
+│   │           ├── mod.rs
+│   │           └── mode_picker.rs
+│   ├── lampadion-host/
+│   │   ├── Cargo.toml
+│   │   └── src/
+│   │       └── main.rs
+│   ├── lampadion-launcher/
+│   │   ├── Cargo.toml
+│   │   └── src/
+│   │       └── main.rs
+│   └── lampadion-website/
+│       ├── Cargo.toml
+│       ├── Dioxus.toml
+│       ├── about.toml
+│       ├── index.html
+│       └── src/
+│           └── main.rs
+├── clippy.toml
+├── crates/
+│   ├── core/
+│   │   ├── lampadion-config/
+│   │   │   ├── Cargo.toml
+│   │   │   └── src/
+│   │   │       └── lib.rs
+│   │   ├── lampadion-core/
+│   │   │   ├── Cargo.toml
+│   │   │   └── src/
+│   │   │       └── lib.rs
+│   │   ├── lampadion-encoding/
+│   │   │   ├── Cargo.toml
+│   │   │   ├── build.rs
+│   │   │   ├── src/
+│   │   │   │   ├── code_page/
+│   │   │   │   │   ├── identifier.rs
+│   │   │   │   │   ├── mapping.rs
+│   │   │   │   │   ├── metadata.rs
+│   │   │   │   │   ├── mod.rs
+│   │   │   │   │   └── tables.rs
+│   │   │   │   └── lib.rs
+│   │   │   └── tests/
+│   │   │       └── lookup.rs
+│   │   ├── lampadion-model/
+│   │   │   ├── Cargo.toml
+│   │   │   └── src/
+│   │   │       ├── application/
+│   │   │       │   ├── common/
+│   │   │       │   │   └── mod.rs
+│   │   │       │   ├── data/
+│   │   │       │   │   ├── character/
+│   │   │       │   │   │   ├── entry/
+│   │   │       │   │   │   │   ├── collections/
+│   │   │       │   │   │   │   │   └── mod.rs
+│   │   │       │   │   │   │   ├── identifier/
+│   │   │       │   │   │   │   │   ├── declarative_identifier.rs
+│   │   │       │   │   │   │   │   ├── mod.rs
+│   │   │       │   │   │   │   │   ├── registry_string_identifier.rs
+│   │   │       │   │   │   │   │   └── schema.rs
+│   │   │       │   │   │   │   ├── input/
+│   │   │       │   │   │   │   │   ├── mod.rs
+│   │   │       │   │   │   │   │   └── mode.rs
+│   │   │       │   │   │   │   ├── localization/
+│   │   │       │   │   │   │   │   ├── mod.rs
+│   │   │       │   │   │   │   │   ├── tags.rs
+│   │   │       │   │   │   │   │   └── titles.rs
+│   │   │       │   │   │   │   ├── mod.rs
+│   │   │       │   │   │   │   ├── options/
+│   │   │       │   │   │   │   │   └── mod.rs
+│   │   │       │   │   │   │   ├── relations/
+│   │   │       │   │   │   │   │   └── mod.rs
+│   │   │       │   │   │   │   ├── representation/
+│   │   │       │   │   │   │   │   └── mod.rs
+│   │   │       │   │   │   │   ├── ui/
+│   │   │       │   │   │   │   │   ├── display_groups.rs
+│   │   │       │   │   │   │   │   ├── display_value.rs
+│   │   │       │   │   │   │   │   ├── mod.rs
+│   │   │       │   │   │   │   │   └── style.rs
+│   │   │       │   │   │   │   └── value/
+│   │   │       │   │   │   │       ├── code_point.rs
+│   │   │       │   │   │   │       ├── mod.rs
+│   │   │       │   │   │   │       ├── raw_text.rs
+│   │   │       │   │   │   │       ├── referenced_text.rs
+│   │   │       │   │   │   │       └── sequence_of_code_points.rs
+│   │   │       │   │   │   ├── group/
+│   │   │       │   │   │   │   └── mod.rs
+│   │   │       │   │   │   ├── matrix/
+│   │   │       │   │   │   │   └── mod.rs
+│   │   │       │   │   │   ├── mod.rs
+│   │   │       │   │   │   ├── phantom/
+│   │   │       │   │   │   │   └── mod.rs
+│   │   │       │   │   │   └── set/
+│   │   │       │   │   │       ├── defaults/
+│   │   │       │   │   │       │   └── mod.rs
+│   │   │       │   │   │       ├── entries/
+│   │   │       │   │   │       │   └── mod.rs
+│   │   │       │   │   │       ├── identifier/
+│   │   │       │   │   │       │   └── mod.rs
+│   │   │       │   │   │       ├── merge/
+│   │   │       │   │   │       │   ├── mod.rs
+│   │   │       │   │   │       │   └── policy.rs
+│   │   │       │   │   │       ├── mod.rs
+│   │   │       │   │   │       ├── namespace/
+│   │   │       │   │   │       │   └── mod.rs
+│   │   │       │   │   │       ├── ui/
+│   │   │       │   │   │       │   └── mod.rs
+│   │   │       │   │   │       └── validation/
+│   │   │       │   │   │           └── mod.rs
+│   │   │       │   │   └── mod.rs
+│   │   │       │   ├── gui/
+│   │   │       │   │   └── mod.rs
+│   │   │       │   └── mod.rs
+│   │   │       ├── concept/
+│   │   │       │   ├── character/
+│   │   │       │   │   ├── entry/
+│   │   │       │   │   │   └── mod.rs
+│   │   │       │   │   ├── mod.rs
+│   │   │       │   │   └── relations/
+│   │   │       │   │       ├── auto.rs
+│   │   │       │   │       ├── kind.rs
+│   │   │       │   │       ├── mod.rs
+│   │   │       │   │       ├── naming.rs
+│   │   │       │   │       └── validation.rs
+│   │   │       │   └── mod.rs
+│   │   │       ├── identifier/
+│   │   │       │   └── mod.rs
+│   │   │       ├── lib.rs
+│   │   │       ├── localization/
+│   │   │       │   └── mod.rs
+│   │   │       ├── registries/
+│   │   │       │   └── mod.rs
+│   │   │       └── website/
+│   │   │           └── mod.rs
+│   │   └── lampadion-unicode/
+│   │       ├── Cargo.toml
+│   │       └── src/
+│   │           └── lib.rs
+│   ├── extensions/
+│   │   ├── lampadion-extensions/
+│   │   │   ├── Cargo.toml
+│   │   │   └── src/
+│   │   │       ├── contributions/
+│   │   │       │   ├── collector.rs
+│   │   │       │   ├── contribution.rs
+│   │   │       │   ├── mod.rs
+│   │   │       │   └── provider.rs
+│   │   │       ├── dependencies/
+│   │   │       │   ├── mod.rs
+│   │   │       │   ├── resolver.rs
+│   │   │       │   └── version.rs
+│   │   │       ├── extension/
+│   │   │       │   ├── definition/
+│   │   │       │   │   └── mod.rs
+│   │   │       │   ├── manifest/
+│   │   │       │   │   └── mod.rs
+│   │   │       │   ├── metadata/
+│   │   │       │   │   └── mod.rs
+│   │   │       │   └── mod.rs
+│   │   │       ├── integration/
+│   │   │       │   ├── bindings.rs
+│   │   │       │   ├── layouts.rs
+│   │   │       │   ├── mod.rs
+│   │   │       │   ├── modes.rs
+│   │   │       │   └── scripting.rs
+│   │   │       ├── lib.rs
+│   │   │       ├── lifecycle/
+│   │   │       │   ├── events.rs
+│   │   │       │   ├── hooks.rs
+│   │   │       │   └── mod.rs
+│   │   │       ├── loader/
+│   │   │       │   ├── discovery.rs
+│   │   │       │   ├── loading.rs
+│   │   │       │   ├── mod.rs
+│   │   │       │   └── unloading.rs
+│   │   │       ├── permissions/
+│   │   │       │   ├── capabilities.rs
+│   │   │       │   └── mod.rs
+│   │   │       └── registry/
+│   │   │           ├── entry.rs
+│   │   │           ├── mod.rs
+│   │   │           └── registry.rs
+│   │   ├── lampadion-hot-reload/
+│   │   │   ├── Cargo.toml
+│   │   │   └── src/
+│   │   │       ├── cell.rs
+│   │   │       ├── filter.rs
+│   │   │       ├── lib.rs
+│   │   │       ├── revision.rs
+│   │   │       └── watcher.rs
+│   │   ├── lampadion-package/
+│   │   │   ├── Cargo.toml
+│   │   │   └── src/
+│   │   │       └── lib.rs
+│   │   └── lampadion-scripting/
+│   │       ├── Cargo.toml
+│   │       └── src/
+│   │           ├── api/
+│   │           │   └── mod.rs
+│   │           ├── compiler/
+│   │           │   └── mod.rs
+│   │           ├── engine/
+│   │           │   └── mod.rs
+│   │           ├── host/
+│   │           │   └── mod.rs
+│   │           ├── lib.rs
+│   │           ├── modules/
+│   │           │   └── mod.rs
+│   │           └── values/
+│   │               └── mod.rs
+│   ├── input/
+│   │   ├── lampadion-binding/
+│   │   │   ├── Cargo.toml
+│   │   │   └── src/
+│   │   │       └── lib.rs
+│   │   ├── lampadion-compose/
+│   │   │   ├── Cargo.toml
+│   │   │   └── src/
+│   │   │       └── lib.rs
+│   │   ├── lampadion-domains/
+│   │   │   ├── Cargo.toml
+│   │   │   └── src/
+│   │   │       └── lib.rs
+│   │   ├── lampadion-ime/
+│   │   │   ├── Cargo.toml
+│   │   │   └── src/
+│   │   │       └── lib.rs
+│   │   ├── lampadion-keyboard/
+│   │   │   ├── Cargo.toml
+│   │   │   └── src/
+│   │   │       └── lib.rs
+│   │   ├── lampadion-layout/
+│   │   │   ├── Cargo.toml
+│   │   │   └── src/
+│   │   │       └── lib.rs
+│   │   ├── lampadion-modes/
+│   │   │   ├── Cargo.toml
+│   │   │   └── src/
+│   │   │       └── lib.rs
+│   │   ├── lampadion-pipeline/
+│   │   │   ├── Cargo.toml
+│   │   │   └── src/
+│   │   │       └── lib.rs
+│   │   └── lampadion-platform/
+│   │       ├── Cargo.toml
+│   │       └── src/
+│   │           ├── android/
+│   │           │   └── mod.rs
+│   │           ├── lib.rs
+│   │           ├── linux/
+│   │           │   └── mod.rs
+│   │           ├── macos/
+│   │           │   └── mod.rs
+│   │           └── windows/
+│   │               └── mod.rs
+│   ├── integration/
+│   │   ├── lampadion-env/
+│   │   │   ├── Cargo.toml
+│   │   │   └── src/
+│   │   │       ├── appearance/
+│   │   │       │   └── mod.rs
+│   │   │       ├── dirs/
+│   │   │       │   └── mod.rs
+│   │   │       ├── error.rs
+│   │   │       ├── fonts/
+│   │   │       │   └── mod.rs
+│   │   │       ├── lib.rs
+│   │   │       ├── locale/
+│   │   │       │   ├── android.rs
+│   │   │       │   ├── linux.rs
+│   │   │       │   ├── macos.rs
+│   │   │       │   ├── mod.rs
+│   │   │       │   ├── posix.rs
+│   │   │       │   └── windows.rs
+│   │   │       └── shell/
+│   │   │           └── mod.rs
+│   │   ├── lampadion-ffi/
+│   │   │   ├── Cargo.toml
+│   │   │   └── src/
+│   │   │       └── lib.rs
+│   │   └── lampadion-ipc/
+│   │       ├── Cargo.toml
+│   │       └── src/
+│   │           └── lib.rs
+│   ├── presentation/
+│   │   ├── lampadion-assets/
+│   │   │   ├── Cargo.toml
+│   │   │   ├── assets/
+│   │   │   │   └── graphics/
+│   │   │   │       └── icons/
+│   │   │   │           ├── application/
+│   │   │   │           │   ├── cli.svg
+│   │   │   │           │   ├── host.svg
+│   │   │   │           │   └── logo.svg
+│   │   │   │           ├── domain/
+│   │   │   │           │   ├── ancient-north-arabian.svg
+│   │   │   │           │   ├── ancient-south-arabian.svg
+│   │   │   │           │   ├── carian.svg
+│   │   │   │           │   ├── germanic-runes.svg
+│   │   │   │           │   ├── glagolitic.svg
+│   │   │   │           │   ├── gothic.svg
+│   │   │   │           │   ├── lycian.svg
+│   │   │   │           │   ├── lydian.svg
+│   │   │   │           │   ├── old-hungarian.svg
+│   │   │   │           │   ├── old-italic.svg
+│   │   │   │           │   ├── old-permic.svg
+│   │   │   │           │   ├── old-persian.svg
+│   │   │   │           │   ├── old-turkic.svg
+│   │   │   │           │   ├── phoenician.svg
+│   │   │   │           │   ├── tifinagh.svg
+│   │   │   │           │   └── ugaritic.svg
+│   │   │   │           └── ui/
+│   │   │   │               ├── control/
+│   │   │   │               │   ├── close.svg
+│   │   │   │               │   ├── maximize.svg
+│   │   │   │               │   └── minimize.svg
+│   │   │   │               └── tab/
+│   │   │   │                   ├── compose.svg
+│   │   │   │                   ├── hotkey.svg
+│   │   │   │                   └── script.svg
+│   │   │   ├── build.rs
+│   │   │   └── src/
+│   │   │       └── lib.rs
+│   │   ├── lampadion-styles/
+│   │   │   ├── Cargo.toml
+│   │   │   ├── build.rs
+│   │   │   ├── src/
+│   │   │   │   ├── desktop/
+│   │   │   │   │   └── mod.rs
+│   │   │   │   ├── lib.rs
+│   │   │   │   ├── shared/
+│   │   │   │   │   └── mod.rs
+│   │   │   │   └── website/
+│   │   │   │       └── mod.rs
+│   │   │   └── styles/
+│   │   │       ├── desktop/
+│   │   │       │   └── windows/
+│   │   │       │       ├── input_hint/
+│   │   │       │       │   ├── input_hint.scss
+│   │   │       │       │   └── window.scss
+│   │   │       │       ├── main/
+│   │   │       │       │   ├── components/
+│   │   │       │       │   │   ├── _sidebar.scss
+│   │   │       │       │   │   └── _titlebar.scss
+│   │   │       │       │   ├── main.scss
+│   │   │       │       │   └── window.scss
+│   │   │       │       └── mode_picker/
+│   │   │       │           ├── mode_picker.scss
+│   │   │       │           └── window.scss
+│   │   │       ├── kit/
+│   │   │       │   ├── _index.scss
+│   │   │       │   ├── abstracts/
+│   │   │       │   │   ├── _index.scss
+│   │   │       │   │   ├── _mixins.scss
+│   │   │       │   │   └── _variables.scss
+│   │   │       │   ├── components/
+│   │   │       │   │   └── _titlebar.scss
+│   │   │       │   └── utils/
+│   │   │       │       └── reset.scss
+│   │   │       └── website/
+│   │   │           └── main.scss
+│   │   └── lampadion-ui/
+│   │       ├── Cargo.toml
+│   │       └── src/
+│   │           ├── desktop/
+│   │           │   ├── mod.rs
+│   │           │   ├── shared/
+│   │           │   │   ├── components/
+│   │           │   │   │   ├── buttons/
+│   │           │   │   │   │   ├── icon_button.rs
+│   │           │   │   │   │   ├── mod.rs
+│   │           │   │   │   │   └── window_control_buttons.rs
+│   │           │   │   │   ├── common/
+│   │           │   │   │   │   ├── mod.rs
+│   │           │   │   │   │   └── titlebar.rs
+│   │           │   │   │   └── mod.rs
+│   │           │   │   ├── controls.rs
+│   │           │   │   └── mod.rs
+│   │           │   ├── tabs.rs
+│   │           │   └── windows/
+│   │           │       ├── input_hint/
+│   │           │       │   ├── layout/
+│   │           │       │   │   └── mod.rs
+│   │           │       │   └── mod.rs
+│   │           │       ├── main/
+│   │           │       │   ├── actions.rs
+│   │           │       │   ├── components/
+│   │           │       │   │   ├── common/
+│   │           │       │   │   │   ├── footer.rs
+│   │           │       │   │   │   ├── header.rs
+│   │           │       │   │   │   └── mod.rs
+│   │           │       │   │   ├── mod.rs
+│   │           │       │   │   └── navigation/
+│   │           │       │   │       ├── mod.rs
+│   │           │       │   │       └── sidebar.rs
+│   │           │       │   ├── layout/
+│   │           │       │   │   └── mod.rs
+│   │           │       │   ├── mod.rs
+│   │           │       │   ├── preview.rs
+│   │           │       │   ├── state.rs
+│   │           │       │   ├── tabs_builtin.rs
+│   │           │       │   ├── views/
+│   │           │       │   │   ├── home.rs
+│   │           │       │   │   ├── mod.rs
+│   │           │       │   │   └── test.rs
+│   │           │       │   └── window.rs
+│   │           │       ├── mod.rs
+│   │           │       └── mode_picker/
+│   │           │           ├── layout/
+│   │           │           │   └── mod.rs
+│   │           │           └── mod.rs
+│   │           ├── lib.rs
+│   │           ├── shared/
+│   │           │   ├── icon.rs
+│   │           │   ├── mod.rs
+│   │           │   └── scoped_style.rs
+│   │           └── website/
+│   │               ├── components/
+│   │               │   ├── mod.rs
+│   │               │   └── page/
+│   │               │       ├── footer.rs
+│   │               │       ├── header.rs
+│   │               │       ├── main.rs
+│   │               │       └── mod.rs
+│   │               ├── hooks/
+│   │               │   └── mod.rs
+│   │               ├── layout/
+│   │               │   └── mod.rs
+│   │               └── mod.rs
+│   └── services/
+│       ├── lampadion-compiler/
+│       │   ├── Cargo.toml
+│       │   └── src/
+│       │       └── lib.rs
+│       ├── lampadion-data/
+│       │   ├── Cargo.toml
+│       │   ├── data/
+│       │   │   ├── application/
+│       │   │   │   ├── bindings/
+│       │   │   │   │   └── .gitkeep
+│       │   │   │   ├── characters/
+│       │   │   │   │   └── .gitkeep
+│       │   │   │   ├── domains/
+│       │   │   │   │   └── .gitkeep
+│       │   │   │   ├── ime/
+│       │   │   │   │   └── .gitkeep
+│       │   │   │   ├── simulated_layout/
+│       │   │   │   │   ├── default.ron
+│       │   │   │   │   └── latin/
+│       │   │   │   │       ├── dvorak.ron
+│       │   │   │   │       ├── dvorak_keyref.ron
+│       │   │   │   │       └── qwerty.ron
+│       │   │   │   └── variations/
+│       │   │   │       └── .gitkeep
+│       │   │   └── website/
+│       │   │       ├── characters/
+│       │   │       │   └── .gitkeep
+│       │   │       └── simulated_layout/
+│       │   │           └── .gitkeep
+│       │   └── src/
+│       │       └── lib.rs
+│       ├── lampadion-db/
+│       │   ├── Cargo.toml
+│       │   ├── src/
+│       │   │   └── lib.rs
+│       │   └── tests/
+│       │       └── generic.rs
+│       ├── lampadion-expand/
+│       │   ├── Cargo.toml
+│       │   └── src/
+│       │       └── lib.rs
+│       ├── lampadion-icu/
+│       │   ├── Cargo.toml
+│       │   └── src/
+│       │       └── lib.rs
+│       ├── lampadion-l10n/
+│       │   ├── Cargo.toml
+│       │   ├── build.rs
+│       │   ├── locale/
+│       │   │   ├── en-US.ftl
+│       │   │   ├── ru-RU/
+│       │   │   │   ├── cases.ftl
+│       │   │   │   ├── categories.ftl
+│       │   │   │   ├── domain-gothic.ftl
+│       │   │   │   ├── grammar.ftl
+│       │   │   │   ├── modifiers.ftl
+│       │   │   │   ├── nouns.ftl
+│       │   │   │   └── qualifiers.ftl
+│       │   │   └── ru-RU.ftl
+│       │   └── src/
+│       │       └── lib.rs
+│       ├── lampadion-query/
+│       │   ├── Cargo.toml
+│       │   └── src/
+│       │       └── lib.rs
+│       ├── lampadion-schema/
+│       │   ├── Cargo.toml
+│       │   └── src/
+│       │       └── lib.rs
+│       ├── lampadion-search/
+│       │   ├── Cargo.toml
+│       │   └── src/
+│       │       └── lib.rs
+│       └── lampadion-unihan/
+│           ├── Cargo.toml
+│           └── src/
+│               └── lib.rs
+├── deny.toml
+├── design/
+│   ├── app-icons.af
+│   └── ui-icons.af
+├── docker/
+│   ├── build/
+│   │   └── linux.Dockerfile
+│   ├── compose.yaml
+│   └── dev/
+│       └── linux.Dockerfile
+├── docs/
+│   ├── binding_entry_concept.ron
+│   ├── binding_set_concept.ron
+│   ├── character_entry_concept.ron
+│   ├── character_set_concept.ron
+│   ├── character_set_concept_with_matrix_example.ron
+│   ├── concept/
+│   │   ├── data/
+│   │   │   ├── bind_file_concept.ron
+│   │   │   ├── characters/
+│   │   │   │   ├── 0001_common.ron
+│   │   │   │   ├── 0002_diacritic.ron
+│   │   │   │   ├── 0003_spaces.ron
+│   │   │   │   ├── entry_default.ron
+│   │   │   │   ├── entry_reference.ron
+│   │   │   │   ├── international_phonetic_alphabet.ron
+│   │   │   │   ├── latin_cocept.ron
+│   │   │   │   ├── latin_variations.ron
+│   │   │   │   └── legacy_conversion_examples.ron
+│   │   │   └── simulated_layout/
+│   │   │       ├── default.ron
+│   │   │       └── latin/
+│   │   │           ├── dvorak.ron
+│   │   │           ├── dvorak_keyref.ron
+│   │   │           └── qwerty.ron
+│   │   ├── Концепт записей символов (базовый).md
+│   │   ├── Общий концепт.md
+│   │   └── Структура проекта.md
+│   ├── domain_entry_concept.ron
+│   ├── en-US/
+│   │   ├── character-entry-identifier-in-localization.md
+│   │   ├── character-entry.md
+│   │   ├── character-set.md
+│   │   ├── crates.md
+│   │   ├── locale.md
+│   │   ├── stack.md
+│   │   └── terms.md
+│   ├── ime_entry_concept.ron
+│   ├── locale_concept.ftl
+│   ├── ru-RU/
+│   │   ├── character-entry-identifier-in-localization.md
+│   │   ├── character-entry.md
+│   │   ├── character-set.md
+│   │   ├── crates.md
+│   │   ├── data-directories.md
+│   │   ├── locale.md
+│   │   ├── stack.md
+│   │   └── terms.md
+│   ├── simulated_layout_file_concept.ron
+│   └── variation_entry_concept.ron
+├── fuzz/
+│   ├── Cargo.toml
+│   └── fuzz_targets/
+│       └── fuzz_target_1.rs
+├── rust-toolchain.toml
+├── workspace-snapshot.txt
+└── xtask/
+    ├── Cargo.toml
+    └── src/
+        ├── cmd/
+        │   ├── dist.rs
+        │   ├── gui.rs
+        │   ├── mod.rs
+        │   ├── snapshot.rs
+        │   ├── web.rs
+        │   └── web_git.rs
+        ├── git.rs
+        ├── help.rs
+        ├── main.rs
+        └── util.rs

@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
 // SPDX-License-Identifier: MPL-2.0
 //
-// Revision 3 2026/12/02
+// Revision 3 2026/12/04
 //
 //
 // Concept of a character set. This concept is used to define the structure
 // and properties of a character set, including its metadata, dependencies,
-// identifier schema, merge policy, defaults, validation rules, logical groups,
-// and entries.
+// identifier schema, merge policy, defaults, value ranges, validation rules,
+// logical groups, and entries.
 //
 //
 // =============================================================================
@@ -21,6 +21,7 @@
 // - One or more identifier schemas for parsing raw identifiers.
 // - Declarative merge policy for defaults and overrides.
 // - Dependency declarations on other sets.
+// - Automatic assignment of values from code point ranges.
 // - Validation rules applied at load time.
 // - Logical grouping independent of UI display groups.
 //
@@ -62,8 +63,8 @@ CharacterSet(
 		// The namespace is used in localization, e.g. namespace-entry-name
 		// → germanic-rune-...-ansuz. It does not have to participate in
 		// name generation: whether it appears in a title is decided by the
-		// Fluent pattern. If the pattern does not reference { $namespace }
-		// or an equivalent construct, the namespace key is not requested.
+		// Fluent pattern. If the pattern does not reference NAMESPACE (the
+		// adjective form of the namespace), the namespace key is not requested.
 		// Therefore a localization key for the namespace is required only
 		// for the cases that explicitly use it.
 		namespace?: (
@@ -96,55 +97,6 @@ CharacterSet(
 			trigger: Key,
 			...
 		)
-	),
-
-	// -------------------------------------------------------------------------
-	// Domain
-	// -------------------------------------------------------------------------
-	domain?: (
-		// Unique identifier of the domain.
-		// If omitted, the domain is inferred from the set’s namespace.
-		id?: "germanic_runes",
-
-		// If register is true, the domain is registered in the global domain
-		// registry. If register is false, the domain is not registered.
-		register?: true,
-
-		// Icon for the domain, used in the UI. If omitted, a default icon is used.
-		// If the domain is registered, the icon is also registered in the global
-		// icon registry.
-		//
-		// Available values:
-		// - Builtin("<name of built-in icon>"): use a built-in icon. See the list
-		//   of built-in icons in the documentation.
-		// - File("<path to icon file>"): use a custom icon from a file.
-		// - None: no icon is used.
-		//
-		// Examples:
-		// - Builtin("domain.germanic-runes"): use the built-in icon.
-		// - File("icons/germanic_runes.svg"): use a custom icon from a file.
-		// If File(...) is used by an extension, the file path is relative to the
-		// extension’s root directory. The file must be a valid SVG file:
-		//   “<extension-name>/assets/graphics/icons/germanic_runes.svg”
-		logo?: Builtin("domain.germanic-runes"),
-
-		// If the current character set is a continuation of another character
-		// set, reference another set’s domain here to include the current set
-		// into that domain.
-		descendant_of?: "germanic_runes",
-
-		// Text shown in the domain preview field of the selector.
-		preview?: "ᚷᛖᚱᛗᚨᚾᚱᛒᚢ ᚱᚢᛒᛖᚾᚾ",
-
-		// Target layout category of the domain (latin, cyrillic, hellenic).
-		// Avoids conflicts and allows several domains to be activated at the
-		// same time when each of them lives on its own target layout.
-		target_layout_category?: "latin",
-
-		// Localization key for the current domain.
-		// If omitted, the namespace is used as the key.
-		// germanic → germanic-label
-		label_key?: "germanic",
 	),
 
 	// -------------------------------------------------------------------------
@@ -296,8 +248,8 @@ CharacterSet(
 	// entry's custom field); it does not decide whether the entry may
 	// override anything.
 	//
-	// In every strategy below, the value of the entry wins over the default
-	// where both are present.
+	// Where a strategy has to choose one of two values, the value of the entry
+	// wins over the default.
 	//
 	merge_policy: (
 		// Collections are set-unioned, preserving first-seen order.
@@ -333,8 +285,9 @@ CharacterSet(
 		// MergeByModeKind:
 		//     Defaults and entry are merged per mode. A mode is identified
 		//     by its kind and its identifier: Default, Compose,
-		//     Domain("ipa"), IME("vietnamese"). Within the same mode the
-		//     lists of Bind / InputSequence are merged by their `id`; on a
+		//     Domain("ipa"), Variation("math_bold"), IME("vietnamese").
+		//     Within the same mode the lists of Bind / InputSequence are merged
+		//     by their `id`; on a
 		//     repeated `id` the entry wins. Modes present only on one side
 		//     are kept.
 		//
@@ -377,6 +330,14 @@ CharacterSet(
 			"historical_scripts",
 		],
 
+		// Example only: a set may fix an option for all of its entries, for
+		// instance preserve the values of a set of characters that normalization
+		// would replace with other characters (compatibility ideographs, the
+		// ohm and angstrom signs).
+		options?: (
+			normalization?: Preserve,
+		),
+
 		ui?: (
 			style?: (
 				font_family?: "Noto Sans Runic",
@@ -409,6 +370,41 @@ CharacterSet(
 	),
 
 	// -------------------------------------------------------------------------
+	// Value ranges
+	// -------------------------------------------------------------------------
+	//
+	// Code point ranges that assign `value` automatically to the entries that
+	// do not declare one. Writing the field is what enables the feature; there
+	// is no separate switch. Without it, `value` is required in every entry.
+	//
+	// Each range is a (start, end) pair, both ends inclusive. The ranges are
+	// used in the listed order, and the code points of each range in ascending
+	// order. Several ranges let one set cover blocks of characters separated by
+	// gaps of any size without writing a single `value`.
+	//
+	// The entries are processed in declaration order with one position in the
+	// ranges:
+	//   - an entry without `value` receives the code point at the current
+	//     position, and the position moves to the next code point;
+	//   - an entry with an explicit `value` does not move the position: the next
+	//     entry without `value` receives the code point that this entry would
+	//     have received.
+	//
+	// Example for ranges [(0x16A0, 0x16FF)] and three entries A (no value),
+	// B (value: Cp(0x16D7)), C (no value):
+	//     A → 0x16A0,  B → 0x16D7 (as written),  C → 0x16A1
+	//
+	// The ranges only assign values. They do not restrict the explicit `value`
+	// of an entry, and an assigned code point is not checked here (see
+	// `validation.check_unassigned_codepoints`). A collision of an assigned
+	// value with an explicit one is reported by `validation.check_duplicate_values`.
+	//
+	// Useful for contiguous script blocks (e.g. runic, ogham) where declaration
+	// order matches code point order.
+	//
+	value_ranges?: [(0x16A0, 0x16FF)],
+
+	// -------------------------------------------------------------------------
 	// Validation
 	// -------------------------------------------------------------------------
 	//
@@ -419,8 +415,11 @@ CharacterSet(
 	//   - two entries with the same normalized identifier;
 	//   - cycles in `relations`;
 	//   - two entries with the same NamesakeOf (target, kind);
-	//   - “!” on a Required identifier segment, or fewer identifier parts
-	//     than Required segments.
+	//   - “!” on a Required identifier segment, or fewer identifier parts than
+	//     Required segments;
+	//   - an entry without `value` in a set that declares no `value_ranges`;
+	//   - `value_ranges` that run out before every entry without `value` has
+	//     received a code point.
 	//
 	// All the rules below use one severity scale:
 	//   Strict: reject the set.
@@ -436,69 +435,45 @@ CharacterSet(
 		// How to handle unresolved RefTxt references.
 		resolve_refs?: Strict,
 
-		// If set, every entry whose `value` is Cp must fall within one of
-		// these codepoint ranges (inclusive). Entries with Seq, RawTxt or
-		// RefTxt values are not checked.
-		// Useful for script-specific sets. A set whose block is split by gaps
-		// lists several ranges.
-		value_ranges?: [(0x16A0, 0x16FF)],
-
-		// If true, entries that omit `value` automatically receive the
-		// codepoint at their position within `value_ranges`.
-		//
-		// The n-th entry without an explicit `value` (counting only such
-		// entries, in declaration order) receives the n-th codepoint of
-		// `value_ranges`, taking the ranges in the listed order and the
-		// codepoints of each range in ascending order.
-		//
-		// Requires `value_ranges` to be set. If `value_ranges` is absent or
-		// the ranges run out, the set fails validation.
-		//
-		// Useful for contiguous script blocks (e.g. runic, ogham) where
-		// declaration order matches codepoint order and repeating `value`
-		// on every entry is redundant.
-		//
-		// Explicit `value` on an entry always takes precedence and does not
-		// advance the implicit counter.
-		//
-		// Note: this option generates values rather than checks them; it is
-		// kept here because it depends on `value_ranges`.
-		//
-		implicit_value_from_range?: false,
-
 		// Two entries of the set with the same (type, target, kind) in
-		// VariationOf, DerivedFrom or ComposedFrom relations claim to be the
-		// same thing (for example, two different “math_bold” variations of
-		// the same letter).
-		// NamesakeOf is covered by the invariants above. Name and alias
-		// collisions belong to the localization generator, not to this rule.
+		// VariationOf, DerivedFrom or ComposedFrom relations claim to be the same
+		// thing (for example, two different “math_bold” variations of the same
+		// letter).
+		// NamesakeOf is covered by the invariants above. Name and alias collisions
+		// belong to the localization generator, not to this rule.
 		check_relation_collisions?: Strict,
 
 		// How to handle input bindings that conflict within this set.
-		// A conflict is the same mode, trigger, modifiers and state in two
-		// Bind items, or an identical `sequence` in two InputSequence items
-		// of the same mode. A sequence that is a prefix of another one is not
-		// a conflict.
+		// A conflict is the same mode (kind and identifier), trigger, modifiers
+		// and state in two Bind items, or an identical `sequence` in two
+		// InputSequence items of the same mode. A sequence that is a prefix of
+		// another one is not a conflict.
 		// Conflicts across sets are handled by the global input resolver.
 		check_input_conflicts?: Warn,
 
-		// Every DisplayGroup must refer to an existing `target` and, if
-		// `group` is given, to a group declared for that target in
-		// `ui.targets[].groups`. The tab must be provided by
-		// `requires.ui_groups` or declared by this set.
+		// Every DisplayGroup must refer to a tab, a `target` and, if `group` is
+		// given, a group of that target that exist: declared in this set’s
+		// `ui.targets` or provided by `requires.ui_groups`.
 		check_display_groups?: Strict,
 
-		// Every value (Cp, Seq, and the resolved RefTxt) must form exactly
-		// one grapheme cluster unless the entry sets
-		// `options.allow_multi_grapheme`. RawTxt is not checked.
+		// Every value (Cp, Seq, and the resolved RefTxt) must form exactly one
+		// grapheme cluster unless the entry sets `options.allow_multi_grapheme`.
+		// RawTxt is not checked.
 		check_graphemes?: Strict,
 
-		// Code points of a value that are unassigned according to ICU.
+		// Code points of a value that are unassigned according to ICU, including
+		// code points assigned from `value_ranges`.
 		check_unassigned_codepoints?: Warn,
 
+		// An entry whose normalization (see `options.normalization`) replaces its
+		// single code point with a different one, for example U+212B ANGSTROM SIGN
+		// → U+00C5 under the default Auto policy. Such an entry must be marked
+		// Preserve. Entries that are already Preserve are not reported.
+		check_normalization_changes?: Warn,
+
 		// Two entries of the set whose values are equal after normalization
-		// (see `options.normalization`; an entry with Preserve is compared
-		// as written). Conflicts across sets are not checked here.
+		// (see `options.normalization`; an entry with Preserve is compared as
+		// written). Conflicts across sets are not checked here.
 		check_duplicate_values?: Warn,
 	),
 
@@ -512,6 +487,23 @@ CharacterSet(
 	// Accepted item types are defined by the entry schema. The examples below
 	// illustrate representative forms and are not an exhaustive list.
 	//
+	// Order of the entries in lists:
+	//
+	// Manual:
+	//     The order of the `entries` array.
+	//
+	// Alphabetical:
+	//     By the localized title of the entry in the active interface locale,
+	//     using ICU collation for that locale. It is evaluated when the list is
+	//     displayed, not at load time.
+	//
+	// ByIdSchema:
+	//     By the values of the identifier segments, in the order of the
+	//     segments of the entry’s schema.
+	//
+	// ByCodepoint:
+	//     By the code points of the entry’s value.
+	//
 	display_order?: Manual, // Manual | Alphabetical | ByIdSchema | ByCodepoint
 
 	entries: [
@@ -522,7 +514,7 @@ CharacterSet(
 		// resolved from the set metadata and the selected identifier schema.
 		//
 		CharacterEntry(
-			id: "rune-elder_futhark-mannaz",
+			id: RegistryStrID("rune-elder_futhark-mannaz"),
 			value: Cp(0x16D7),
 
 			// `group` is a custom field declared in `fields` above. It is
@@ -561,11 +553,8 @@ CharacterSet(
 		// A phantom entry that exposes an existing character in a different
 		// input context. `overrides` uses the same merge policy as `defaults`.
 		//
-		// `overrides.input` must contain at least one Mode when
-		// `validation.require_phantom_input` is true.
-		//
 		PhantomEntry(
-			id: "ipa:n-sym-dental_click",
+			id: RegistryStrID("ipa:n-sym-dental_click"),
 			of: "punctuation:n-sym-vertical_bar",
 			merge?: Replace, // Replace | DeepMerge
 			overrides: (

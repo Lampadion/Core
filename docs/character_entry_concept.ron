@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
 // SPDX-License-Identifier: MPL-2.0
 //
-// Revision 4 2026/12/02
+// Revision 4 2026/12/04
 //
 //
 // Concept of a character entry in a character set. This concept is used to define
@@ -25,11 +25,11 @@
 // explicitly stored in CharacterEntry.
 //
 // All structured facts about a character — what it is a variation of, what it is
-// derived from, what it is composed of, and what it is equivalent or related
-// to — are expressed through `relations`, not through per-entry metadata
-// fields. The raw identifier is parsed into named segments (for example case
-// and type) that tell what kind of character the entry is. Locale patterns and
-// the GUI use the identifier segments and `relations` together.
+// derived from, what it is composed of, what it is equivalent or related
+// to, and which other characters share its name — are expressed through `relations`,
+// not through per-entry metadata fields. The raw identifier is parsed into named
+// segments (for example case and type) that tell what kind of character the entry is.
+// Locale patterns and the GUI use the identifier segments and `relations` together.
 //
 // =============================================================================
 // CharacterEntry
@@ -161,6 +161,10 @@ CharacterEntry(
 	// The character value defines the actual content represented by this
 	// entry. Depending on its nature, it can be expressed as a single code
 	// point, a sequence of code points, raw text, or text containing references.
+	//
+	// The field is required. The only exception is a set that declares
+	// `value_ranges` (see CharacterSet): there an entry may omit `value`, and
+	// the value is assigned from the ranges.
 	//
 	// Supported value types:
 	//
@@ -378,7 +382,13 @@ CharacterEntry(
 	// Domain:
 	//     An activable input mode associated with a particular input domain.
 	//     Formerly known as “Alternative Modes” of “Scripter” in the
-	//     DSK KeyPad Project.
+	//     DSL KeyPad project.
+	//
+	// Variation:
+	//     An activable input mode associated with a variation form (the `kind`
+	//     of VariationOf relations, for example “math_bold”). Formerly known
+	//     as the “Glyph Variations” mode of “Scripter” in the DSL KeyPad
+	//     project.
 	//
 	// IME:
 	//     An activable input mode associated with a particular input method
@@ -474,9 +484,6 @@ CharacterEntry(
 		//
 		// Defines bindings available when a specific input domain is active.
 		//
-		// Example:
-		// Domain::"germanic-runes"
-		//
 		Mode(
 			Domain("domain_identifier"), (
 				list: [
@@ -491,14 +498,45 @@ CharacterEntry(
 		),
 
 		// ---------------------------------------------------------------------
+		// Variation input mode
+		// ---------------------------------------------------------------------
+		//
+		// Defines bindings available when a specific variation form is active.
+		// The identifier is the variation kind, the same string that is used as
+		// `kind` in VariationOf relations.
+		//
+		// Typically the entry is a variation of another entry: with the
+		// “math_bold” form active, the key that produces the letter “A” produces
+		// its mathematical bold variation instead. The binding is written on the
+		// variation entry itself. The bindings have the same structure as in
+		// Domain mode.
+		//
+		// Not decided yet: whether the loader derives the bindings of this mode
+		// from VariationOf relations and the Default bindings of the target, so
+		// that they do not have to be written by hand.
+		//
+		Mode(
+			Variation("math_bold"), (
+				list: [
+					Bind(
+						id: "bind_identifier",
+						trigger: Key(Latin("A")),
+						modifiers?: [ModifierIdentifier],
+						state?: [StateIdentifier],
+					),
+				]
+			)
+		),
+
+		// ---------------------------------------------------------------------
 		// IME input mode
 		// ---------------------------------------------------------------------
 		//
 		// Defines bindings and input sequences associated with a specific IME.
 		//
 		// Examples:
-		// IME::Vietnamese
-		// IME::HanyuPinyin
+		// IME("vietnamese")
+		// IME("hanyu_pinyin")
 		//
 		// A character can be assigned either a regular key binding or a
 		// textual input sequence, depending on whether it can be produced
@@ -528,7 +566,7 @@ CharacterEntry(
 						// Example:
 						//
 						// trigger: InputSequence(
-						//     id: "ime:sequence_identifier",
+						//     id: "sequence_identifier",
 						//     case: None,
 						//     sequence: RawTxt("abc"),
 						//     display_sequence?: RawTxt("abc"),
@@ -564,7 +602,7 @@ CharacterEntry(
 
 				list: [
 					InputSequence(
-						id: "compose:sequence_identifier",
+						id: "sequence_identifier",
 
 						// Defines how the case of the input sequences is adjusted
 						// to match the case of the source CharacterEntry.
@@ -616,8 +654,8 @@ CharacterEntry(
 	// Relations connect this entry to other character entries, or to identifiers
 	// of characters that do not exist as entries. They are the single source of
 	// structural facts about a character: what it is a variation of, what it is
-	// derived from, what it is composed of, and what it is equivalent or related
-	// to.
+	// derived from, what it is composed of, what it is equivalent or related
+	// to, and which other characters share its name.
 	//
 	// Localization (names, aliases, search tags) and the GUI (variations panel,
 	// “all derived forms”, “all characters with this mark”) use relations together
@@ -629,7 +667,8 @@ CharacterEntry(
 	// -------------------------------------------------------------------------
 	//
 	// type:
-	//     VariationOf, DerivedFrom, ComposedFrom, EquivalentTo, RelatedTo
+	//     VariationOf, DerivedFrom, ComposedFrom, EquivalentTo, RelatedTo,
+	//     NamesakeOf
 	//     (see “Relation types” below).
 	//
 	// target:
@@ -642,8 +681,9 @@ CharacterEntry(
 	// kind?:
 	//     Clarifies the relation. A string, or a list of strings. A single string
 	//     is shorthand for a one-element list. The meaning depends on the type.
-	//     The allowed values come from registries (variation kinds, qualifiers),
-	//     which can be extended by mods.
+	//     A kind is a free string: there is no list of allowed values, and the
+	//     loader does not check it against anything. How a kind turns into words
+	//     in a title is up to localization.
 	//
 	// exists?: true
 	//     false means that the target is only an identifier and is not required
@@ -672,11 +712,12 @@ CharacterEntry(
 	// VariationOf
 	//     The same abstract character in another Unicode presentation form:
 	//     mathematical alphabets, circled, fullwidth, modifier letter, subscript,
-	//     small capital and so on. kind is a single value from the variation
-	//     registry (math_bold, circled, fullwidth, modifier ...).
+	//     small capital and so on. kind is a single string naming the form
+	//     (math_bold, circled, fullwidth, modifier ...). The same string
+	//     identifies the input mode Variation("<kind>") (see “Input bindings”).
 	//     Replaces the legacy “alterations”. The fallback chains of the legacy
 	//     program (superscript → modifier, fraktur → blackletter, bold → heavy)
-	//     belong to the registry, not to entries.
+	//     are not stored in entries.
 	//     naming: Auto = Source (variation word + name of the target).
 	//
 	// DerivedFrom
@@ -733,9 +774,9 @@ CharacterEntry(
 	//     unnumbered base, it can be the target with exists: true.
 	//
 	//     kind is exactly one string: the number of this entry among the
-	//     namesakes. It does not come from a registry; NamesakeOf defines its
-	//     own meaning of kind. The number is a string, not an integer, so
-	//     that values like “2” and “2a” are allowed.
+	//     namesakes. NamesakeOf defines its own meaning of kind: a number, not
+	//     a qualifier or the name of a form. The number is a string, not an
+	//     integer, so that values like “2” and “2a” are allowed.
 	//
 	//     The number in the identifier (the part “2” in “silver-2”) is an
 	//     ordinary unknown field and needs no schema segment. The identifier is
@@ -751,20 +792,21 @@ CharacterEntry(
 	//     - two entries with the same target and the same kind are a load
 	//       error;
 	//     - the GUI and search group all entries with the same target;
-	//     - the number is not a qualifier, so an unknown identifier part such
-	//       as “2” is not turned into DerivedFrom (it is not registered as a
-	//       qualifier).
+	//     - unknown identifier parts, such as “2”, never produce relations by
+	//       themselves: NamesakeOf is always written explicitly.
 	//
 	// -------------------------------------------------------------------------
-	// Relations created from the raw identifier (proposed)
+	// Relations created from the raw identifier
 	// -------------------------------------------------------------------------
 	//
-	// The identifier parser creates relations itself, so the same fact is not
-	// entered twice:
+	// The identifier parser creates one kind of relation itself, so the same
+	// fact is not entered twice:
 	//     “+mark” parts       → ComposedFrom (base, then marks)
-	//     qualifier parts after the name → DerivedFrom with kind
-	//     (“latin:c-let-z-dzelo-reversed” → DerivedFrom, kind: ["reversed"])
-	// A trailing part is treated as a qualifier only if it is registered as one.
+	//
+	// Unknown identifier parts (for example “reversed” in
+	// “latin:c-let-z-dzelo-reversed”, or the number in “silver-2”) never create
+	// relations: there is no list of qualifiers that would tell them apart from
+	// any other part, so DerivedFrom and NamesakeOf are always written explicitly.
 	// Explicit relations are always allowed. An explicit relation with the same
 	// type and target replaces the automatic one.
 	//
@@ -860,7 +902,7 @@ CharacterEntry(
 		// The representation and handling of legends have not yet been defined.
 		has_legend?: false,
 
-		// Whether need suppress the repr declaration for this entry
+		// Whether to suppress the repr declaration for this entry
 		// Example: suppress_repr: [LaTeX]
 		suppress_repr?: [],
 
@@ -869,30 +911,39 @@ CharacterEntry(
 		//
 		// The author’s original value is always kept in the entry. The
 		// normalized form is what is used for comparison, search, reverse
-		// lookup and duplicate-value checks. The result depends on the
-		// version of the Unicode tables.
+		// lookup and duplicate-value checks: with the default policy, a
+		// character pasted as “á” finds an entry written as “a” + U+0301, and the
+		// two are reported as duplicates. The result depends on the version of
+		// the Unicode tables.
 		//
 		// Available values:
 		//
+		// Auto (default):
+		//     NFC is applied only where the result is a single code point.
+		//     Otherwise the value is kept exactly as written (for example,
+		//     “Ы” + U+0301 has no precomposed form, and “a” + U+0323 + U+0308 is
+		//     kept although NFC would turn it into U+1EA1 + U+0308).
+		//     A single Cp is replaced too if NFC maps it to a different single
+		//     code point; see Preserve.
+		//
 		// Preserve:
-		//     The value is used exactly as written. Required for characters
-		//     that normalization would replace with a different character
-		//     (for example, U+212B ANGSTROM SIGN → U+00C5 under NFC).
+		//     The value is used exactly as written. Required for characters that
+		//     normalization would replace with a different character (for example,
+		//     U+212B ANGSTROM SIGN → U+00C5, U+2126 OHM SIGN → U+03A9, U+212A
+		//     KELVIN SIGN → U+004B). The loader warns about such an entry unless
+		//     it is Preserve (see `validation.check_normalization_changes` in
+		//     CharacterSet).
 		//
 		// Nfc:
-		//     Compose: a base character with combining marks collapses into
-		//     a precomposed character where one exists.
+		//     The value is replaced with its NFC form, whatever the result:
+		//     marks are reordered and composed where precomposed forms exist,
+		//     and the result may still be several code points.
 		//
 		// Nfd:
-		//     Decompose: precomposed characters are split into a base
-		//     character and combining marks.
+		//     Decompose: precomposed characters are split into a base character
+		//     and combining marks, and the marks are put in canonical order.
 		//
-		// Auto:
-		//     NFC where it collapses the sequence into a single character;
-		//     the sequence is kept as is where no precomposed form exists
-		//     (for example, “Ы” + U+0301).
-		//
-		normalization?: Preserve,
+		normalization?: Auto,
 
 		// Whether the value may form more than one grapheme cluster.
 		//
@@ -924,7 +975,7 @@ CharacterEntry(
 //
 
 PhantomEntry(
-	id: "...",
+	id: RegistryStrID("..."),
 	of: "character_entry_identifier",
 
 	// Properties that override the corresponding values inherited from

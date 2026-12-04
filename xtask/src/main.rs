@@ -7,6 +7,7 @@
 //!   web-dist  собрать веб-сайт
 //!   web-git   опубликовать веб-сайт в репозиторий GitHub Pages
 //!   help      справка
+//!   snapshot  записать дерево workspace в workspace-snapshot.txt
 
 mod cmd;
 mod git;
@@ -35,6 +36,7 @@ fn run() -> Res<()> {
 		Some("web-dev") => cmd::web::dev(args),
 		Some("web-dist") => cmd::web::dist(args),
 		Some("web-git") => cmd::web_git::run(args),
+		Some("snapshot") => cmd::snapshot::run(args),
 		Some("help" | "-h" | "--help") | None => {
 			help::print();
 			Ok(())

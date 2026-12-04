@@ -2,5 +2,6 @@
 
 pub mod dist;
 pub mod gui;
+pub mod snapshot;
 pub mod web;
 pub mod web_git;
