@@ -1,0 +1,11 @@
+DomainEntry(
+	id: "germanic_runes",
+
+	logo?: Builtin("domain.germanic-runes"),
+
+	preview?: "ᚷᛖᚱᛗᚨᚾᚱᛒᚢ ᚱᚢᛒᛖᚾᚾ",
+
+	target_layout_category?: "latin",
+
+	label_key?: "germanic",
+)

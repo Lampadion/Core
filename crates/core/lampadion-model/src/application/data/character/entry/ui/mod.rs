@@ -1,4 +1,6 @@
 // SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
 // SPDX-License-Identifier: MPL-2.0
 
-pub mod character_entry;
+mod display_groups;
+mod display_value;
+mod style;
