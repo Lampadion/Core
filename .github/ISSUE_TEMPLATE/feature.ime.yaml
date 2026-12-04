@@ -1,0 +1,66 @@
+
+name: "IME Feature"
+description: "Create an implementation task for an Input Method Engine feature."
+title: "〔IME Mode〕"
+labels: []
+assignees: []
+projects:
+  - "Lampadion/1"
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Define an implementation task for the Lampadion Input Method Engine.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Description
+      description: Describe the feature and its intended implementation.
+      placeholder: |
+        Implement support for ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: specifications
+    attributes:
+      label: Specifications
+      description: Describe relevant linguistic, orthographic, and input method specifications.
+      placeholder: |
+        - Orthography:
+        - Character inventory:
+        - Input conventions:
+        - Special rules:
+    validations:
+      required: false
+
+  - type: textarea
+    id: requirements
+    attributes:
+      label: Implementation Requirements
+      description: List the expected implementation details.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Provide linguistic documentation, specifications, and other relevant sources.
+      placeholder: |
+        - https://...
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional Notes
+      description: Any additional implementation considerations.
+    validations:
+      required: false
