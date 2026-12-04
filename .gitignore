@@ -20,6 +20,7 @@ Thumbs.db
 .gradle/
 build/
 !src/**/build/
+!docker/build/
 .gradletasknamecache
 
 !**/gradle/wrapper/gradle-wrapper.jar

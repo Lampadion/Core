@@ -475,7 +475,7 @@ CharacterEntry(
 		// Defines bindings available when a specific input domain is active.
 		//
 		// Example:
-		// Domain::GermanicRunes
+		// Domain::"germanic-runes"
 		//
 		Mode(
 			Domain("domain_identifier"), (
@@ -648,7 +648,7 @@ CharacterEntry(
 	// exists?: true
 	//     false means that the target is only an identifier and is not required
 	//     to exist as an entry (a virtual target).
-	//     Allowed for DerivedFrom, EquivalentTo and RelatedTo.
+	//     Allowed for DerivedFrom, EquivalentTo, RelatedTo and NamesakeOf.
 	//     VariationOf and ComposedFrom always require an existing target.
 	//     If exists is true and the target is missing, loading fails.
 	//     If exists is false and an entry with this id appears, the loader warns
@@ -721,6 +721,40 @@ CharacterEntry(
 	//     when it is used as an alias (for example, “obsolete”).
 	//     The target may be virtual. naming: Auto = Alias.
 	//
+	// NamesakeOf
+	//     Distinct characters that share one name and differ only by a number
+	//     (for example, several alchemical symbols for silver). None of them is
+	//     the main one and none is derived from another: the relation says
+	//     “this is the n-th character with this name”.
+	//
+	//     target is the shared name, written as an identifier without the
+	//     number. It is normally virtual (exists: false), and all namesakes
+	//     point to the same target. If one of the namesakes is meant to be the
+	//     unnumbered base, it can be the target with exists: true.
+	//
+	//     kind is exactly one string: the number of this entry among the
+	//     namesakes. It does not come from a registry; NamesakeOf defines its
+	//     own meaning of kind. The number is a string, not an integer, so
+	//     that values like “2” and “2a” are allowed.
+	//
+	//     The number in the identifier (the part “2” in “silver-2”) is an
+	//     ordinary unknown field and needs no schema segment. The identifier is
+	//     never parsed back, so the number used for names and grouping is the
+	//     kind of this relation.
+	//
+	//     naming: Auto = Source (name of the target + the number). Alias and
+	//     Ignore are allowed; Alias makes no sense for the number, so the
+	//     loader warns.
+	//
+	//     Rules:
+	//     - an entry has at most one NamesakeOf relation;
+	//     - two entries with the same target and the same kind are a load
+	//       error;
+	//     - the GUI and search group all entries with the same target;
+	//     - the number is not a qualifier, so an unknown identifier part such
+	//       as “2” is not turned into DerivedFrom (it is not registered as a
+	//       qualifier).
+	//
 	// -------------------------------------------------------------------------
 	// Relations created from the raw identifier (proposed)
 	// -------------------------------------------------------------------------
@@ -787,11 +821,15 @@ CharacterEntry(
 	//       Relation(type: RelatedTo, target: "astrological:n-sym-mutable_zodiacal_modality", exists: false),
 	//       Relation(type: RelatedTo, target: "alchemical:n-sym-element_water", kind: ["obsolete"]),
 	//
-	// Not covered by relations:
-	//     - upper/lower case pairs (ICU case mapping);
-	//     - copyNumber, secondName, legend (options and attributes of the entry);
-	//     - a reference whose source depends on a user setting
-	//       (legacy “Referencing_Rule_Latin”): postponed together with PhantomEntry.
+	// copyNumber (several symbols with the same name, differing by a number)
+	//     → NamesakeOf with the number as kind and a shared virtual target
+	//       alchemical:n-sym-silver-1
+	//       Relation(type: NamesakeOf, target: "alchemical:n-sym-silver", kind: "1", exists: false),
+	//       alchemical:n-sym-silver-2
+	//       Relation(type: NamesakeOf, target: "alchemical:n-sym-silver", kind: "2", exists: false),
+	//     Titles: “Alchemical symbol Silver 1”, “Alchemical symbol Silver 2”.
+	//     The number is also the unknown part of the identifier (unknown1);
+	//     no schema segment is needed for it.
 	//
 	relations?: [
 		Relation(
@@ -823,8 +861,47 @@ CharacterEntry(
 		has_legend?: false,
 
 		// Whether need suppress the repr declaration for this entry
-		// Example: supress_repr: [LaTeX]
-		suppress_repr?: []
+		// Example: suppress_repr: [LaTeX]
+		suppress_repr?: [],
+
+		// Unicode normalization policy applied to the entry’s value
+		// (Cp, Seq, RawTxt, and RefTxt after references are resolved).
+		//
+		// The author’s original value is always kept in the entry. The
+		// normalized form is what is used for comparison, search, reverse
+		// lookup and duplicate-value checks. The result depends on the
+		// version of the Unicode tables.
+		//
+		// Available values:
+		//
+		// Preserve:
+		//     The value is used exactly as written. Required for characters
+		//     that normalization would replace with a different character
+		//     (for example, U+212B ANGSTROM SIGN → U+00C5 under NFC).
+		//
+		// Nfc:
+		//     Compose: a base character with combining marks collapses into
+		//     a precomposed character where one exists.
+		//
+		// Nfd:
+		//     Decompose: precomposed characters are split into a base
+		//     character and combining marks.
+		//
+		// Auto:
+		//     NFC where it collapses the sequence into a single character;
+		//     the sequence is kept as is where no precomposed form exists
+		//     (for example, “Ы” + U+0301).
+		//
+		normalization?: Preserve,
+
+		// Whether the value may form more than one grapheme cluster.
+		//
+		// By default a value (Cp, Seq, and the resolved RefTxt) must form
+		// exactly one grapheme cluster, so an authoring mistake, such as an
+		// extra code point that starts a second cluster, is caught at load
+		// time. Set to true for entries that intentionally hold several
+		// clusters. RawTxt is not checked.
+		allow_multi_grapheme?: false,
 	),
 )
 

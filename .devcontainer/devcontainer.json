@@ -1,0 +1,39 @@
+
+{
+    "name": "Lampadion Linux Development",
+
+    "build": {
+        "dockerfile": "../docker/dev/linux.Dockerfile",
+        "context": ".."
+    },
+
+    "workspaceFolder": "/workspace",
+
+    "mounts": [
+        "source=lampadion-cargo-registry,target=/home/vscode/.cargo/registry,type=volume",
+        "source=lampadion-cargo-git,target=/home/vscode/.cargo/git,type=volume",
+        "source=lampadion-cargo-target,target=/cargo-target,type=volume"
+    ],
+
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "rust-lang.rust-analyzer",
+                "tamasfe.even-better-toml",
+                "serayuzgur.crates",
+                "vadimcn.vscode-lldb"
+            ],
+            "settings": {
+                "rust-analyzer.check.command": "clippy",
+                "editor.formatOnSave": true,
+                "files.eol": "\n"
+            }
+        }
+    },
+
+    "remoteUser": "vscode",
+
+    "updateRemoteUserUID": true,
+
+    "postCreateCommand": "rustc --version && cargo --version"
+}

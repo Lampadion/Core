@@ -1,0 +1,41 @@
+services:
+  linux-build:
+    profiles: ["build"]
+    build:
+      context: ..
+      dockerfile: docker/build/linux.Dockerfile
+      target: builder
+    volumes:
+      - ../dist/linux/bin:/out/bin
+
+  linux-runtime:
+    profiles: ["runtime"]
+    build:
+      context: ..
+      dockerfile: docker/build/linux.Dockerfile
+      target: runtime
+    volumes:
+      - ../dist/linux/bin:/usr/local/bin/lampadion-dist:ro
+    command: ["sleep", "infinity"]
+
+  linux-dev:
+    profiles: ["dev"]
+    build:
+      context: ..
+      dockerfile: docker/dev/linux.Dockerfile
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /workspace
+    volumes:
+      - ..:/workspace
+      - lampadion-cargo-registry:/home/vscode/.cargo/registry
+      - lampadion-cargo-git:/home/vscode/.cargo/git
+      - lampadion-cargo-target:/cargo-target
+    environment:
+      CARGO_HOME: /home/vscode/.cargo
+      CARGO_TARGET_DIR: /cargo-target
+      CARGO_TERM_COLOR: always
+
+volumes:
+  lampadion-cargo-registry:
+  lampadion-cargo-git:
+  lampadion-cargo-target:

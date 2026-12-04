@@ -1,0 +1,33 @@
+# Rust
+target/
+**/target/
+
+# Build artifacts
+dist/
+build/
+out/
+
+# Git
+.git/
+.github/
+
+# Editors
+.vscode/
+.idea/
+
+# Runtime data
+user/
+
+# Platform artifacts
+**/*.apk
+**/*.aab
+**/*.exe
+**/*.dll
+**/*.so
+**/*.dylib
+
+# Temporary files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

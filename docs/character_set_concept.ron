@@ -50,8 +50,7 @@ CharacterSet(
 	// Metadata
 	// -------------------------------------------------------------------------
 	metadata: (
-		// Unique identifier of the set. Must follow the form
-		// “character_set:<name>”. Validated at load time.
+		// Unique identifier of the set.
 		id: "germanic_runes",
 
 		// The namespace shared by entries in this set.
@@ -171,7 +170,7 @@ CharacterSet(
 				// Localization key for the target.
 				// If omitted, the target identifier is used as the key:
 				// <target-key>-label = ...
-				label_key?: "domain_germanic",
+				label_key?: "germanic",
 
 				// Logical groups the target is split into. In the UI they are
 				// rendered with an explicit separator.
@@ -183,8 +182,8 @@ CharacterSet(
 						// Localization key for the group.
 						// If omitted, the group identifier is used as the key:
 						// <target-key>-<group-key>-label = ...
-						// domain_germanic + elder_futhark
-						//     → domain-germanic-elder-futhark-label
+						// germanic + elder_futhark
+						//     → germanic-elder-futhark-label
 						label_key?: "elder_futhark",
 					),
 					Group(
@@ -265,17 +264,20 @@ CharacterSet(
 	// Segment names are free-form. They are used in two places:
 	// - to describe the shape of raw identifiers for the parser;
 	// - to expose variables to locale patterns, e.g. the pattern
-	//   “germanic-title-pattern = { CAPITALIZE(germanic) } { $type } { $alphabet } { $name }”
+	//   “germanic-pattern-title = { CAPITALIZE(germanic) } { $type } { $alphabet } { $name }”
 	//   receives $type, $alphabet, and $name from the entry’s raw identifier.
 	// A segment name that does not appear in any locale pattern is still
 	// parsed and validated, but is not requested during localization.
 	//
 	id_schema: CharacterIdSchema(
 		segments: [
-			Required("case"),         // c
-			Required("type"),         // let
-			Required("common_name"),  // t
-			Required("name"),         // thorn
+			// Required("case"),         // c
+			// Required("type"),         // let
+			// Required("common_name"),  // t
+			// Required("name"),         // thorn
+			Required("type"),
+			Optional("alphabet"),
+			Required("name"),
 		],
 	),
 
@@ -361,7 +363,7 @@ CharacterSet(
 
 		input?: [
 			Mode(
-				Domain(GermanicRunes), (
+				Domain("germanic_runes"), (
 					list: [
 						Bind(
 							id: Field("bind.id"),
@@ -465,7 +467,7 @@ CharacterSet(
 			//
 			//     input: [
 			//         Mode(
-			//             Domain(GermanicRunes), (
+			//             Domain("germanic_runes"), (
 			//                 list: [
 			//                     Bind(
 			//                         id: "ef_mannaz",
