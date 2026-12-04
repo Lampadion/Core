@@ -1,7 +1,7 @@
 name: "Concept Design"
 description: "Propose and specify an architectural, data, or subsystem concept for Lampadion."
 title: "〔Concept〕"
-type: Feature
+type: Task
 labels:
   - concept
 assignees: []
