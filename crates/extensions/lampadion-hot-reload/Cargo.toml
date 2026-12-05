@@ -26,5 +26,8 @@ publish.workspace = true
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 notify.workspace = true
 
+[target.'cfg(all(target_arch = "wasm32", debug_assertions))'.dependencies]
+gloo-net.workspace = true
+
 [lints]
 workspace = true

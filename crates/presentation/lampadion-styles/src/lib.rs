@@ -59,14 +59,45 @@ mod dev_runtime {
 	}
 }
 
+#[cfg(all(debug_assertions, target_arch = "wasm32"))]
+mod web_dev_runtime {
+	use lampadion_hot_reload::WebAssetStore;
+
+	static STYLES: WebAssetStore = WebAssetStore::new("http://127.0.0.1:41730/dev-styles");
+
+	pub fn resolve(rel_path: &'static str, embedded: &'static str) -> &'static str {
+		STYLES.get(rel_path, embedded)
+	}
+
+	pub async fn refresh(rel_path: &'static str) -> bool {
+		STYLES.refresh(rel_path).await
+	}
+
+	pub fn current_revision() -> u64 {
+		STYLES.current_revision()
+	}
+}
+
 #[cfg(all(debug_assertions, not(target_arch = "wasm32")))]
 pub use dev_runtime::current_revision;
 
+#[cfg(all(debug_assertions, target_arch = "wasm32"))]
+pub use web_dev_runtime::{current_revision, refresh};
+
 pub struct StyleSheet {
-	#[cfg(not(all(debug_assertions, not(target_arch = "wasm32"))))]
+	#[cfg(not(any(
+		all(debug_assertions, not(target_arch = "wasm32")),
+		all(debug_assertions, target_arch = "wasm32"),
+	)))]
 	css: &'static str,
+
 	#[cfg(all(debug_assertions, not(target_arch = "wasm32")))]
 	dev: dev_runtime::DevSheet,
+
+	#[cfg(all(debug_assertions, target_arch = "wasm32"))]
+	css: &'static str,
+	#[cfg(all(debug_assertions, target_arch = "wasm32"))]
+	dev_path: &'static str,
 	#[cfg(all(debug_assertions, target_arch = "wasm32"))]
 	dev_url: &'static str,
 }
@@ -74,13 +105,20 @@ pub struct StyleSheet {
 impl StyleSheet {
 	#[inline]
 	pub fn as_str(&self) -> &'static str {
-		#[cfg(not(all(debug_assertions, not(target_arch = "wasm32"))))]
+		#[cfg(not(any(
+			all(debug_assertions, not(target_arch = "wasm32")),
+			all(debug_assertions, target_arch = "wasm32"),
+		)))]
 		{
 			self.css
 		}
 		#[cfg(all(debug_assertions, not(target_arch = "wasm32")))]
 		{
 			self.dev.get()
+		}
+		#[cfg(all(debug_assertions, target_arch = "wasm32"))]
+		{
+			web_dev_runtime::resolve(self.dev_path, self.css)
 		}
 	}
 
@@ -130,7 +168,8 @@ macro_rules! scss {
 	($name:ident, $path:literal) => {
 		pub static $name: crate::StyleSheet = crate::StyleSheet {
 			css: include_str!(concat!(env!("OUT_DIR"), "/", $path, ".css")),
-			dev_url: concat!("/dev-styles/", $path, ".css"),
+			dev_path: concat!($path, ".css"),
+			dev_url: concat!("http://127.0.0.1:41730/dev-styles/", $path, ".css"),
 		};
 	};
 }

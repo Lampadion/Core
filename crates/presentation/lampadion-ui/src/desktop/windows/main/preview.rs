@@ -21,12 +21,12 @@ pub fn DesktopApplicationPreview(props: DesktopApplicationPreviewProps) -> Eleme
 	use_window_context();
 
 	rsx! {
-					ScopedStyle { sheet: &UI_MAIN }
+		ScopedStyle { sheet: &UI_MAIN }
 
-					article {
-									class: "desktop-application-preview desktop-application-preview--main-window",
-									"aria-label": "Предпросмотр окна Lampadion",
-									DesktopApplicationLayout {}
-					}
+		article {
+			class: "desktop-application-preview desktop-application-preview--main-window",
+			"aria-label": "Предпросмотр окна Lampadion",
+			DesktopApplicationLayout {}
+		}
 	}
 }

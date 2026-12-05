@@ -237,7 +237,8 @@
 │   │   │       ├── filter.rs
 │   │   │       ├── lib.rs
 │   │   │       ├── revision.rs
-│   │   │       └── watcher.rs
+│   │   │       ├── watcher.rs
+│   │   │       └── web.rs
 │   │   ├── lampadion-package/
 │   │   │   ├── Cargo.toml
 │   │   │   └── src/
@@ -489,7 +490,6 @@
 │       │   │   │   ├── bindings/
 │       │   │   │   │   └── .gitkeep
 │       │   │   │   ├── characters/
-│       │   │   │   │   ├── .gitkeep
 │       │   │   │   │   ├── annotations/
 │       │   │   │   │   │   ├── en-US.ron
 │       │   │   │   │   │   └── ru-RU.ron
@@ -510,7 +510,6 @@
 │       │   │   │   │       ├── additions.ron
 │       │   │   │   │       └── basic.ron
 │       │   │   │   ├── domains/
-│       │   │   │   │   ├── .gitkeep
 │       │   │   │   │   ├── aghwan.ron
 │       │   │   │   │   ├── ancient_north_arabian.ron
 │       │   │   │   │   ├── ancient_south_arabian.ron
@@ -552,7 +551,6 @@
 │       │   │   │   │   ├── yijing_taixuanjing.ron
 │       │   │   │   │   └── yiwen_nuosu_bburma.ron
 │       │   │   │   ├── ime/
-│       │   │   │   │   ├── .gitkeep
 │       │   │   │   │   ├── baeh_oe_tu.ron
 │       │   │   │   │   ├── bang_ua_ce.ron
 │       │   │   │   │   ├── guing_naing_lo_ma_ci.ron
@@ -568,7 +566,6 @@
 │       │   │   │   │       ├── dvorak_keyref.ron
 │       │   │   │   │       └── qwerty.ron
 │       │   │   │   └── variations/
-│       │   │   │       ├── .gitkeep
 │       │   │   │       ├── circled.ron
 │       │   │   │       ├── circled_double.ron
 │       │   │   │       ├── circled_negative.ron
@@ -727,14 +724,83 @@
 └── xtask/
     ├── Cargo.toml
     └── src/
+        ├── build/
+        │   ├── application/
+        │   │   ├── bundling/
+        │   │   │   └── mod.rs
+        │   │   ├── compilation/
+        │   │   │   ├── assets/
+        │   │   │   │   └── mod.rs
+        │   │   │   ├── data/
+        │   │   │   │   └── mod.rs
+        │   │   │   ├── mod.rs
+        │   │   │   └── styles/
+        │   │   │       └── mod.rs
+        │   │   ├── locale/
+        │   │   │   ├── generation/
+        │   │   │   │   └── mod.rs
+        │   │   │   └── mod.rs
+        │   │   ├── mod.rs
+        │   │   └── pipeline/
+        │   │       ├── content_embedding/
+        │   │       │   ├── data.rs
+        │   │       │   ├── locale.rs
+        │   │       │   └── mod.rs
+        │   │       ├── embedded_details/
+        │   │       │   ├── about.rs
+        │   │       │   ├── cyclonedx.rs
+        │   │       │   └── mod.rs
+        │   │       ├── executor.rs
+        │   │       └── mod.rs
+        │   ├── mod.rs
+        │   └── website/
+        │       ├── bundle.rs
+        │       ├── clean.rs
+        │       ├── licenses.rs
+        │       ├── mod.rs
+        │       └── paths.rs
         ├── cmd/
+        │   ├── build_website.rs
+        │   ├── develop_gui.rs
+        │   ├── develop_website.rs
         │   ├── dist.rs
         │   ├── gui.rs
         │   ├── mod.rs
+        │   ├── publish_website.rs
         │   ├── snapshot.rs
         │   ├── web.rs
         │   └── web_git.rs
+        ├── dev/
+        │   ├── application/
+        │   │   ├── gui/
+        │   │   │   ├── mod.rs
+        │   │   │   └── paths.rs
+        │   │   └── mod.rs
+        │   ├── mod.rs
+        │   └── website/
+        │       ├── locales.rs
+        │       ├── mod.rs
+        │       ├── paths.rs
+        │       ├── resources.rs
+        │       ├── scss.rs
+        │       ├── server.rs
+        │       └── watcher.rs
+        ├── git/
+        │   └── mod.rs
         ├── git.rs
         ├── help.rs
         ├── main.rs
+        ├── shared/
+        │   ├── mod.rs
+        │   └── website/
+        │       ├── mod.rs
+        │       └── paths.rs
+        ├── tasks/
+        │   ├── mod.rs
+        │   ├── publish_website.rs
+        │   └── snapshot.rs
+        ├── tree.rs
+        ├── util/
+        │   ├── mod.rs
+        │   └── time.rs
         └── util.rs

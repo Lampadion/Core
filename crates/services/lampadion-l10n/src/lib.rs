@@ -35,13 +35,13 @@ mod dev_runtime {
 
 	fn watcher() -> &'static DirWatcher {
 		WATCHER.get_or_init(|| {
-			let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("locales");
+			let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("locale");
 			DirWatcher::new(root, FileFilter::by_extensions(&["ftl"]))
 		})
 	}
 
 	fn load_all_from_disk() -> Arc<[EmbeddedLocale]> {
-		let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("locales");
+		let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("locale");
 		let mut map: BTreeMap<String, Vec<PathBuf>> = BTreeMap::new();
 
 		if let Ok(entries) = fs::read_dir(&root) {
@@ -106,14 +106,21 @@ mod dev_runtime {
 #[cfg(all(debug_assertions, target_arch = "wasm32"))]
 mod web_dev_runtime {
 	use std::collections::BTreeMap;
-	use std::sync::atomic::{AtomicU64, Ordering};
 	use std::sync::{OnceLock, RwLock};
+
+	use lampadion_hot_reload::Revision;
 
 	use super::{EmbeddedLocale, embedded};
 
-	static REVISION: AtomicU64 = AtomicU64::new(1);
+	const DEV_LOCALES_BASE: &str = "http://127.0.0.1:41730/dev-locales";
+
+	static REVISION: OnceLock<Revision> = OnceLock::new();
 	static LIVE_LOCALES: OnceLock<RwLock<Option<&'static [EmbeddedLocale]>>> = OnceLock::new();
 	static LAST_SNAPSHOT: OnceLock<RwLock<String>> = OnceLock::new();
+
+	fn revision() -> &'static Revision {
+		REVISION.get_or_init(Revision::new)
+	}
 
 	fn store() -> &'static RwLock<Option<&'static [EmbeddedLocale]>> {
 		LIVE_LOCALES.get_or_init(|| RwLock::new(None))
@@ -128,11 +135,12 @@ mod web_dev_runtime {
 	}
 
 	pub fn current_revision() -> u64 {
-		REVISION.load(Ordering::Acquire)
+		revision().current()
 	}
 
 	pub async fn poll_updates() -> bool {
-		let Ok(resp) = gloo_net::http::Request::get("/dev-locales/index.tsv").send().await else {
+		let index_url = format!("{DEV_LOCALES_BASE}/index.tsv");
+		let Ok(resp) = gloo_net::http::Request::get(&index_url).send().await else {
 			return false;
 		};
 		if !resp.ok() {
@@ -149,7 +157,7 @@ mod web_dev_runtime {
 			let Some((lang_id, rel_path)) = line.split_once('\t') else {
 				continue;
 			};
-			let url = format!("/dev-locales/{rel_path}");
+			let url = format!("{DEV_LOCALES_BASE}/{rel_path}");
 			let Ok(file_resp) = gloo_net::http::Request::get(&url).send().await else {
 				continue;
 			};
@@ -188,7 +196,7 @@ mod web_dev_runtime {
 
 		let leaked_slice: &'static [EmbeddedLocale] = Box::leak(result.into_boxed_slice());
 		*store().write().unwrap() = Some(leaked_slice);
-		REVISION.fetch_add(1, Ordering::Release);
+		revision().bump();
 		true
 	}
 }

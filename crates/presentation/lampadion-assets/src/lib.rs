@@ -73,42 +73,20 @@ pub use dev_runtime::current_revision;
 
 #[cfg(all(debug_assertions, target_arch = "wasm32"))]
 mod web_dev_runtime {
-	use std::collections::HashMap;
-	use std::sync::{OnceLock, RwLock};
+	use lampadion_hot_reload::WebAssetStore;
 
-	static LIVE_SVGS: OnceLock<RwLock<HashMap<&'static str, &'static str>>> = OnceLock::new();
-
-	fn store() -> &'static RwLock<HashMap<&'static str, &'static str>> {
-		LIVE_SVGS.get_or_init(|| RwLock::new(HashMap::new()))
-	}
+	static SVGS: WebAssetStore = WebAssetStore::new("http://127.0.0.1:41730/dev-icons");
 
 	pub fn resolve_svg(rel_path: &'static str, embedded: &'static str) -> &'static str {
-		store()
-			.read()
-			.ok()
-			.and_then(|map| map.get(rel_path).copied())
-			.unwrap_or(embedded)
+		SVGS.get(rel_path, embedded)
 	}
 
-	/// Обновляет конкретный SVG с `/dev-icons/<rel_path>` на dev-сервере.
 	pub async fn refresh_svg(rel_path: &'static str) -> bool {
-		let url = format!("/dev-icons/{rel_path}");
-		let Ok(resp) = gloo_net::http::Request::get(&url).send().await else {
-			return false;
-		};
-		if !resp.ok() {
-			return false;
-		}
-		let Ok(text) = resp.text().await else {
-			return false;
-		};
+		SVGS.refresh(rel_path).await
+	}
 
-		let mut map = store().write().unwrap();
-		if map.get(rel_path).copied() == Some(text.as_str()) {
-			return false;
-		}
-		map.insert(rel_path, Box::leak(text.into_boxed_str()));
-		true
+	pub fn current_revision() -> u64 {
+		SVGS.current_revision()
 	}
 }
 
@@ -116,4 +94,4 @@ mod web_dev_runtime {
 pub(crate) use web_dev_runtime::resolve_svg;
 
 #[cfg(all(debug_assertions, target_arch = "wasm32"))]
-pub use web_dev_runtime::refresh_svg;
+pub use web_dev_runtime::{current_revision, refresh_svg};

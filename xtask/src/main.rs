@@ -1,17 +1,14 @@
-//! Скрипты проекта Lampadion: `cargo xtask <команда>`.
-//!
-//! Команды (подробности в `cargo xtask help`):
-//!   dist      собрать workspace и разложить релиз в `dist/Lampadion`
-//!   gui-dev   запустить Dioxus CLI для разработки GUI
-//!   web-dev   запустить Dioxus CLI для разработки веб-сайта
-//!   web-dist  собрать веб-сайт
-//!   web-git   опубликовать веб-сайт в репозиторий GitHub Pages
-//!   help      справка
-//!   snapshot  записать дерево workspace в workspace-snapshot.txt
+// SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+// SPDX-License-Identifier: MPL-2.0
 
+mod build;
 mod cmd;
+mod dev;
 mod git;
 mod help;
+mod shared;
+mod tasks;
+mod tree;
 mod util;
 
 use std::{env, process::ExitCode};
@@ -22,7 +19,7 @@ fn main() -> ExitCode {
 	match run() {
 		Ok(()) => ExitCode::SUCCESS,
 		Err(e) => {
-			eprintln!("xtask: ошибка: {e}");
+			eprintln!("xtask: error: {e}");
 			ExitCode::FAILURE
 		}
 	}
@@ -31,16 +28,15 @@ fn main() -> ExitCode {
 fn run() -> Res<()> {
 	let mut args = env::args().skip(1);
 	match args.next().as_deref() {
-		Some("dist") => cmd::dist::run(args),
-		Some("gui-dev") => cmd::gui::run(args),
-		Some("web-dev") => cmd::web::dev(args),
-		Some("web-dist") => cmd::web::dist(args),
-		Some("web-git") => cmd::web_git::run(args),
+		Some("develop-gui") => cmd::develop_gui::run(args),
+		Some("develop-website") => cmd::develop_website::run(args),
+		Some("build-website") => cmd::build_website::run(args),
+		Some("publish-website") => cmd::publish_website::run(args),
 		Some("snapshot") => cmd::snapshot::run(args),
 		Some("help" | "-h" | "--help") | None => {
 			help::print();
 			Ok(())
 		}
-		Some(other) => Err(format!("неизвестная команда `{other}` (см. `cargo xtask help`)").into()),
+		Some(other) => Err(format!("unknown command `{other}` (see `cargo xtask help`)").into()),
 	}
 }

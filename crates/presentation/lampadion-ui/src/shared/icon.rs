@@ -26,23 +26,19 @@ pub fn Icon(icon: IconRef) -> Element {
 	#[cfg(all(debug_assertions, target_arch = "wasm32", feature = "website"))]
 	let _rev = {
 		let mut rev = use_signal(|| 0u64);
-		let id_for_poll = match &icon {
-			IconRef::Builtin(id) => Some(id.clone()),
+
+		let icon_for_memo = icon.clone();
+		let rel_path: Memo<Option<&'static str>> = use_memo(move || match &icon_for_memo {
+			IconRef::Builtin(id) => Some(Box::leak(format!("{}.svg", id.replace('.', "/")).into_boxed_str()) as &'static str),
 			IconRef::Extension { .. } => None,
-		};
+		});
 
-		use_future(move || {
-			let id = id_for_poll.clone();
-			async move {
-				let Some(id) = id else { return };
-				// Преобразуем ID вида "ui.controls.minimize" в относительный путь "ui/controls/minimize.svg"
-				let rel_path: &'static str = Box::leak(format!("{}.svg", id.replace('.', "/")).into_boxed_str());
-
-				loop {
-					gloo_timers::future::TimeoutFuture::new(300).await;
-					if lampadion_assets::refresh_svg(rel_path).await {
-						rev += 1;
-					}
+		use_future(move || async move {
+			let Some(path) = *rel_path.read() else { return };
+			loop {
+				gloo_timers::future::TimeoutFuture::new(300).await;
+				if lampadion_assets::refresh_svg(path).await {
+					rev += 1;
 				}
 			}
 		});

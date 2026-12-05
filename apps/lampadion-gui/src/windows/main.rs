@@ -76,9 +76,9 @@ pub fn Root() -> Element {
 	use_window_context();
 
 	rsx! {
-					ScopedStyle { sheet: &UI_RESET }
-					ScopedStyle { sheet: &WINDOW_MAIN }
-					ScopedStyle { sheet: &UI_MAIN }
-					DesktopApplicationLayout {}
+		ScopedStyle { sheet: &UI_RESET }
+		ScopedStyle { sheet: &WINDOW_MAIN }
+		ScopedStyle { sheet: &UI_MAIN }
+		DesktopApplicationLayout {}
 	}
 }

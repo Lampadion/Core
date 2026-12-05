@@ -25,10 +25,11 @@ publish.workspace = true
 lampadion-assets.workspace = true
 lampadion-model.workspace = true
 lampadion-styles.workspace = true
+lampadion-l10n.workspace = true
 dioxus.workspace = true
 dioxus-html-macro.workspace = true
 gloo-net = { workspace = true, optional = true }
-gloo-timers = { version = "0.3", features = ["futures"], optional = true }
+gloo-timers = { workspace = true, features = ["futures"], optional = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 tokio = { workspace = true, features = ["time"] }
