@@ -762,6 +762,7 @@
         │   ├── build_website.rs
         │   ├── develop_gui.rs
         │   ├── develop_website.rs
+        │   ├── dump_codebase.rs
         │   ├── mod.rs
         │   ├── publish_website.rs
         │   └── snapshot.rs
@@ -790,6 +791,7 @@
         │       ├── mod.rs
         │       └── paths.rs
         ├── tasks/
+        │   ├── dump_codebase.rs
         │   ├── mod.rs
         │   ├── publish_website.rs
         │   └── snapshot.rs

@@ -32,6 +32,7 @@ fn run() -> Res<()> {
 		Some("develop-website") => cmd::develop_website::run(args),
 		Some("build-website") => cmd::build_website::run(args),
 		Some("publish-website") => cmd::publish_website::run(args),
+		Some("dump-codebase") => cmd::dump_codebase::run(args),
 		Some("snapshot") => cmd::snapshot::run(args),
 		Some("help" | "-h" | "--help") | None => {
 			help::print();

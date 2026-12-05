@@ -80,3 +80,5 @@ apps/lampadion-website/public/dev-icons/
 *.jpeg
 *.ico
 *.icns
+
+*.dump.rs

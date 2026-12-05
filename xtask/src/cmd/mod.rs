@@ -4,5 +4,6 @@
 pub mod build_website;
 pub mod develop_gui;
 pub mod develop_website;
+pub mod dump_codebase;
 pub mod publish_website;
 pub mod snapshot;
