@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
 // SPDX-License-Identifier: MPL-2.0
 //
-// Revision 4 2026/12/04
+// Revision 4 2026/12/05
 //
 //
 // Concept of a character entry in a character set. This concept is used to define
@@ -247,7 +247,7 @@ CharacterEntry(
 	],
 
 	// -------------------------------------------------------------------------
-	// Collections and tags
+	// Collections
 	// -------------------------------------------------------------------------
 
 	collections?: ["collection_identifier", "collection_identifier"],
@@ -309,11 +309,6 @@ CharacterEntry(
 	//     An activable input mode associated with a particular input domain.
 	//     Formerly known as “Alternative Modes” of “Scripter” in the
 	//     DSL KeyPad project.
-	//
-	// Variation:
-	//     An activable input mode associated with a variation form (for
-	//     example “math_bold”). Formerly known as the “Glyph Variations” mode
-	//     of “Scripter” in the DSL KeyPad project.
 	//
 	// IME:
 	//     An activable input mode associated with a particular input method
@@ -415,27 +410,6 @@ CharacterEntry(
 					Bind(
 						id: "bind_identifier",
 						trigger: Key(Latin("B")),
-						modifiers?: [ModifierIdentifier],
-						state?: [StateIdentifier],
-					),
-				]
-			)
-		),
-
-		// ---------------------------------------------------------------------
-		// Variation input mode
-		// ---------------------------------------------------------------------
-		//
-		// Defines bindings available when a specific variation form is active.
-		// The identifier is the name of the variation form, for example
-		// “math_bold”. The bindings have the same structure as in Domain mode.
-		//
-		Mode(
-			Variation("math_bold"), (
-				list: [
-					Bind(
-						id: "bind_identifier",
-						trigger: Key(Latin("A")),
 						modifiers?: [ModifierIdentifier],
 						state?: [StateIdentifier],
 					),
@@ -632,6 +606,10 @@ CharacterEntry(
 	//     Replaces the legacy “alterations”. The fallback chains of the legacy
 	//     program (superscript → modifier, fraktur → blackletter, bold → heavy)
 	//     are not stored in entries.
+	//     Substituting a variation at input time (the active variation form
+	//     replaces a character with its variation) is not part of the entry: it
+	//     is performed by a mechanism of the input pipeline that reads these
+	//     relations.
 	//     naming: Auto = Source (variation word + name of the target).
 	//
 	// DerivedFrom

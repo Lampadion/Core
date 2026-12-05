@@ -24,7 +24,6 @@
 │   ├── MIT.txt
 │   ├── MPL-2.0.txt
 │   └── Unicode-3.0.txt
-├── Makefile
 ├── NOTICE
 ├── README.md
 ├── REUSE.toml
@@ -763,13 +762,9 @@
         │   ├── build_website.rs
         │   ├── develop_gui.rs
         │   ├── develop_website.rs
-        │   ├── dist.rs
-        │   ├── gui.rs
         │   ├── mod.rs
         │   ├── publish_website.rs
-        │   ├── snapshot.rs
-        │   ├── web.rs
-        │   └── web_git.rs
+        │   └── snapshot.rs
         ├── dev/
         │   ├── application/
         │   │   ├── gui/
@@ -787,7 +782,6 @@
         │       └── watcher.rs
         ├── git/
         │   └── mod.rs
-        ├── git.rs
         ├── help.rs
         ├── main.rs
         ├── shared/
@@ -800,7 +794,6 @@
         │   ├── publish_website.rs
         │   └── snapshot.rs
         ├── tree.rs
-        ├── util/
-        │   ├── mod.rs
-        │   └── time.rs
-        └── util.rs
+        └── util/
+            ├── mod.rs
+            └── time.rs

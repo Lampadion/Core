@@ -5,25 +5,23 @@
 
 # Character Entry Concept (Revision 4)
 
-This document describes the structure and properties of `CharacterEntry` and `PhantomEntry` within a `CharacterSet` in Lampadion (Revision 4, `2026/12/03`).
+This document describes the structure and properties of `CharacterEntry` and `PhantomEntry` within a `CharacterSet` in Lampadion (Revision 4, `2026/12/05`).
 
 ## General Conventions
 
 - **Optional fields:** Marking fields with `?` in prose or examples (such as `id_schema?`) is used solely for documentation purposes to indicate that a field is optional, and is not part of RON syntax. A field is optional when it has a default value (such as an empty string, `None`, `false`, `true`, or another predefined default).
 - **ICU as a source of Unicode facts:** Information already available from ICU does not need to be duplicated inside `CharacterEntry`.
-- **Identifier and `relations`:** At load time the identifier is brought to declarative form: named parts (for example `case` and `type`) tell what kind of character the entry is. Structural facts — what it is a variation of, what it is derived from, what it is composed of, and what it is equivalent or related to — are expressed through `relations` rather than per-entry metadata fields. Localization patterns and the GUI use both.
+- **Identifier and `relations`:** At load time the identifier is brought to declarative form: named parts (for example `case` and `type`) tell what kind of character the entry is. Structural facts — what it is a variation of, what it is derived from, what it is composed of, what it is equivalent or related to, and which other characters share its name — are expressed through `relations` rather than per-entry metadata fields. Localization patterns and the GUI use both.
 
 ## Structure of `CharacterEntry` and `PhantomEntry`
 
 ```ron
 CharacterEntry(
-	id: "...",
+	id: RegistryStrID("..."),
 	id_schema?: None,
 	value: ...,
 	repr?: [...],
 	collections?: [...],
-	tags?: [...],
-	titles?: [...],
 	ui?: (...),
 	input?: [...],
 	relations?: [...],
@@ -31,7 +29,7 @@ CharacterEntry(
 )
 
 PhantomEntry(
-	id: "...",
+	id: RegistryStrID("..."),
 	of: "...",
 	overrides: (...),
 )
@@ -51,7 +49,7 @@ At load time every entry is brought to declarative form according to its schema 
 
 ## Character Value (`value`)
 
-`value` defines the actual content produced by the entry. Supported forms include:
+`value` defines the actual content produced by the entry. The field is required. The only exception is a set that declares `value_ranges` (see the character set concept): there an entry may omit `value`, and it is assigned from the ranges. Supported forms include:
 
 - `Cp(0x0032)` — a single Unicode code point
 - `Chr(char)` — a single character, cast to `Cp(...)`
@@ -68,11 +66,9 @@ At load time every entry is brought to declarative form according to its schema 
 - `Typst` (`Typst`, with optional `packages`)
 - `MsWindowsAltCode` (`AltCode`, with `code_pages`)
 
-## Collections, Tags, Titles
+## Collections (`collections`)
 
-- **Collections (`collections`):** Lists of collection identifiers grouping entries logically
-- **Tags (`tags`):** Localized search/label entries per `locale` with `content` and optional `hidden` flag (`hidden` affects GUI presentation only; hidden tags remain part of the entry for other components)
-- **Titles (`titles`):** Localized names per `locale` with `content`, optional `kind` (`Default`, `Alternative`), and optional `hidden` flag
+A list of collection identifiers that group entries logically.
 
 ## User Interface (`ui`)
 
@@ -83,8 +79,8 @@ The `ui` block controls how an entry is rendered and grouped in the interface. I
 `input` groups bindings and sequences by `Mode(...)` according to input context:
 
 - `Mode(Default, ...)` — always-active bindings (formerly "Fast Keys" in DSL KeyPad)
-- `Mode(Domain("domain_identifier"), ...)` — bindings active for a specific input domain such as `Domain::GermanicRunes` (formerly "Alternative Modes" of "Scripter")
-- `Mode(IME("ime_identifier"), ...)` — bindings and text sequences for an IME-like mode such as `IME::Vietnamese` or `IME::HanyuPinyin` (formerly "TELEX/VNI-like input mode")
+- `Mode(Domain("domain_identifier"), ...)` — bindings active for a specific input domain, for example `Domain("germanic_runes")` (formerly "Alternative Modes" of "Scripter")
+- `Mode(IME("ime_identifier"), ...)` — bindings and text sequences for an IME-like mode, for example `IME("vietnamese")` or `IME("hanyu_pinyin")` (formerly "TELEX/VNI-like input mode")
 - `Mode(Compose, ...)` — composition sequences (formerly "Forge"), using `InputSequence` items rather than `Bind` items and supporting `force_suggest_at_end`
 
 ### Key Triggers, Modifiers, and States
@@ -105,25 +101,34 @@ In `Mode(Compose, ...)`, each `InputSequence` defines `id`, `case` (`Follow`, `P
 
 ### Relation Fields
 
-- `type` — one of `VariationOf`, `DerivedFrom`, `ComposedFrom`, `EquivalentTo`, or `RelatedTo`
+- `type` — one of `VariationOf`, `DerivedFrom`, `ComposedFrom`, `EquivalentTo`, `RelatedTo`, or `NamesakeOf`
 - `target` — target character identifier in raw or normalized form (normalized by the loader; non-existent targets can still be parsed by the identifier grammar for localization)
-- `kind` — optional string or list of strings clarifying the relation from registries extensible by mods
-- `exists` (default `true`) — whether the target must exist as an entry; `false` marks a virtual target and is allowed for `DerivedFrom`, `EquivalentTo`, and `RelatedTo`, whereas `VariationOf` and `ComposedFrom` always require an existing target
+- `kind` — optional string or list of strings clarifying the relation. A kind is a free string: there is no list of allowed values and the loader does not check it against anything. How a kind turns into words in a title is up to localization
+- `exists` (default `true`) — whether the target must exist as an entry; `false` marks a virtual target and is allowed for `DerivedFrom`, `EquivalentTo`, `RelatedTo`, and `NamesakeOf`, whereas `VariationOf` and `ComposedFrom` always require an existing target
 - `naming` (default `Auto`) — controls target participation in name generation (`Auto`, `Source`, `Alias`, or `Ignore`)
 
 ### Relation Types and Legacy Mappings
 
-- `VariationOf` — presentation variants (such as `math_bold`, `circled`, `fullwidth`, `modifier`, `subscript`, `small_capital`), replacing legacy "alterations" with `naming: Auto = Source`
+- `VariationOf` — presentation variants (such as `math_bold`, `circled`, `fullwidth`, `modifier`, `subscript`, `small_capital`), replacing legacy "alterations" with `naming: Auto = Source`. `kind` is a single string naming the form. Substituting a variation at input time (the active variation form replaces a character with its variation) is not part of the entry: it is performed by a mechanism of the input pipeline that reads these relations
 - `DerivedFrom` — shape-derived characters with an ordered list of `kind` qualifiers from innermost to outermost (rendered outermost-to-innermost in titles, such as `"reversed half H"`), using the nearest existing intermediate entry when one is present, with `naming: Auto = Source`
 - `ComposedFrom` — composite symbols using `kind: "base"` (single first element) followed by `"mark"` elements in application order, or `"part"` elements in order (allowing repeated parts) for compound symbols such as Yijing digrams, with `naming: Auto = Source`
 - `EquivalentTo` — equivalent entries across domains or scripts (including virtual targets), defaulting to `naming: Auto = Alias` (or `Source` to replace legacy `reference_locale`)
 - `RelatedTo` — loose semantic or historical associations (including virtual targets and optional qualifiers like `"obsolete"`), defaulting to `naming: Auto = Alias`
+- `NamesakeOf` — distinct characters that share one name and differ only by a number (for example, several alchemical symbols for silver); replaces legacy `copyNumber`. `target` is the shared name written without the number, normally virtual (`exists: false`), and all namesakes point to the same target; `kind` is exactly one string, the number of the entry among its namesakes (a string, so `"2"` and `"2a"` are both allowed), and is not a qualifier or the name of a form. `naming: Auto = Source` (name of the target plus the number). An entry has at most one `NamesakeOf` relation, two entries with the same `target` and `kind` are a load error, and the GUI and search group all entries with the same target
 
-The loader can also synthesize `ComposedFrom` (from `mark`) and `DerivedFrom` (from unknown parts registered as qualifiers) from the declarative identifier, with explicit relations of the same type and target taking precedence. `ComposedFrom` does not depend on `mark`: a composite character without marks (for example, a ligature) is declared with an explicit relation. Upper/lower case pairs (handled via ICU case mapping), `copyNumber`, `secondName`, `legend`, and user-setting-dependent references (`Referencing_Rule_Latin`) are outside `relations`.
+### Relations Produced from the Identifier
+
+The loader synthesizes `ComposedFrom` from `mark` of the declarative identifier (the base first, then the marks), with an explicit relation of the same type and target taking precedence. Unknown identifier parts (for example `reversed` in `latin:c-let-z-dzelo-reversed`, or the number in `silver-2`) never create relations by themselves: there is no list of qualifiers to tell them apart from other parts, so `DerivedFrom` and `NamesakeOf` are always written explicitly. `ComposedFrom` does not depend on `mark`: a composite character without marks (for example, a ligature) is declared with an explicit relation.
 
 ## Entry Options (`options`)
 
-`options` controls application-level handling for an entry via `count_in_total` (default `true`), `hidden` (default `false`), `has_legend` (default `false`; representation and handling are not yet defined), and `suppress_repr` (suppressing specified representation types such as `[LaTeX]`).
+`options` controls application-level handling for an entry:
+
+- `count_in_total` (default `true`) — whether the entry is included in character totals
+- `hidden` (default `false`) — hides the entry in the GUI; affects presentation only
+- `suppress_repr` — suppresses specified representation types such as `[LaTeX]`
+- `normalization` (default `Auto`) — Unicode normalization policy applied to the value. The author's original value is always kept; the normalized form is used for comparison, search, reverse lookup, and duplicate-value checks. `Auto` applies NFC only where the result is a single code point and otherwise keeps the value as written. `Preserve` keeps the value exactly as written and is required for characters that normalization would replace with another character (for example, U+212B ANGSTROM SIGN). `Nfc` always applies NFC, even if the result is several code points. `Nfd` decomposes
+- `allow_multi_grapheme` (default `false`) — by default a value (`Cp`, `Seq`, and the resolved `RefTxt`) must form exactly one grapheme cluster, and an unintended extra cluster is caught at load time; `true` allows entries that intentionally hold several clusters (`RawTxt` is not checked)
 
 ## Phantom Entries (`PhantomEntry`)
 

@@ -330,11 +330,9 @@ CharacterSet(
 		// MergeByModeKind:
 		//     Defaults and entry are merged per mode. A mode is identified
 		//     by its kind and its identifier: Default, Compose,
-		//     Domain("ipa"), Variation("math_bold"), IME("vietnamese").
-		//     Within the same mode the lists of Bind / InputSequence are merged
-		//     by their `id`; on a
-		//     repeated `id` the entry wins. Modes present only on one side
-		//     are kept.
+		//     Domain("ipa"), IME("vietnamese"). Within the same mode the lists of
+		//     Bind / InputSequence are merged by their `id`; on a repeated `id`
+		//     the entry wins. Modes present only on one side are kept.
 		//
 		// Replace is the safe default, since mixing default and domain modes
 		// can produce unexpected bindings.
@@ -343,14 +341,13 @@ CharacterSet(
 		// Entry options are merged field by field.
 		options?: DeepMerge,
 
-		// Not configurable: `repr`, `relations`, `tags` and `titles` are
-		// never inherited from `defaults`.
+		// Not configurable: `repr` and `relations` are never inherited from
+		// `defaults`.
 		//
 		// - repr: a Representation is tied to a concrete character value
 		//   and must be declared per entry.
 		// - relations: otherwise every entry in a set would inherit the same
 		//   relations.
-		// - tags, titles: they describe one specific character.
 	),
 
 	// -------------------------------------------------------------------------
