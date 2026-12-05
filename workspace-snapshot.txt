@@ -1,4 +1,4 @@
-2026/12/04
+2026/12/05
 ├── .browserslistrc
 ├── .cargo/
 │   └── config.toml
@@ -489,11 +489,78 @@
 │       │   │   │   ├── bindings/
 │       │   │   │   │   └── .gitkeep
 │       │   │   │   ├── characters/
-│       │   │   │   │   └── .gitkeep
+│       │   │   │   │   ├── .gitkeep
+│       │   │   │   │   ├── annotations/
+│       │   │   │   │   │   ├── en-US.ron
+│       │   │   │   │   │   └── ru-RU.ron
+│       │   │   │   │   ├── set.cyrillic/
+│       │   │   │   │   │   ├── accented.ron
+│       │   │   │   │   │   ├── additions.ron
+│       │   │   │   │   │   └── basic.ron
+│       │   │   │   │   ├── set.domain.germanic/
+│       │   │   │   │   │   └── basic.ron
+│       │   │   │   │   ├── set.domain.glagolitic/
+│       │   │   │   │   │   └── basic.ron
+│       │   │   │   │   ├── set.hellenic/
+│       │   │   │   │   │   ├── accented.ron
+│       │   │   │   │   │   ├── additions.ron
+│       │   │   │   │   │   └── basic.ron
+│       │   │   │   │   └── set.latin/
+│       │   │   │   │       ├── accented.ron
+│       │   │   │   │       ├── additions.ron
+│       │   │   │   │       └── basic.ron
 │       │   │   │   ├── domains/
-│       │   │   │   │   └── .gitkeep
+│       │   │   │   │   ├── .gitkeep
+│       │   │   │   │   ├── aghwan.ron
+│       │   │   │   │   ├── ancient_north_arabian.ron
+│       │   │   │   │   ├── ancient_south_arabian.ron
+│       │   │   │   │   ├── carian.ron
+│       │   │   │   │   ├── coptic.ron
+│       │   │   │   │   ├── cypriot_syllabary.ron
+│       │   │   │   │   ├── deseret.ron
+│       │   │   │   │   ├── elbasan.ron
+│       │   │   │   │   ├── farta_cismaaniya.ron
+│       │   │   │   │   ├── germanic.ron
+│       │   │   │   │   ├── glagolitic.ron
+│       │   │   │   │   ├── gothic.ron
+│       │   │   │   │   ├── hellenic.ron
+│       │   │   │   │   ├── imperial_aramaic.ron
+│       │   │   │   │   ├── ipa.ron
+│       │   │   │   │   ├── lycian.ron
+│       │   │   │   │   ├── lydian.ron
+│       │   │   │   │   ├── mandaic.ron
+│       │   │   │   │   ├── manichaean.ron
+│       │   │   │   │   ├── math.ron
+│       │   │   │   │   ├── meroitic.ron
+│       │   │   │   │   ├── nabataean.ron
+│       │   │   │   │   ├── old_hungarian.ron
+│       │   │   │   │   ├── old_italic.ron
+│       │   │   │   │   ├── old_permic.ron
+│       │   │   │   │   ├── old_persian.ron
+│       │   │   │   │   ├── old_turkic.ron
+│       │   │   │   │   ├── palmyrene.ron
+│       │   │   │   │   ├── parthian.ron
+│       │   │   │   │   ├── phoenician.ron
+│       │   │   │   │   ├── samaritan.ron
+│       │   │   │   │   ├── shavian.ron
+│       │   │   │   │   ├── sidetic.ron
+│       │   │   │   │   ├── sogdian.ron
+│       │   │   │   │   ├── tifinagh.ron
+│       │   │   │   │   ├── todhri.ron
+│       │   │   │   │   ├── ugaritic.ron
+│       │   │   │   │   ├── vithkuqi.ron
+│       │   │   │   │   ├── yijing_taixuanjing.ron
+│       │   │   │   │   └── yiwen_nuosu_bburma.ron
 │       │   │   │   ├── ime/
-│       │   │   │   │   └── .gitkeep
+│       │   │   │   │   ├── .gitkeep
+│       │   │   │   │   ├── baeh_oe_tu.ron
+│       │   │   │   │   ├── bang_ua_ce.ron
+│       │   │   │   │   ├── guing_naing_lo_ma_ci.ron
+│       │   │   │   │   ├── hanyu_pinyin.ron
+│       │   │   │   │   ├── peh_oe_ji.ron
+│       │   │   │   │   ├── phak_fa_su.ron
+│       │   │   │   │   ├── tieng_viet.ron
+│       │   │   │   │   └── toloi_jorai.ron
 │       │   │   │   ├── simulated_layout/
 │       │   │   │   │   ├── default.ron
 │       │   │   │   │   └── latin/
@@ -501,7 +568,36 @@
 │       │   │   │   │       ├── dvorak_keyref.ron
 │       │   │   │   │       └── qwerty.ron
 │       │   │   │   └── variations/
-│       │   │   │       └── .gitkeep
+│       │   │   │       ├── .gitkeep
+│       │   │   │       ├── circled.ron
+│       │   │   │       ├── circled_double.ron
+│       │   │   │       ├── circled_negative.ron
+│       │   │   │       ├── combining.ron
+│       │   │   │       ├── comma.ron
+│       │   │   │       ├── full_stop.ron
+│       │   │   │       ├── fullwidth.ron
+│       │   │   │       ├── math_bold.ron
+│       │   │   │       ├── math_double_struck.ron
+│       │   │   │       ├── math_double_struck_italic.ron
+│       │   │   │       ├── math_fraktur.ron
+│       │   │   │       ├── math_fraktur_bold.ron
+│       │   │   │       ├── math_italic.ron
+│       │   │   │       ├── math_italic_bold.ron
+│       │   │   │       ├── math_sans_serif.ron
+│       │   │   │       ├── math_sans_serif_bold.ron
+│       │   │   │       ├── math_sans_serif_italic.ron
+│       │   │   │       ├── math_sans_serif_italic_bold.ron
+│       │   │   │       ├── math_script.ron
+│       │   │   │       ├── math_script_bold.ron
+│       │   │   │       ├── parenthesized.ron
+│       │   │   │       ├── regional_indicators.ron
+│       │   │   │       ├── small_capital.ron
+│       │   │   │       ├── squared.ron
+│       │   │   │       ├── squared_negative.ron
+│       │   │   │       ├── subscript.ron
+│       │   │   │       ├── superscript.ron
+│       │   │   │       ├── tag.ron
+│       │   │   │       └── uncombined.ron
 │       │   │   └── website/
 │       │   │       ├── characters/
 │       │   │       │   └── .gitkeep
@@ -566,6 +662,7 @@
 │   └── dev/
 │       └── linux.Dockerfile
 ├── docs/
+│   ├── annotations_concept.ron
 │   ├── binding_entry_concept.ron
 │   ├── binding_set_concept.ron
 │   ├── character_entry_concept.ron
@@ -595,22 +692,28 @@
 │   │   └── Структура проекта.md
 │   ├── domain_entry_concept.ron
 │   ├── en-US/
-│   │   ├── character-entry-identifier-in-localization.md
-│   │   ├── character-entry.md
-│   │   ├── character-set.md
+│   │   ├── concepts/
+│   │   │   ├── character-entry-identifier-in-localization.md
+│   │   │   ├── character-entry.md
+│   │   │   ├── character-set.md
+│   │   │   └── locale.md
 │   │   ├── crates.md
-│   │   ├── locale.md
+│   │   ├── distribution/
+│   │   │   └── distribution-compliance.md
 │   │   ├── stack.md
 │   │   └── terms.md
 │   ├── ime_entry_concept.ron
 │   ├── locale_concept.ftl
 │   ├── ru-RU/
-│   │   ├── character-entry-identifier-in-localization.md
-│   │   ├── character-entry.md
-│   │   ├── character-set.md
+│   │   ├── concepts/
+│   │   │   ├── character-entry-identifier-in-localization.md
+│   │   │   ├── character-entry.md
+│   │   │   ├── character-set.md
+│   │   │   └── locale.md
 │   │   ├── crates.md
 │   │   ├── data-directories.md
-│   │   ├── locale.md
+│   │   ├── distribution/
+│   │   │   └── distribution-compliance.md
 │   │   ├── stack.md
 │   │   └── terms.md
 │   ├── simulated_layout_file_concept.ron

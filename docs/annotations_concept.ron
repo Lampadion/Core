@@ -1,0 +1,15 @@
+Annotations(
+	locale: "ru-RU",
+	entries: {
+		"alchemical:n_sym_orpiment": (
+			titles: [
+				Title(content: "Алхимический символ Аурипигмент", kind: Default),
+				Title(content: "Алхимический символ Трисульфид мышьяка", kind: Alternative),
+			],
+			tags: [
+				Tag(content: "жёлтый мышьяк"),
+				Tag(content: "сернистый мышьяк", hidden: true),
+			],
+		),
+	},
+)

@@ -39,7 +39,7 @@ lampadion-config = { path = "crates/core/lampadion-config" }
 lampadion-core = { path = "crates/core/lampadion-core" }
 lampadion-data = { path = "crates/services/lampadion-data" }
 lampadion-db = { path = "crates/services/lampadion-db" }
-lampadion-domains = { path = "crates/services/lampadion-domains" }
+lampadion-domains = { path = "crates/input/lampadion-domains" }
 lampadion-encoding = { path = "crates/core/lampadion-encoding" }
 lampadion-env = { path = "crates/integration/lampadion-env" }
 lampadion-expand = { path = "crates/services/lampadion-expand" }

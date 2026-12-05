@@ -252,80 +252,6 @@ CharacterEntry(
 
 	collections?: ["collection_identifier", "collection_identifier"],
 
-	// Tags are localized labels associated with an entry.
-	// Multiple tags may be defined for the same locale.
-	//
-	// The hidden flag affects GUI presentation only. Hidden tags remain part
-	// of the entry and can still be used by other application components.
-	//
-	tags?: [
-		Tag(
-			locale: "en-US",
-			content: "tag text",
-			hidden?: false
-		),
-		Tag(
-			locale: "en-US",
-			content: "tag text 2",
-			hidden?: true
-		),
-		Tag(
-			locale: "ru-RU",
-			content: "текст тега",
-			hidden?: false
-		),
-		Tag(
-			locale: "zh-CN",
-			content: "标签文本",
-			hidden?: false
-		),
-	],
-
-	// -------------------------------------------------------------------------
-	// Localized titles
-	// -------------------------------------------------------------------------
-	//
-	// Titles provide localized names and alternative textual representations
-	// of an entry.
-	//
-	// Multiple titles of different kinds may be defined for the same locale.
-	//
-	// The kind field determines how a title is used:
-	//
-	// - Default:
-	//   The primary title for the given locale.
-	//
-	// - Alternative:
-	//   An alternative title or name.
-	//
-	//
-	titles?: [
-		Title(
-			locale: "en-US",
-			content: "title text",
-			kind?: Default,
-			hidden?: false
-		),
-		Title(
-			locale: "en-US",
-			content: "another variation of title",
-			kind?: Alternative,
-			hidden?: false
-		),
-		Title(
-			locale: "ru-RU",
-			content: "текст заголовка",
-			kind?: Default,
-			hidden?: false
-		),
-		Title(
-			locale: "zh-CN",
-			content: "标题文本",
-			kind?: Default,
-			hidden?: false
-		),
-	],
-
 	// -------------------------------------------------------------------------
 	// User interface
 	// -------------------------------------------------------------------------
@@ -385,10 +311,9 @@ CharacterEntry(
 	//     DSL KeyPad project.
 	//
 	// Variation:
-	//     An activable input mode associated with a variation form (the `kind`
-	//     of VariationOf relations, for example “math_bold”). Formerly known
-	//     as the “Glyph Variations” mode of “Scripter” in the DSL KeyPad
-	//     project.
+	//     Defines bindings available when a specific variation form is active.
+	//     The identifier is the name of the variation form, for example
+	//     “math_bold”. The bindings have the same structure as in Domain mode.
 	//
 	// IME:
 	//     An activable input mode associated with a particular input method
@@ -713,8 +638,7 @@ CharacterEntry(
 	//     The same abstract character in another Unicode presentation form:
 	//     mathematical alphabets, circled, fullwidth, modifier letter, subscript,
 	//     small capital and so on. kind is a single string naming the form
-	//     (math_bold, circled, fullwidth, modifier ...). The same string
-	//     identifies the input mode Variation("<kind>") (see “Input bindings”).
+	//     (math_bold, circled, fullwidth, modifier ...).
 	//     Replaces the legacy “alterations”. The fallback chains of the legacy
 	//     program (superscript → modifier, fraktur → blackletter, bold → heavy)
 	//     are not stored in entries.
@@ -897,10 +821,6 @@ CharacterEntry(
 		// Whether this entry is hidden in the GUI.
 		// This setting affects GUI presentation only.
 		hidden?: false,
-
-		// Whether this entry has an associated legend.
-		// The representation and handling of legends have not yet been defined.
-		has_legend?: false,
 
 		// Whether to suppress the repr declaration for this entry
 		// Example: suppress_repr: [LaTeX]
