@@ -1,15 +1,238 @@
+// SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+// SPDX-License-Identifier: MPL-2.0
+//
+// Revision 1 2026/12/05
+//
+//
+// Concept of annotations. Annotations are the explicitly authored, localized
+// search and display data of character entries: additional names and search
+// tags. They are stored outside the entries, in separate data files, one file
+// per locale.
+//
+// =============================================================================
+// General conventions
+// =============================================================================
+//
+// Optional fields:
+// A field marked with “?” (e.g. kind?) is conceptually optional. This notation
+// is used for documentation purposes only and is not part of RON syntax.
+//
+// A field is considered optional when it has a default value, such as an empty
+// list, false, or another predefined value.
+//
+// Why annotations are not part of CharacterEntry:
+// An entry describes a character and does not depend on a language. Names and
+// tags depend on a language, and a new language must be addable by adding
+// files, without editing every entry. An extension can also add a language
+// for a set it does not own without overriding the entries of that set.
+//
+// Data available from other sources:
+// - Official Unicode names, categories, scripts and blocks come from ICU and
+//   are not stored here.
+// - Names and tags generated from Fluent patterns (see locale concept) are
+//   produced by the localization generator and are not written here. This file
+//   holds only what an author wrote by hand.
+//
+// What an entry gets from annotations:
+//
+// Titles:
+//     Names of the entry. There may be any number of them. A title can be
+//     shown in the lists of the GUI.
+//
+// Tags:
+//     Search words. A tag is never shown in place of a name.
+//
+// The difference between a title and a tag is the reason they are kept apart:
+// a title can replace the main name in a list, a tag cannot.
+//
+// =============================================================================
+// Files and location
+// =============================================================================
+//
+// One file holds the annotations of one locale. The file name is the locale
+// identifier (BCP 47), for example en-US.ron, ru-RU.ron.
+//
+//     data/application/characters/annotations/en-US.ron
+//     data/application/characters/annotations/ru-RU.ron
+//
+// Extensions use the same relative path inside their own `data/` directory
+// (`<extension-name>/data/characters/annotations/<locale>.ron`) and may add
+// annotations for entries of any set.
+//
+// Several files with the same locale (the base data and extensions) are
+// loaded together; the annotations of one entry from all of them are combined
+// without duplicates (see “Combining” below).
+//
+// Several locales can be loaded at the same time. Search works on all loaded
+// locales (at least the current one and English), see “Display and search”.
+//
+// =============================================================================
+// Annotations
+// =============================================================================
+
 Annotations(
+
+	// -------------------------------------------------------------------------
+	// Locale
+	// -------------------------------------------------------------------------
+	//
+	// BCP 47 identifier of the locale of this file. It must match the file
+	// name; a mismatch is a load error.
+	//
 	locale: "ru-RU",
+
+	// -------------------------------------------------------------------------
+	// Entries
+	// -------------------------------------------------------------------------
+	//
+	// A map from a character entry identifier to its annotations.
+	//
+	// The key is the full identifier of an entry. Both the raw form
+	// (“alchemical:n-sym-orpiment”) and the normalized form
+	// (“alchemical:n_sym_orpiment”) are accepted; the loader normalizes it,
+	// as it does for relation targets. The key is never parsed back.
+	//
+	// An entry may be absent from the map: it simply has no annotations. An
+	// entry key must appear in the map only once.
+	//
 	entries: {
 		"alchemical:n_sym_orpiment": (
-			titles: [
-				Title(content: "Алхимический символ Аурипигмент", kind: Default),
-				Title(content: "Алхимический символ Трисульфид мышьяка", kind: Alternative),
+
+			// -----------------------------------------------------------------
+			// Titles
+			// -----------------------------------------------------------------
+			//
+			// Names of the entry in the locale of the file.
+			//
+			// Title fields:
+			//
+			// content:
+			//     The text of the name. It must not be empty.
+			//
+			// kind?: Default
+			//     Default:
+			//         The primary title of the entry in this locale.
+			//     Alternative:
+			//         An additional name. Any number of alternative titles may
+			//         be given.
+			//
+			// hidden?: false
+			//     A hidden title is never shown in lists and panels, but it
+			//     remains available to search and to other components.
+			//
+			// An entry has at most one title of kind Default per locale.
+			// Giving more than one is a load error.
+			//
+			titles?: [
+				Title(
+					content: "Алхимический символ Аурипигмент",
+					kind?: Default,
+					hidden?: false,
+				),
+				Title(
+					content: "Алхимический символ Трисульфид мышьяка",
+					kind: Alternative,
+				),
 			],
-			tags: [
-				Tag(content: "жёлтый мышьяк"),
-				Tag(content: "сернистый мышьяк", hidden: true),
+
+			// -----------------------------------------------------------------
+			// Tags
+			// -----------------------------------------------------------------
+			//
+			// Search words of the entry in the locale of the file.
+			//
+			// Tag fields:
+			//
+			// content:
+			//     The text of the tag. It must not be empty.
+			//
+			// hidden?: false
+			//     The hidden flag affects GUI presentation only. A hidden tag
+			//     is not shown in the preview panel, but remains part of the
+			//     entry and is used by search and other components.
+			//
+			tags?: [
+				Tag(
+					content: "жёлтый мышьяк",
+					hidden?: false,
+				),
+				Tag(
+					content: "сернистый мышьяк",
+					hidden: true,
+				),
 			],
 		),
 	},
 )
+
+// =============================================================================
+// Display and search
+// =============================================================================
+//
+// A query is matched against all names of an entry: its titles of every kind
+// and its tags, in all loaded locales. The text of the query and of the names
+// is normalized for comparison through ICU (case, diacritics).
+//
+// The name shown in a list is chosen as follows:
+//
+// 1. If the query matches a title (Default or Alternative), the matched title
+//    is shown. For example, the query “трисульфид мышьяка” finds the entry
+//    whose primary title is “Алхимический символ Аурипигмент”, and the list
+//    shows “Алхимический символ Трисульфид мышьяка”.
+// 2. If the query matches only a tag, the primary title is shown. The matched
+//    tag is shown in the preview panel.
+// 3. If the query matches both the primary title and an alternative title
+//    equally well, the primary title wins.
+// 4. Without a query, the primary title is shown.
+//
+// Hidden titles are never shown (see Title.hidden) and take part in rule 1
+// only as matches, so the shown name falls back to the primary title.
+//
+// =============================================================================
+// Combining
+// =============================================================================
+//
+// Annotations of the same entry and locale may come from several files (the
+// base data and extensions). They are combined as follows:
+//
+// - titles and tags are concatenated in loading order, without duplicates
+//   (two items with equal content, kind and hidden are one);
+// - at most one title of kind Default remains per entry and locale after
+//   combining.
+//
+// Not decided yet: what happens when two files give a different Default title
+// for the same entry and locale (an extension overriding a base title).
+//
+// How annotations are combined with the names and tags generated from Fluent
+// patterns is defined together with the localization generator concept.
+//
+// =============================================================================
+// Validation
+// =============================================================================
+//
+// Load errors:
+//   - the `locale` of the file does not match its file name;
+//   - the same entry key twice in one file;
+//   - more than one title of kind Default for an entry in one file;
+//   - empty `content` of a title or a tag.
+//
+// Warnings:
+//   - a key that matches no loaded entry (for example, annotations of an
+//     extension that is not enabled);
+//   - duplicate titles or tags of one entry in one file (the duplicate is
+//     dropped).
+//
+// =============================================================================
+// Compiled form
+// =============================================================================
+//
+// The source format is RON. When data is compiled, the annotations of each
+// locale are converted into a binary `rkyv` file (one per locale), so that
+// only the locales in use are loaded, directly from the file.
+//
+// The compiled form is derived data: it is built from the source files and
+// from the output of the localization generator. It records the versions or
+// hashes of its inputs, so that a stale file is detected and rebuilt.
+//
+// Data of extensions that are added after the application is built is
+// processed at load time in the same way.

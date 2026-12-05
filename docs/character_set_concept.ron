@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
 // SPDX-License-Identifier: MPL-2.0
 //
-// Revision 3 2026/12/04
+// Revision 3 2026/12/05
 //
 //
 // Concept of a character set. This concept is used to define the structure
@@ -79,12 +79,56 @@ CharacterSet(
 		ui_order: 10,
 	),
 
-	// Typing of custom fields.
+	// -------------------------------------------------------------------------
+	// Custom fields
+	// -------------------------------------------------------------------------
 	//
 	// Custom fields are declared once per set and then referenced from
 	// `defaults` via `Field(...)` / `OptionalField(...)`. Each entry then
-	// supplies the concrete value at its root, and the value is forwarded
-	// to the place where the field is referenced.
+	// supplies the concrete value at its root, and the value is forwarded to
+	// the place where the field is referenced. A custom field only carries a
+	// value: there are no expressions or substitutions into strings.
+	//
+	// Types:
+	//     A field type is String, Bool, Integer, a list [T], a nested
+	//     structure ( name: T, ... ), or the name of any type of the entry
+	//     concept that can be written as a value (for example Key,
+	//     ModifierIdentifier, StateIdentifier). A type does not say whether the
+	//     field is optional: that is decided by the place where it is used
+	//     (Field or OptionalField).
+	//
+	// Paths:
+	//     `Field("bind.id")` follows declared structures through a dot. A path
+	//     that does not exist in `fields` is a load error of the set. List
+	//     elements cannot be addressed by index: a path to a list field
+	//     forwards the whole list.
+	//
+	// Required and optional values:
+	//     Field(path):
+	//         The value is required. If the entry does not supply it, the entry
+	//         fails to load; the error names the entry and the path.
+	//     OptionalField(path):
+	//         If the value is absent, the place it stands in is left out: a
+	//         structure field stays unset, a list element is dropped.
+	//
+	// Evaluation:
+	//     The Field and OptionalField items of a default are evaluated only if
+	//     that default takes part in the merge. If the value of the entry
+	//     replaces it (for example, the entry writes its own `input` under
+	//     `input: Replace`), they are not evaluated. An entry that needs no
+	//     bindings writes `input: []`. Fields are evaluated first, then
+	//     `merge_policy` is applied.
+	//
+	// Names:
+	//     A custom field name must not coincide with a native root field of
+	//     CharacterEntry or with another custom field. A root field of an entry
+	//     that is neither native nor declared here is a load error, so that a
+	//     typo is not silently ignored.
+	//
+	// A value is checked against the declared type at load time; a mismatch is
+	// a load error.
+	//
+	// `Field(...)` and `OptionalField(...)` are valid only in `defaults`.
 	//
 	// Example: `group: String` declares that entries may carry a `group`
 	// field of type `String`; `defaults` may then wire that value into a
@@ -95,8 +139,9 @@ CharacterSet(
 		bind: (
 			id: String,
 			trigger: Key,
-			...
-		)
+			modifiers: [ModifierIdentifier],
+			state: [StateIdentifier],
+		),
 	),
 
 	// -------------------------------------------------------------------------
@@ -320,9 +365,9 @@ CharacterSet(
 	// needs several bindings or several display groups simply writes
 	// `input` / `ui.display_groups` itself.
 	//
-	// The name written in `Field(...)` is the custom field declared in
-	// `fields` above. The entry supplies the value at its root, and the value
-	// is forwarded to the place where `Field(...)` is referenced.
+	// The name written in `Field(...)` is a custom field declared in `fields`
+	// above. The rules for custom fields (types, paths, required and optional
+	// values, evaluation) are described in “Custom fields”.
 	//
 	defaults: (
 		collections?: [
@@ -417,6 +462,11 @@ CharacterSet(
 	//   - two entries with the same NamesakeOf (target, kind);
 	//   - “!” on a Required identifier segment, or fewer identifier parts than
 	//     Required segments;
+	//   - custom fields: a `Field` / `OptionalField` path that does not exist in
+	//     `fields`, a custom field name that coincides with a native root field
+	//     or another custom field, a root field of an entry that is neither
+	//     native nor declared in `fields`, a value that does not match its
+	//     declared type, and a required `Field` without a value in the entry;
 	//   - an entry without `value` in a set that declares no `value_ranges`;
 	//   - `value_ranges` that run out before every entry without `value` has
 	//     received a code point.

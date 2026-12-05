@@ -311,9 +311,9 @@ CharacterEntry(
 	//     DSL KeyPad project.
 	//
 	// Variation:
-	//     Defines bindings available when a specific variation form is active.
-	//     The identifier is the name of the variation form, for example
-	//     “math_bold”. The bindings have the same structure as in Domain mode.
+	//     An activable input mode associated with a variation form (for
+	//     example “math_bold”). Formerly known as the “Glyph Variations” mode
+	//     of “Scripter” in the DSL KeyPad project.
 	//
 	// IME:
 	//     An activable input mode associated with a particular input method
@@ -427,18 +427,8 @@ CharacterEntry(
 		// ---------------------------------------------------------------------
 		//
 		// Defines bindings available when a specific variation form is active.
-		// The identifier is the variation kind, the same string that is used as
-		// `kind` in VariationOf relations.
-		//
-		// Typically the entry is a variation of another entry: with the
-		// “math_bold” form active, the key that produces the letter “A” produces
-		// its mathematical bold variation instead. The binding is written on the
-		// variation entry itself. The bindings have the same structure as in
-		// Domain mode.
-		//
-		// Not decided yet: whether the loader derives the bindings of this mode
-		// from VariationOf relations and the Default bindings of the target, so
-		// that they do not have to be written by hand.
+		// The identifier is the name of the variation form, for example
+		// “math_bold”. The bindings have the same structure as in Domain mode.
 		//
 		Mode(
 			Variation("math_bold"), (
