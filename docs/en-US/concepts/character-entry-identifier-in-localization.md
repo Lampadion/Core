@@ -57,7 +57,7 @@ flowchart LR
     NS["Namespace<br/>from metadata"]:::core
     SCH["Schema selection<br/>id_schema"]:::core
     DEC["Declarative form<br/>roles + marks + unknown"]:::data
-    REL["Auto relations<br/>ComposedFrom, DerivedFrom"]:::core
+    REL["Auto relations<br/>ComposedFrom"]:::core
     NORM["Normalization<br/>latin:c_lig_ae_acute"]:::data
     VARS["Pattern variables<br/>$case, $type, $name"]:::core
     KEY["Fluent key<br/>latin-c-lig-ae-acute"]:::io
@@ -235,18 +235,17 @@ It is an independent entry. The identifier does not express that it is a variati
 
 ## 7. Stage 5. Relations produced by the identifier
 
-A declarative identifier can **produce some relations itself**, so the same fact does not have to be written twice:
+A declarative identifier can **produce a relation itself**, so the same fact does not have to be written twice:
 
 | Part of the identifier | Produced relation |
 | --- | --- |
 | `mark` (`+mark` in a string) | `ComposedFrom`: the base first, then the marks in order of application |
-| unknown parts registered as qualifiers | `DerivedFrom` with `kind` (for example, `reversed`) |
 
 Rules:
 
-- an unknown part is treated as a qualifier only if it is registered as one;
+- unknown parts (for example `reversed` in `latin:c-let-z-dzelo-reversed`, or the number in `silver-2`) never create relations: there is no list of qualifiers to tell them apart from other parts, so `DerivedFrom` and `NamesakeOf` are always written explicitly;
 - an explicitly declared relation with the same type and target **replaces** the automatic one;
-- `VariationOf`, `EquivalentTo`, and `RelatedTo` are not produced from the identifier; only `relations` defines them;
+- `VariationOf`, `DerivedFrom`, `EquivalentTo`, `RelatedTo`, and `NamesakeOf` are not produced from the identifier; only `relations` defines them;
 - if an intermediate entry exists (for example, `a+breve` for `a+breve+acute`), it is used as the base;
 - `ComposedFrom` does not depend on `mark`: a composite character may contain no marks (for example, a ligature). Such a relation is declared explicitly in `relations`; only what follows from `mark` is produced from the identifier.
 
@@ -327,13 +326,13 @@ An entry without a namespace and an entry with one have different normalized ide
 | `NAMESPACE` | The adjectival form of the namespace for agreement with a noun (for example, via `-adj-sk`) |
 | `NAMESPACE-ENTRY-IDENTIFIER` with `.preview` and `.meaning` attributes | An override for an entry inside a specific namespace when a shared entry needs a different name there. `.preview` replaces the text from `NAMESPACE-pattern-preview`; `.meaning` explains the meaning (it is not a name) |
 
-Patterns receive the variables from stage 7. A title-derived tag (`*-pattern-tag`) is created only when `CharacterEntry.tags` has no explicit tags, and it does not replace explicit tags.
+Patterns receive the variables from stage 7. A title-derived tag (`*-pattern-tag`) is produced by the localization generator; how it is combined with the explicit titles and tags from annotations is defined together with the generator concept.
 
 Label and description keys of domains and groups (`germanic-label`, `germanic-description`, `germanic-elder-futhark-label`, and so on) are not derived from entry identifiers; they are separate set-level keys.
 
 ## 11. What the identifier does not do
 
-- It does not store structural relations: whether a character is a variation, derived, or composite is defined by `relations` (except for relations produced from `mark` and qualifiers, see stage 5).
+- It does not store structural relations: whether a character is a variation, derived, or composite is defined by `relations` (except for the relation produced from `mark`, see stage 5).
 - It does not define case pairs: upper and lower case are linked through ICU case mapping.
 - It does not contain information available from ICU (official name, category, script, block).
 - It is not recovered from the normalized key: roles come only from the declarative identifier.
@@ -347,7 +346,7 @@ Label and description keys of domains and groups (`germanic-label`, `germanic-de
 | 2 | Namespace | `metadata.namespace` | the `namespace:` prefix (if any) |
 | 3 | Schema selection | the entry's or the set's `id_schema` | a schema with a list of segments |
 | 4 | Bringing to declarative form | a string or a block, the schema | internal `id`: roles, unknown fields, `mark` |
-| 5 | Auto relations | `mark`, unknown qualifier parts | `ComposedFrom`, `DerivedFrom` |
+| 5 | Auto relations | `mark` | `ComposedFrom` |
 | 6 | Normalization | declarative `id` | the normalized registry key |
 | 7 | Pattern variables | roles, `relations` | `$case`, `$type`, `$name`… |
 | 8 | Fluent keys | the normalized key | `c-let-a`, `latin-c-let-a`… |
@@ -358,5 +357,5 @@ The following is intentionally not defined here, as it belongs to the future loc
 
 - how segment values (`c`, `let`, `elder_futhark`) turn into localized words and how grammatical agreement is handled;
 - how a pattern behaves when a variable is absent (a skipped optional segment);
-- the order of choosing between an entry's explicit `titles` and `tags`, the `ENTRY-IDENTIFIER` message, and the patterns;
+- how the names and tags produced by the generator are combined with the explicit titles and tags from annotations, the `ENTRY-IDENTIFIER` message, and the patterns;
 - when titles and tags are computed: at initialization or later (now possible because the declarative `id` stays in the entry).

@@ -159,7 +159,7 @@ Some concepts have two names. The **interface name** is what users see: it is sh
 Entries may also suppress inherited or generated representations via `options.suppress_repr`.
 
 **Variation** (glyph variation)
-: A variant of a base character in another Unicode presentation form (mathematical alphabets, circled, fullwidth, modifier letter, subscript, small capital, and so on). Modeled through a `VariationOf` relation rather than a separate metadata field. See [Relations](#relations).
+: A variant of a base character in another Unicode presentation form (mathematical alphabets, circled, fullwidth, modifier letter, subscript, small capital, and so on). Modeled through a `VariationOf` relation rather than a separate metadata field. Substituting a variation at input time is performed by the input pipeline, which reads these relations. See [Relations](#relations).
 
 ---
 
@@ -275,8 +275,8 @@ Models: Vietnamese Telex/VNI. Modes are planned for Vietnamese, Hanyu Pinyin, Ja
 
 ### Domain
 
-**Domain** (`domain` in `CharacterSet`, `Mode(Domain("..."), ...)`)
-: A named, switchable input context defining bindings and/or an IME component for a writing system or a set of characters (e.g., IPA, Germanic runes, Glagolitic, Gothic, Cypriot syllabary, I Ching). A domain can specify an icon (`Builtin` or `File`), preview text, `descendant_of` inheritance and a `target_layout_category` (`latin`, `cyrillic`, `hellenic`) so multiple domains on different layout categories can stay active simultaneously without conflicts.
+**Domain** (`DomainEntry`, `Mode(Domain("..."), ...)`)
+: A named, switchable input context defining bindings and/or an IME component for a writing system or a set of characters (e.g., IPA, Germanic runes, Glagolitic, Gothic, Cypriot syllabary, I Ching). A domain is declared as a separate entity (`DomainEntry`), not inside a `CharacterSet`. It can specify an icon (`logo`), preview text and a `target_layout_category` (`latin`, `cyrillic`, `hellenic`) so multiple domains on different layout categories can stay active simultaneously without conflicts.
 
 **Alternative input**
 : A general name for the capabilities provided by enabling a domain: separate modes for writing systems and special character sets.
@@ -294,13 +294,13 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 
 * `metadata` (`id`, optional `namespace`, `ui_order`);
 * `fields` — custom field types forwarded into `defaults` via `Field(...)` / `OptionalField(...)`;
-* `domain` — optional domain registration and UI metadata;
 * `ui` — `targets` and logical `groups` declarations;
 * `requires` — dependencies on other sets’ `entries` and `ui_groups`;
 * `id_schema` — one or more `CharacterIdSchema` definitions for parsing raw identifiers;
 * `merge_policy` — explicit rules (`Union`, `DeepMerge`, `UnionByKey`, `Replace`, `Append`, `MergeByModeKind`) for combining `defaults` and `PhantomEntry` overrides;
 * `defaults` — inherited fields for entries in the set;
-* `validation` — load-time checks (`resolve_relations`, `resolve_refs`, `value_range`, `implicit_value_from_range`, `check_qualifier_collisions`, `check_input_conflicts`);
+* `value_ranges` — code point ranges that assign `value` automatically to entries that omit it;
+* `validation` — load-time checks (`resolve_relations`, `resolve_refs`, `check_relation_collisions`, `check_input_conflicts`, `check_display_groups`, `check_graphemes`, `check_unassigned_codepoints`, `check_normalization_changes`, `check_duplicate_values`) alongside invariants that cannot be relaxed;
 * `display_order` (`Manual`, `Alphabetical`, `ByIdSchema`, `ByCodepoint`) and `entries`.
 
 **Entry**
@@ -308,7 +308,7 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 
 | Kind | What it is |
 | --- | --- |
-| `CharacterEntry` | An individual character or sequence with `id`, optional `id_schema`, `value`, `repr`, `collections`, `tags`, `titles`, `ui`, `input`, `relations` and `options`. |
+| `CharacterEntry` | An individual character or sequence with `id`, optional `id_schema`, `value`, `repr`, `collections`, `ui`, `input`, `relations` and `options`. |
 | `PhantomEntry` | A derived entry (`id`, `of`, `merge`, `overrides`) that reuses an existing `CharacterEntry` in a different input/UI context (for example, exposing a Latin or punctuation character inside the IPA domain). |
 | `MatrixEntry` | A grid generator that expands `id_template` across `axes` using `value: Computed(...)` rules, shared `metadata`, `options` and point `overrides` (`CellOverride`). |
 
@@ -344,11 +344,11 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 * `style` — presentation overrides (`font_family`, `font_size`, `weight`, `italic`, `color`, `text_decoration`, `line_height`);
 * `display_groups` — `DisplayGroup(tab, target, group)` tuples placing the entry into a UI tab, target list and optional subsection.
 
-**Localized titles and tags** (`titles`, `tags`)
-: Per-locale `Title` items (`Default`, `Alternative`) and `Tag` items (`hidden` flag affects GUI visibility only, keeping tags searchable).
+**Annotations** (`Annotations`)
+: Explicitly authored localized names and search tags of entries. They are stored outside the entries, in separate files, one per locale: `Title` items (`Default`, `Alternative`) and `Tag` items (`hidden` flag affects GUI visibility only, keeping tags searchable).
 
 **Entry options** (`options`)
-: Per-entry flags: `count_in_total`, `hidden`, `has_legend` and `suppress_repr`.
+: Per-entry flags and policies: `count_in_total`, `hidden`, `suppress_repr`, `normalization` and `allow_multi_grapheme`.
 
 ### Relations
 
@@ -362,8 +362,9 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 | `ComposedFrom` | A composite character built from other entries (`kind`: `"base"` + `"mark"` entries in order, or `"part"` entries for compound symbols like Yijing digrams/trigrams). |
 | `EquivalentTo` | The same character known under another identifier in another domain or writing system (e.g. IPA and Latin, or Yijing and Taixuanjing). |
 | `RelatedTo` | A loose semantic or historical association without identity or derivation (with optional qualifiers like `["obsolete"]`). |
+| `NamesakeOf` | Distinct characters that share one name and differ only by a number (`target`: the shared name, usually virtual; `kind`: the number, for example `"2"`). |
 
-Each relation may also specify `naming` (`Auto`, `Source`, `Alias`, `Ignore`) to control how the target participates in localized name and alias generation.
+A `kind` is a free string: there is no list of allowed values. Each relation may also specify `naming` (`Auto`, `Source`, `Alias`, `Ignore`) to control how the target participates in localized name and alias generation.
 
 ### Matrix generation
 
