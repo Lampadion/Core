@@ -84,3 +84,5 @@ apps/lampadion-website/public/dev-icons/
 *.dump.rs
 
 crates/presentation/lampadion-assets/assets/fonts/
+
+.DSL-KeyPad.ref
