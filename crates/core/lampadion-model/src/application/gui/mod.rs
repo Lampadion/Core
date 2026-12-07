@@ -21,6 +21,12 @@ macro_rules! id_type {
 		pub struct $name(Arc<str>);
 
 		impl $name {
+			/// Creates an identifier after validating its qualified form.
+			///
+			/// # Errors
+			///
+			/// Returns [`IdError`] if the value does not contain exactly one
+			/// non-empty namespace and local part, or contains `+`.
 			pub fn new(s: impl AsRef<str>) -> Result<Self, IdError> {
 				validate_id(s.as_ref()).map(Self)
 			}

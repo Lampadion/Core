@@ -78,6 +78,7 @@ directories = "6.0.0"
 
 # Data
 serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.157"
 ron = "0.12.3"
 rkyv = "0.8.18"
 
@@ -129,6 +130,10 @@ svg-to-icons = "0.3.0"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+unused_crate_dependencies = "allow"
+
+[workspace.lints.cargo]
+unused_dependencies = "allow"
 
 [workspace.lints.clippy]
 all = "warn"

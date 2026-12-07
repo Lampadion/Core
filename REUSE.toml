@@ -38,7 +38,7 @@ path = [
   "NOTICE",
   "clippy.toml",
   "rust-toolchain.toml",
-  "workspace-snapshot.toml",
+  "workspace-snapshot.txt",
 ]
 SPDX-FileCopyrightText = "© 2026 Yalla Nkardaz"
 SPDX-License-Identifier = "MPL-2.0"

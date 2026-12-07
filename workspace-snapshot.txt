@@ -8,10 +8,12 @@
 ├── .editorconfig
 ├── .gitattributes
 ├── .github/
-│   └── ISSUE_TEMPLATE/
-│       ├── concept.yaml
-│       ├── feature.domain.yaml
-│       └── feature.ime.yaml
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── concept.yaml
+│   │   ├── feature.domain.yaml
+│   │   └── feature.ime.yaml
+│   └── instructions/
+│       └── lampadion.core.instructions.md
 ├── .gitignore
 ├── .rustfmt.toml
 ├── .vscode/
@@ -21,8 +23,10 @@
 ├── LICENSE
 ├── LICENSES/
 │   ├── CC-BY-NC-SA-4.0.txt
+│   ├── LicenseRef-PublicDomain.txt
 │   ├── MIT.txt
 │   ├── MPL-2.0.txt
+│   ├── OFL-1.1.txt
 │   └── Unicode-3.0.txt
 ├── NOTICE
 ├── README.md
@@ -77,6 +81,15 @@
 │   │   ├── lampadion-core/
 │   │   │   ├── Cargo.toml
 │   │   │   └── src/
+│   │   │       ├── common/
+│   │   │       │   ├── identifier/
+│   │   │       │   │   ├── entry.rs
+│   │   │       │   │   ├── error.rs
+│   │   │       │   │   ├── macros.rs
+│   │   │       │   │   ├── mod.rs
+│   │   │       │   │   ├── name.rs
+│   │   │       │   │   └── syntax.rs
+│   │   │       │   └── mod.rs
 │   │   │       └── lib.rs
 │   │   ├── lampadion-encoding/
 │   │   │   ├── Cargo.toml
@@ -172,18 +185,8 @@
 │   │   │       │   │       ├── naming.rs
 │   │   │       │   │       └── validation.rs
 │   │   │       │   └── mod.rs
-│   │   │       ├── identifier/
-│   │   │       │   └── mod.rs
 │   │   │       ├── lib.rs
 │   │   │       ├── localization/
-│   │   │       │   └── mod.rs
-│   │   │       ├── registries/
-│   │   │       │   ├── identifiers/
-│   │   │       │   │   ├── character/
-│   │   │       │   │   │   ├── entry.rs
-│   │   │       │   │   │   └── mod.rs
-│   │   │       │   │   ├── common.rs
-│   │   │       │   │   └── mod.rs
 │   │   │       │   └── mod.rs
 │   │   │       └── website/
 │   │   │           └── mod.rs
@@ -570,6 +573,9 @@
 │       │   │   │   │       ├── dvorak.ron
 │       │   │   │   │       ├── dvorak_keyref.ron
 │       │   │   │   │       └── qwerty.ron
+│       │   │   │   ├── ui/
+│       │   │   │   │   └── font/
+│       │   │   │   │       └── noto_sans_runic.ron
 │       │   │   │   └── variations/
 │       │   │   │       ├── circled.ron
 │       │   │   │       ├── circled_double.ron
@@ -704,6 +710,7 @@
 │   │   │   └── distribution-compliance.md
 │   │   ├── stack.md
 │   │   └── terms.md
+│   ├── font_resource_concept.ron
 │   ├── ime_entry_concept.ron
 │   ├── locale_concept.ftl
 │   ├── ru-RU/

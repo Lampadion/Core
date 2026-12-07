@@ -3,8 +3,7 @@
 
 use std::borrow::Cow;
 
-use crate::registries::identifiers::character::NormalizedEntryIdentifier;
-use crate::registries::identifiers::common::{IdentifierError, impl_string_identifier, split_namespace, validate_qualified};
+use lampadion_core::common::identifier::{IdentifierError, NormalizedEntryIdentifier, split_namespace, validate_qualified};
 
 const SKIP_MARKER: &str = "!";
 
@@ -14,6 +13,12 @@ const SEPARATORS: [char; 2] = ['-', '+'];
 pub struct RegistryStrID(Box<str>);
 
 impl RegistryStrID {
+	/// Parses an entry identifier in the author's registry-string form.
+	///
+	/// # Errors
+	///
+	/// Returns an error if the value violates the qualified identifier syntax,
+	/// contains empty parts, or misplaces the `!` skip marker.
 	pub fn parse(value: &str) -> Result<Self, IdentifierError> {
 		validate_qualified(value, &['-', '+', '!'])?;
 
@@ -68,12 +73,14 @@ impl RegistryStrID {
 		}
 	}
 
-	#[must_use]
-	pub fn normalize(&self) -> NormalizedEntryIdentifier {
-		match self.normalized_str() {
-			Cow::Borrowed(value) => NormalizedEntryIdentifier::from_normalized(value),
-			Cow::Owned(value) => NormalizedEntryIdentifier::from_normalized(&value),
-		}
+	/// Converts the author's spelling into a validated registry key.
+	///
+	/// # Errors
+	///
+	/// Returns an error if normalization produces an invalid key. This cannot
+	/// happen for a value accepted by [`Self::parse`].
+	pub fn normalize(&self) -> Result<NormalizedEntryIdentifier, IdentifierError> {
+		NormalizedEntryIdentifier::parse(&self.normalized_str())
 	}
 }
 
@@ -119,7 +126,81 @@ fn validate_structure(local: &str, offset: usize) -> Result<(), IdentifierError>
 	}
 }
 
-impl_string_identifier!(RegistryStrID, newtype = "RegistryStrID");
+impl RegistryStrID {
+	#[inline]
+	#[must_use]
+	pub fn as_str(&self) -> &str {
+		&self.0
+	}
+}
+
+impl AsRef<str> for RegistryStrID {
+	#[inline]
+	fn as_ref(&self) -> &str {
+		&self.0
+	}
+}
+
+impl std::borrow::Borrow<str> for RegistryStrID {
+	#[inline]
+	fn borrow(&self) -> &str {
+		&self.0
+	}
+}
+
+impl std::fmt::Display for RegistryStrID {
+	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		f.write_str(&self.0)
+	}
+}
+
+impl std::str::FromStr for RegistryStrID {
+	type Err = IdentifierError;
+
+	fn from_str(value: &str) -> Result<Self, Self::Err> {
+		Self::parse(value)
+	}
+}
+
+impl TryFrom<&str> for RegistryStrID {
+	type Error = IdentifierError;
+
+	fn try_from(value: &str) -> Result<Self, Self::Error> {
+		Self::parse(value)
+	}
+}
+
+impl TryFrom<String> for RegistryStrID {
+	type Error = IdentifierError;
+
+	fn try_from(value: String) -> Result<Self, Self::Error> {
+		Self::parse(&value)
+	}
+}
+
+impl From<RegistryStrID> for String {
+	fn from(value: RegistryStrID) -> Self {
+		Self::from(&*value.0)
+	}
+}
+
+impl serde::Serialize for RegistryStrID {
+	fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+		serializer.serialize_newtype_struct("RegistryStrID", &*self.0)
+	}
+}
+
+impl<'de> serde::Deserialize<'de> for RegistryStrID {
+	fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+		#[derive(serde::Deserialize)]
+		#[serde(rename = "RegistryStrID")]
+		struct Raw(String);
+
+		let Raw(value) = Raw::deserialize(deserializer)?;
+
+		Self::parse(&value).map_err(serde::de::Error::custom)
+	}
+}
 
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used)]
@@ -128,7 +209,7 @@ mod tests {
 	use proptest::prelude::*;
 
 	fn normalized(raw: &str) -> String {
-		RegistryStrID::parse(raw).unwrap().normalize().to_string()
+		RegistryStrID::parse(raw).unwrap().normalize().unwrap().to_string()
 	}
 
 	#[test]
@@ -210,7 +291,10 @@ mod tests {
 		let written_normalized = RegistryStrID::parse("latin:c_let_a").unwrap();
 
 		assert_eq!(raw.normalize(), written_normalized.normalize());
-		assert_eq!(raw.normalize(), NormalizedEntryIdentifier::parse("latin:c_let_a").unwrap());
+		assert_eq!(
+			raw.normalize().unwrap(),
+			NormalizedEntryIdentifier::parse("latin:c_let_a").unwrap()
+		);
 	}
 
 	#[test]
@@ -248,7 +332,7 @@ mod tests {
 	fn the_identifier_works_as_a_field_of_an_entry() {
 		let holder: Holder = ron::de::from_str("(id: RegistryStrID(\"c-lig-ae+acute\"))").unwrap();
 
-		assert_eq!(holder.id.normalize().as_str(), "c_lig_ae_acute");
+		assert_eq!(holder.id.normalize().unwrap().as_str(), "c_lig_ae_acute");
 	}
 
 	/// A raw identifier built from known pieces, with the expected result.
@@ -299,14 +383,14 @@ mod tests {
 		#[test]
 		fn normalization_matches_the_construction((raw, expected) in raw_identifier()) {
 			let id = RegistryStrID::parse(&raw).unwrap();
-			let key = id.normalize();
+			let key = id.normalize().unwrap();
 
 			prop_assert_eq!(key.as_str(), expected.as_str());
 		}
 
 		#[test]
 		fn the_result_is_always_a_valid_key((raw, _) in raw_identifier()) {
-			let key = RegistryStrID::parse(&raw).unwrap().normalize();
+			let key = RegistryStrID::parse(&raw).unwrap().normalize().unwrap();
 
 			prop_assert!(NormalizedEntryIdentifier::parse(key.as_str()).is_ok());
 			prop_assert!(!key.as_str().contains(['-', '+', '!']));
@@ -314,8 +398,8 @@ mod tests {
 
 		#[test]
 		fn normalization_is_idempotent((raw, _) in raw_identifier()) {
-			let once = RegistryStrID::parse(&raw).unwrap().normalize();
-			let twice = RegistryStrID::parse(once.as_str()).unwrap().normalize();
+			let once = RegistryStrID::parse(&raw).unwrap().normalize().unwrap();
+			let twice = RegistryStrID::parse(once.as_str()).unwrap().normalize().unwrap();
 
 			prop_assert_eq!(once, twice);
 		}
@@ -327,7 +411,7 @@ mod tests {
 
 			id.normalize_into(&mut buffer);
 
-			let key = id.normalize();
+			let key = id.normalize().unwrap();
 
 			prop_assert_eq!(buffer.as_str(), key.as_str());
 		}

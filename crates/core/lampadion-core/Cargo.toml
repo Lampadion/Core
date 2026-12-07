@@ -25,8 +25,12 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
-#
-icu.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+ron.workspace = true
 
 [lints]
 workspace = true

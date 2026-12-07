@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 mod collections;
-mod identifier;
+pub mod identifier;
 mod input;
 mod localization;
 mod options;

@@ -89,6 +89,8 @@ OS-independent base types, data models, configuration, and Unicode/representatio
 
 Base domain types, errors, identifiers, and shared traits used across layers without operating system dependencies.
 
+The crate root is organized by area of use. `common` contains only types shared by at least two areas; area-specific modules are introduced only when code for them exists. `common::identifier` owns the shared identifier alphabet, validation errors, simple names, and normalized registry keys. Author-facing identifier forms and their schema semantics remain in `lampadion-model`.
+
 ### `lampadion-model`
 
 Declarative model for character sets (`CharacterSet`), entries (`CharacterEntry`, `PhantomEntry`, `MatrixEntry`), relations (`relations`), modes (`Mode`), triggers (`Key`, `InputSequence`), and representations.

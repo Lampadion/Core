@@ -33,15 +33,15 @@ lampadion-ipc.workspace = true
 lampadion-styles = { workspace = true, features = ["desktop"] }
 lampadion-model.workspace = true
 lampadion-ui.workspace = true
-dioxus = { workspace = true, features = ["native"] }
+dioxus = { workspace = true, features = ["native", "desktop"] }
 dioxus-html-macro.workspace = true
 gloo-timers = { workspace = true, features = ["futures"] }
 
 [features]
-default = ["native"]
+default = ["desktop"]
 native = ["dioxus/native"]
 # web = ["dioxus/web"]
-# desktop = ["dioxus/desktop"]
+desktop = ["dioxus/desktop"]
 # mobile = ["dioxus/mobile"]
 
 [lints]

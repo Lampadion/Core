@@ -2,5 +2,5 @@
 // SPDX-License-Identifier: MPL-2.0
 
 mod common;
-mod data;
+pub mod data;
 pub mod gui;
