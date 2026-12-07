@@ -26,13 +26,13 @@ Related documents: `character-entry.md` (the `id`, `id_schema`, and `relations` 
   - [6. Stage 4. Bringing the identifier to declarative form](#6-stage-4-bringing-the-identifier-to-declarative-form)
     - [From a string](#from-a-string)
     - [From a block](#from-a-block)
-    - [Variations are not marks](#variations-are-not-marks)
+    - [Naming qualifiers and variations are not marks](#naming-qualifiers-and-variations-are-not-marks)
   - [7. Stage 5. Relations produced by the identifier](#7-stage-5-relations-produced-by-the-identifier)
   - [8. Stage 6. Normalization and the registry key](#8-stage-6-normalization-and-the-registry-key)
   - [9. Stage 7. Variables for patterns](#9-stage-7-variables-for-patterns)
   - [10. Stage 8. Fluent keys](#10-stage-8-fluent-keys)
     - [Conversion rule](#conversion-rule)
-    - [Why there are no collisions](#why-there-are-no-collisions)
+    - [Collision checking](#collision-checking)
     - [Kinds of keys](#kinds-of-keys)
   - [11. What the identifier does not do](#11-what-the-identifier-does-not-do)
   - [12. Summary of stages](#12-summary-of-stages)
@@ -101,9 +101,9 @@ namespace:case-type-common_name+mark+mark
 - **`+`** introduces marks; currently these are only diacritics (in the old DSL-KeyPad the separator was `__`);
 - **`_`** inside a part is an ordinary character of the name (`elder_futhark`, `solidus_long`) and does not separate parts;
 - **`!`** in the position of an `Optional` segment means “this segment is absent” (the skip marker): `rune-!-ansuz`;
-- the `namespace:` prefix is normally not written; the namespace is added from the set metadata (see stage 2).
+- the `namespace:` prefix is normally not written; the namespace is added from the set metadata (see stage 2). An explicit prefix is allowed only when it matches the set namespace; a different prefix is a load error. A set without a namespace rejects every prefixed entry id.
 
-The same string is used in references: `relations.target` and `${...}` accept both the raw and the normalized form.
+The same string is used in references: `relations.target` and `${...}` accept both the raw and the normalized form. An unqualified reference is resolved first in the referencing set's namespace, then among entries without a namespace; if both exist, the namespaced entry wins. A set without a namespace resolves an unqualified reference only among entries without one. An explicit namespace selects exactly that namespace.
 
 A string can be resolved unambiguously only by position, so it has limitations a block does not have (see stage 4).
 
@@ -113,7 +113,7 @@ A block is an **ordered list of pairs** “part name → value”. The order in 
 
 - A part whose name matches a schema segment gets that segment's role.
 - A part that is not in the schema is an *unknown field*. Unknown fields are allowed in any number and in any position, including between schema segments. What to do with them is up to the loader and the localization generator, based on keys and patterns.
-- `mark` is the list of marks in order of application; it comes last.
+- `mark` is the list of marks in order of application; it comes last. The name is reserved for this list and cannot be used as an ordinary unknown field.
 - An optional segment is simply not written; no marker is needed.
 
 If `ron` cannot read such a structure while preserving order, the fallback is a list of pairs: `DeclarativeID([(case: "c"), (type: "let"), ...])`. The meaning is the same.
@@ -223,7 +223,9 @@ id: DeclarativeID((
 )),
 ```
 
-### Variations are not marks
+### Naming qualifiers and variations are not marks
+
+A named unknown field may carry a qualifier used by a locale pattern, for example `before_type: "white"` or `after_letter: "dotless"`. This is naming information, not a structural relation. If the qualifier describes how the character was formed from another character, use `relations`: for example, `c-let-o-turned` may have `DerivedFrom` on `c-let-o` with `kind: "turned"`. The two mechanisms may coexist; `Relation` can be extended separately if a case needs semantics that neither one currently expresses.
 
 A name such as `math_bold` is **not a mark** and not `mark`. It is part of the name of a separate character that is a variation of another. In a block it is an ordinary unknown field (for example, `variation: "math_bold"`); in a string it is a part after the schema segments:
 
@@ -244,9 +246,10 @@ A declarative identifier can **produce a relation itself**, so the same fact doe
 Rules:
 
 - unknown parts (for example `reversed` in `latin:c-let-z-dzelo-reversed`, or the number in `silver-2`) never create relations: there is no list of qualifiers to tell them apart from other parts, so `DerivedFrom` and `NamesakeOf` are always written explicitly;
-- an explicitly declared relation with the same type and target **replaces** the automatic one;
 - `VariationOf`, `DerivedFrom`, `EquivalentTo`, `RelatedTo`, and `NamesakeOf` are not produced from the identifier; only `relations` defines them;
-- if an intermediate entry exists (for example, `a+breve` for `a+breve+acute`), it is used as the base;
+- the base is the longest existing entry obtained by removing a non-empty suffix of marks from the declarative identifier. If no such entry exists, the base is the identifier with all marks removed. Automatic mark relations contain only the marks absent from that base, in their original order. Thus `a+breve+acute` uses `a+breve` and adds only `acute` when the intermediate exists; otherwise it uses `a` and adds `breve` and `acute`. The base must exist: a missing base is an unresolved relation, not a virtual entry;
+- **open:** how a bare mark name maps to a qualified mark entry (for example, `acute` → `diacritic:acute`). Do not silently assume either the entry's own namespace or a fixed `diacritic` namespace until that rule is decided;
+- an explicitly declared relation with the same type, target and kind **replaces** the automatic one. If an entry explicitly declares a `ComposedFrom` base or parts, they replace the whole automatic `ComposedFrom` group; automatic and explicit bases are not mixed, while explicit `VariationOf`, `DerivedFrom` and other relation types are preserved;
 - `ComposedFrom` does not depend on `mark`: a composite character may contain no marks (for example, a ligature). Such a relation is declared explicitly in `relations`; only what follows from `mark` is produced from the identifier.
 
 Relations are produced from the declarative form, so a string and a block give the same result.
@@ -312,9 +315,11 @@ A Fluent key is built from the normalized identifier by replacing `_` and `:` wi
 
 The key is **final**: it is used as is and is not parsed back.
 
-### Why there are no collisions
+### Collision checking
 
-An entry without a namespace and an entry with one have different normalized identifiers (`c_let_a` and `latin:c_let_a`), and therefore different keys (`c-let-a` and `latin-c-let-a`). The key never needs to be parsed, so the fact that `-` in it now stands for a word boundary, a former `_`, and a former `:` does not matter.
+The conversion itself does not guarantee uniqueness: for example, `latin:c_let_a` and `latin_c:let_a` both produce `latin-c-let-a`. The localization generator must therefore check derived keys across the entire loaded registry and reject a collision with diagnostics naming both entries. The claim that distinct normalized identifiers always produce distinct Fluent keys is false.
+
+The key never needs to be parsed back, so after this check the fact that `-` stands for both a former `_` and a former `:` does not affect its use.
 
 ### Kinds of keys
 
@@ -324,7 +329,7 @@ An entry without a namespace and an entry with one have different normalized ide
 | `default-pattern-title`, `default-pattern-preview`, `default-pattern-tag` | Default patterns for the title, the preview panel title, and the tag, used when the entry's namespace has none of its own |
 | `NAMESPACE-pattern-title`, `NAMESPACE-pattern-preview`, `NAMESPACE-pattern-tag` | The same patterns for a specific namespace. Each of the three can be overridden independently |
 | `NAMESPACE` | The adjectival form of the namespace for agreement with a noun (for example, via `-adj-sk`) |
-| `NAMESPACE-ENTRY-IDENTIFIER` with `.preview` and `.meaning` attributes | An override for an entry inside a specific namespace when a shared entry needs a different name there. `.preview` replaces the text from `NAMESPACE-pattern-preview`; `.meaning` explains the meaning (it is not a name) |
+| `ENTRY-IDENTIFIER` with `.preview` and `.meaning` attributes | Attributes of the entry's own message, whose key already includes the namespace; no second `NAMESPACE-` prefix is added. `.preview` replaces the text from `NAMESPACE-pattern-preview`; `.meaning` explains the meaning (it is not a name) |
 
 Patterns receive the variables from stage 7. A title-derived tag (`*-pattern-tag`) is produced by the localization generator; how it is combined with the explicit titles and tags from annotations is defined together with the generator concept.
 

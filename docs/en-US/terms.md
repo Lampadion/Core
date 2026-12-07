@@ -309,7 +309,7 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 | Kind | What it is |
 | --- | --- |
 | `CharacterEntry` | An individual character or sequence with `id`, optional `id_schema`, `value`, `repr`, `collections`, `ui`, `input`, `relations` and `options`. |
-| `PhantomEntry` | A derived entry (`id`, `of`, `merge`, `overrides`) that reuses an existing `CharacterEntry` in a different input/UI context (for example, exposing a Latin or punctuation character inside the IPA domain). |
+| `PhantomEntry` | A derived entry (`id`, optional `id_schema`, `of`, `merge`, `overrides`) that reuses an existing `CharacterEntry` in a different input/UI context (for example, exposing a Latin or punctuation character inside the IPA domain). It inherits the source value and representations, but not its relations, and is excluded from character totals by default. |
 | `MatrixEntry` | A grid generator that expands `id_template` across `axes` using `value: Computed(...)` rules, shared `metadata`, `options` and point `overrides` (`CellOverride`). |
 
 **Symbol** (resolved entry)
@@ -318,7 +318,7 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 ### Identifiers and schemas
 
 **Registry string identifier** (`RegistryStrID`)
-: A string used to refer to an entry wherever an identifier is needed. In a file it may be raw (`namespace:case-type-common_name+mark+mark`) and is normalized afterwards. The normalized form (`germanic:rune_elder_futhark_mannaz`) is the entry's full identifier and the key of the store; it is never parsed back.
+: A string used to refer to an entry wherever an identifier is needed. In a file it may be raw (`namespace:case-type-common_name+mark+mark`) and is normalized afterwards. The normalized form (`germanic:rune_elder_futhark_mannaz`) is the entry's full identifier and the key of the store; it is never parsed back. An unqualified reference is resolved first in the referencing set's namespace, then among entries without one.
 
 **Declarative identifier** (`DeclarativeID`)
 : An ordered list of named parts: roles of schema segments, unknown fields, and `mark`. It is stored in the entry and serves as the source of roles for initialization and localization. A string identifier is brought to this form at load time.
@@ -364,7 +364,7 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 | `RelatedTo` | A loose semantic or historical association without identity or derivation (with optional qualifiers like `["obsolete"]`). |
 | `NamesakeOf` | Distinct characters that share one name and differ only by a number (`target`: the shared name, usually virtual; `kind`: the number, for example `"2"`). |
 
-A `kind` is a free string: there is no list of allowed values. Each relation may also specify `naming` (`Auto`, `Source`, `Alias`, `Ignore`) to control how the target participates in localized name and alias generation.
+A `kind` is a free string: there is no list of allowed values. Each relation may also specify `naming` (`Auto`, `Source`, `Alias`, `Ignore`) to control how the target participates in localized name and alias generation. The directed graph of `VariationOf`, `DerivedFrom` and `ComposedFrom`, including automatic relations, must be acyclic across the entire registry; `EquivalentTo`, `RelatedTo` and `NamesakeOf` do not participate in this check.
 
 ### Matrix generation
 

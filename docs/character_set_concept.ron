@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
 // SPDX-License-Identifier: MPL-2.0
 //
-// Revision 3 2026/12/05
+// Revision 3 2026/12/07
 //
 //
 // Concept of a character set. This concept is used to define the structure
@@ -294,7 +294,18 @@ CharacterSet(
 	// override anything.
 	//
 	// Where a strategy has to choose one of two values, the value of the entry
-	// wins over the default.
+	// wins over the default. For a PhantomEntry, the override wins over the
+	// source. The phantom's `merge` field, when present, selects the policy
+	// used for its overrides; otherwise the enclosing set's merge_policy is
+	// used. Replace and DeepMerge are shorthand for replacing or recursively
+	// merging each supplied override field; field-specific strategies below
+	// still apply when no per-phantom shorthand is given.
+	//
+	// `value` and `repr` are inherited by a phantom but are not taken from
+	// defaults. `relations` are never inherited from defaults or from a
+	// phantom's source. A phantom's own relations are declared in overrides.
+	// The enclosing set's defaults are not applied a second time to inherited
+	// source data; they apply only to fields explicitly supplied by overrides.
 	//
 	merge_policy: (
 		// Collections are set-unioned, preserving first-seen order.
@@ -441,6 +452,12 @@ CharacterSet(
 	// `validation.check_unassigned_codepoints`). A collision of an assigned
 	// value with an explicit one is reported by `validation.check_duplicate_values`.
 	//
+	// Only CharacterEntry items consume range positions. PhantomEntry and
+	// generator entries do not consume them: a phantom inherits its source
+	// value, and a generator defines its own value rule. A range must have
+	// start <= end, and every endpoint must be a Unicode scalar value (not a
+	// surrogate). Ranges that run out are load errors.
+	//
 	// Useful for contiguous script blocks (e.g. runic, ogham) where declaration
 	// order matches code point order.
 	//
@@ -453,9 +470,11 @@ CharacterSet(
 	// Rules applied at load time.
 	//
 	// Invariants. The following are always load errors and cannot be
-	// configured or relaxed:
+	// configured or relaxed. Identifier, relation-graph and NamesakeOf checks
+	// apply to the whole loaded registry, not only to this set:
 	//   - two entries with the same normalized identifier;
-	//   - cycles in `relations`;
+	//   - cycles in the directed graph of VariationOf, DerivedFrom and
+	//     ComposedFrom, including automatic relations;
 	//   - two entries with the same NamesakeOf (target, kind);
 	//   - “!” on a Required identifier segment, or fewer identifier parts than
 	//     Required segments;
@@ -465,8 +484,12 @@ CharacterSet(
 	//     native nor declared in `fields`, a value that does not match its
 	//     declared type, and a required `Field` without a value in the entry;
 	//   - an entry without `value` in a set that declares no `value_ranges`;
-	//   - `value_ranges` that run out before every entry without `value` has
-	//     received a code point.
+	//   - `value_ranges` that run out before every CharacterEntry without
+	//     `value` has received a code point, a reversed range, or a range
+	//     endpoint that is not a Unicode scalar value;
+	//   - a PhantomEntry whose source is another phantom or cannot be resolved;
+	//   - an entry id whose explicit namespace differs from the set namespace,
+	//     or any explicit namespace in a set that has none.
 	//
 	// All the rules below use one severity scale:
 	//   Strict: reject the set.
@@ -476,16 +499,25 @@ CharacterSet(
 	// individual rules.
 	//
 	validation: (
-		// How to handle unresolved Relation targets.
+		// How to handle unresolved Relation targets. A target with exists: false
+		// is intentionally virtual and is not unresolved; a target with
+		// exists: true must resolve. VariationOf and ComposedFrom always require
+		// existing targets.
 		resolve_relations?: Strict,
 
 		// How to handle unresolved RefTxt references.
 		resolve_refs?: Strict,
 
-		// Two entries of the set with the same (type, target, kind) in
-		// VariationOf, DerivedFrom or ComposedFrom relations claim to be the same
-		// thing (for example, two different “math_bold” variations of the same
-		// letter).
+		// Two entries with the same (type, target, kind) in VariationOf or
+		// DerivedFrom claim to be the same thing (for example, two different
+		// “math_bold” variations of the same letter).
+		//
+		// ComposedFrom is compared as a whole ordered composition, not one
+		// relation at a time: two entries collide only when their complete
+		// ordered lists of (target, kind) are equal. Sharing a base or a part is
+		// normal and is not a collision. Automatic relations are included after
+		// expansion. The check applies across the loaded registry.
+		//
 		// NamesakeOf is covered by the invariants above. Name and alias collisions
 		// belong to the localization generator, not to this rule.
 		check_relation_collisions?: Strict,
@@ -518,9 +550,11 @@ CharacterSet(
 		// Preserve. Entries that are already Preserve are not reported.
 		check_normalization_changes?: Warn,
 
-		// Two entries of the set whose values are equal after normalization
-		// (see `options.normalization`; an entry with Preserve is compared as
-		// written). Conflicts across sets are not checked here.
+		// Two CharacterEntry items of the set whose values are equal after
+		// normalization (see `options.normalization`; an entry with Preserve is
+		// compared as written). PhantomEntry items are excluded: sharing the
+		// source value is their purpose. Conflicts across sets are not checked
+		// here.
 		check_duplicate_values?: Warn,
 	),
 
@@ -599,9 +633,11 @@ CharacterSet(
 
 		// A phantom entry that exposes an existing character in a different
 		// input context. `overrides` uses the same merge policy as `defaults`.
+		// Its id belongs to this set's namespace; the source may belong to
+		// another one. The phantom does not inherit the source's relations.
 		//
 		PhantomEntry(
-			id: RegistryStrID("ipa:n-sym-dental_click"),
+			id: RegistryStrID("n-sym-dental_click"),
 			of: "punctuation:n-sym-vertical_bar",
 			merge?: Replace, // Replace | DeepMerge
 			overrides: (

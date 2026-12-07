@@ -5,7 +5,7 @@
 
 # Character Entry Concept (Revision 4)
 
-This document describes the structure and properties of `CharacterEntry` and `PhantomEntry` within a `CharacterSet` in Lampadion (Revision 4, `2026/12/05`).
+This document describes the structure and properties of `CharacterEntry` and `PhantomEntry` within a `CharacterSet` in Lampadion (Revision 4, `2026/12/07`).
 
 ## General Conventions
 
@@ -30,6 +30,7 @@ CharacterEntry(
 
 PhantomEntry(
 	id: RegistryStrID("..."),
+	id_schema?: None,
 	of: "...",
 	overrides: (...),
 )
@@ -39,9 +40,9 @@ PhantomEntry(
 
 The `id` field accepts one of two forms: `RegistryStrID("...")` (a string) or `DeclarativeID((...))` (an ordered block of explicitly named parts).
 
-`RegistryStrID` is the registry string identifier used to refer to an entry wherever an identifier is needed: bindings, relations, `${...}` references, Fluent keys, GUI display. It does not have to be normalized: in a file it can be written in raw form `namespace:case-type-common_name+mark+mark` (hyphens between segments, `+` for marks, `!` in the position of an optional segment meaning that the segment is absent), and the loader normalizes it. The namespace is normally not written in the string; it comes from the set metadata.
+`RegistryStrID` is the registry string identifier used to refer to an entry wherever an identifier is needed: bindings, relations, `${...}` references, Fluent keys, GUI display. It does not have to be normalized: in a file it can be written in raw form `namespace:case-type-common_name+mark+mark` (hyphens between segments, `+` for marks, `!` in the position of an optional segment meaning that the segment is absent), and the loader normalizes it. The namespace is normally not written in the string; it comes from the set metadata. An explicit prefix must match the set namespace; a set without a namespace rejects it. An unqualified reference is resolved first in the referencing set's namespace, then among entries without one; an explicit prefix disables this fallback.
 
-`DeclarativeID` is an ordered list of “name → value” pairs. A part named like a schema segment gets that segment's role; parts that are not in the schema are unknown fields (allowed in any number and in any position); `mark` is the list of marks in order of application; an optional segment is simply not written.
+`DeclarativeID` is an ordered list of “name → value” pairs. A part named like a schema segment gets that segment's role; parts that are not in the schema are unknown fields (allowed in any number and in any position); `mark` is the reserved list of marks in order of application; an optional segment is simply not written. A named unknown field may carry a naming qualifier (`before_type`, `after_letter`, and so on); a qualifier describing the character's origin is expressed through `relations`, and the two mechanisms may coexist.
 
 At load time every entry is brought to declarative form according to its schema (string parts remaining after the last schema segment get the names `unknown1`, `unknown2`, and so on), and that form is what the entry stores. The normalized identifier is assembled from it: the namespace, the part values in block order joined with `_`, then the marks (for example, `germanic:rune-elder_futhark-mannaz` → `germanic:rune_elder_futhark_mannaz` and `latin:c-lig-ae+acute` → `latin:c_lig_ae_acute`). It is the entry's full identifier and the key of the store, and it is never parsed back. See `character-entry-identifier-in-localization.md` for details.
 
@@ -97,14 +98,14 @@ In `Mode(Compose, ...)`, each `InputSequence` defines `id`, `case` (`Follow`, `P
 
 ## Structural Relations (`relations`)
 
-`relations` connects an entry to other character entries or to target identifiers that do not exist as entries, serving as the single source of structural facts about connections between characters; localization and GUI views use it together with the identifier segments. Relations of the same type preserve their list order and must not form cycles.
+`relations` connects an entry to other character entries or to target identifiers that do not exist as entries, serving as the single source of structural facts about connections between characters; localization and GUI views use it together with the identifier segments. Relations of the same type preserve their list order. The directed graph of `VariationOf`, `DerivedFrom` and `ComposedFrom`, including automatic relations, must be acyclic across the entire loaded registry. `EquivalentTo`, `RelatedTo` and `NamesakeOf` do not participate in this check; cycles in `naming: Source`/`Alias` expansion are rejected separately by the localization generator.
 
 ### Relation Fields
 
 - `type` — one of `VariationOf`, `DerivedFrom`, `ComposedFrom`, `EquivalentTo`, `RelatedTo`, or `NamesakeOf`
-- `target` — target character identifier in raw or normalized form (normalized by the loader; non-existent targets can still be parsed by the identifier grammar for localization)
+- `target` — target character identifier in raw or normalized form (normalized by the loader; non-existent targets can still be parsed by the identifier grammar for localization). An unqualified target uses the same lookup as `RefTxt`: the referencing set's namespace first, then entries without one
 - `kind` — optional string or list of strings clarifying the relation. A kind is a free string: there is no list of allowed values and the loader does not check it against anything. How a kind turns into words in a title is up to localization
-- `exists` (default `true`) — whether the target must exist as an entry; `false` marks a virtual target and is allowed for `DerivedFrom`, `EquivalentTo`, `RelatedTo`, and `NamesakeOf`, whereas `VariationOf` and `ComposedFrom` always require an existing target
+- `exists` (default `true`) — whether the target must exist as an entry; `false` marks a virtual target and is allowed for `DerivedFrom`, `EquivalentTo`, `RelatedTo`, and `NamesakeOf`, whereas `VariationOf` and `ComposedFrom` always require an existing target. A missing target with `exists: true` is handled by `resolve_relations` (`Strict` by default); if a target marked `exists: false` appears, the loader warns that the flag can be removed
 - `naming` (default `Auto`) — controls target participation in name generation (`Auto`, `Source`, `Alias`, or `Ignore`)
 
 ### Relation Types and Legacy Mappings
@@ -118,7 +119,7 @@ In `Mode(Compose, ...)`, each `InputSequence` defines `id`, `case` (`Follow`, `P
 
 ### Relations Produced from the Identifier
 
-The loader synthesizes `ComposedFrom` from `mark` of the declarative identifier (the base first, then the marks), with an explicit relation of the same type and target taking precedence. Unknown identifier parts (for example `reversed` in `latin:c-let-z-dzelo-reversed`, or the number in `silver-2`) never create relations by themselves: there is no list of qualifiers to tell them apart from other parts, so `DerivedFrom` and `NamesakeOf` are always written explicitly. `ComposedFrom` does not depend on `mark`: a composite character without marks (for example, a ligature) is declared with an explicit relation.
+The loader synthesizes `ComposedFrom` from `mark` of the declarative identifier. The base is the longest existing entry obtained by removing a non-empty suffix of marks; if none exists, it is the identifier with all marks removed. Automatic mark relations contain only the marks absent from that base, in their original order. An explicit relation with the same type, target and kind replaces the automatic one; an explicitly declared base or parts replace the whole automatic `ComposedFrom` group without affecting explicit `VariationOf`, `DerivedFrom` or other relation types. Unknown identifier parts (for example `reversed` in `latin:c-let-z-dzelo-reversed`, or the number in `silver-2`) never create relations by themselves: there is no list of qualifiers to tell them apart from other parts, so `DerivedFrom` and `NamesakeOf` are always written explicitly. `ComposedFrom` does not depend on `mark`: a composite character without marks (for example, a ligature) is declared with an explicit relation. Mapping a bare mark name to a qualified mark entry remains an open question.
 
 ## Entry Options (`options`)
 
@@ -133,3 +134,5 @@ The loader synthesizes `ComposedFrom` from `mark` of the declarative identifier 
 ## Phantom Entries (`PhantomEntry`)
 
 `PhantomEntry` defines a derived entry reusing an existing `CharacterEntry` (`of`) under a new `id`, applying selective property overrides (`overrides`, such as `ui`, and `input`) so the same character can be exposed in a specific input context like an IPA domain without duplicating a full character definition.
+
+The source must be a `CharacterEntry`, not another phantom. The phantom's own `id` is parsed with `id_schema` or the set default and belongs to the enclosing set's namespace; source identifier roles and automatic relations are not inherited. `value` and `repr` are inherited, `collections`, `ui`, `input` and `options` are combined with `overrides` according to `merge_policy`, and `relations` are not inherited and must be declared explicitly when needed. The enclosing set's `defaults` are not applied a second time to inherited source data: they apply only to fields explicitly supplied by `overrides`. A phantom is excluded from `check_duplicate_values`, and its `options.count_in_total` defaults to `false`; an explicit `true` counts this separate exposure as well.

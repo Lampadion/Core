@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
 # SPDX-License-Identifier: MPL-2.0
 #
-# Revision 2 2026/12/02
+# Revision 2 2026/12/07
 #
 # =============================================================================
 # General conventions
@@ -13,7 +13,10 @@
 #     In a Fluent key, underscores become hyphens and the namespace separator
 #     ":" becomes a hyphen as well: "c_let_a" → "c-let-a",
 #     "germanic:rune_elder_futhark_mannaz" → "germanic-rune-elder-futhark-mannaz".
-#     The key is used as is and is never parsed back.
+#     The key is used as is and is never parsed back. The conversion is not
+#     injective: "latin:c_let_a" and "latin_c:let_a" produce the same key.
+#     The localization generator must reject such collisions across the loaded
+#     registry and name both entries in the diagnostic.
 #
 # NAMESPACE:
 #     The namespace declared in CharacterSet.metadata.namespace. It is not a
@@ -65,9 +68,9 @@
 #     the namespace prefix.
 #
 # default-pattern-tag:
-#     Tag text generated for the entry when no explicit tags are declared
-#     in CharacterEntry.tags. This is the title-derived tag, not a
-#     replacement for explicit tags.
+#     Title-derived tag text generated for the entry. How it is combined with
+#     explicit titles and tags from Annotations is defined by the localization
+#     generator concept.
 #
 default-pattern-title = ...
 default-pattern-preview = ...
@@ -124,22 +127,21 @@ NAMESPACE-pattern-preview = { CAPITALIZE($case) } { $type } { $name }
 NAMESPACE-pattern-tag = { NAMESPACE } { $case } { $type } { $name }
 
 # =============================================================================
-# Domain entry override
+# Entry attributes
 # =============================================================================
 #
-# Per-entry, per-namespace overrides. Used when the same ENTRY-IDENTIFIER needs
-# a different name inside a specific namespace (e.g. a character shared across
-# domains where each domain uses a different traditional name).
+# Entry attributes. They belong to the entry's own ENTRY-IDENTIFIER message,
+# which already includes its namespace; no second NAMESPACE- prefix is added.
 #
 # .preview:
-#     Preview panel text for this entry within this namespace. Overrides the
-#     text derived from NAMESPACE-pattern-preview.
+#     Preview panel text for this entry. Overrides the text derived from
+#     NAMESPACE-pattern-preview.
 #
 # .meaning:
 #     Explanatory text describing what the entry means. Shown in the
 #     meaning/tooltip area. This is not the name; it is the explanation.
 #
-NAMESPACE-ENTRY-IDENTIFIER = Name
+ENTRY-IDENTIFIER = Name
     .preview = Text on Preview panel
     .meaning = What means the title
 

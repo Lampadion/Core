@@ -5,7 +5,7 @@
 
 # Character Set Concept (Revision 3)
 
-This document describes the structure and properties of `CharacterSet` in Lampadion (Revision 3, `2026/12/05`). A `CharacterSet` groups character entry definitions into a single loadable unit with inherited defaults, identifier schemas, merge policies, dependency declarations, automatic value assignment, validation rules, and logical/UI grouping. Sets may or may not have a namespace; sets grouping unrelated characters (such as punctuation or common diacritics) may omit the namespace completely. Entry types accepted inside `entries` are governed by the entry schema and may expand in future revisions.
+This document describes the structure and properties of `CharacterSet` in Lampadion (Revision 3, `2026/12/07`). A `CharacterSet` groups character entry definitions into a single loadable unit with inherited defaults, identifier schemas, merge policies, dependency declarations, automatic value assignment, validation rules, and logical/UI grouping. Sets may or may not have a namespace; sets grouping unrelated characters (such as punctuation or common diacritics) may omit the namespace completely. Entry types accepted inside `entries` are governed by the entry schema and may expand in future revisions.
 
 ## General Conventions
 
@@ -124,14 +124,14 @@ CharacterSet(
 
 ## Merge Policy (`merge_policy`)
 
-`merge_policy` explicitly specifies how `defaults` combine with entry fields and how `PhantomEntry.overrides` combine with the source entry. It is the only rule for combining a default with an entry value: `Field(...)` is just a source of a value and does not decide whether the entry may override anything. Where a strategy has to choose one of two values, the value of the entry wins.
+`merge_policy` explicitly specifies how `defaults` combine with entry fields and how `PhantomEntry.overrides` combine with the source entry. It is the only rule for combining a default with an entry value: `Field(...)` is just a source of a value and does not decide whether the entry may override anything. Where a strategy has to choose one of two values, the entry value wins; for a phantom, its override wins. The phantom's `merge` field selects the policy for its overrides; otherwise the set policy is used. `Replace` and `DeepMerge` are shorthand for replacing or recursively merging each supplied override field.
 
 * `collections` — `Union` (preserving first-seen order);
 * `ui` — `style` via `DeepMerge` and `display_groups` via `UnionByKey(tab, target, group)` (an absent `group` is a value of the key like any other);
 * `input` — `Replace` (default, the entry's `input` fully replaces the default one), `Append` (the entry's modes follow the default ones; a repeated `id` within a mode is a load error), or `MergeByModeKind` (modes are identified by kind and identifier, such as `Domain("ipa")` or `IME("vietnamese")`, `Bind` and `InputSequence` items are merged by `id` with the entry winning, and modes present on one side only are kept);
 * `options` — `DeepMerge` (field by field).
 
-`repr` and `relations` are not configurable and are never inherited from `defaults` (a representation is tied to a concrete character value, and inherited relations would be the same for every entry of the set).
+`repr` and `relations` are not configurable and are never inherited from `defaults` (a representation is tied to a concrete character value, and inherited relations would be the same for every entry of the set). A phantom inherits the source's `value` and `repr`, but not its `relations`; the phantom's own relations are declared in `overrides`. The enclosing set's `defaults` are not applied a second time to inherited source data and apply only to fields explicitly supplied by `overrides`.
 
 ## Defaults (`defaults`)
 
@@ -143,32 +143,34 @@ CharacterSet(
 
 The ranges are used in the listed order and the code points of each range in ascending order, so several ranges let one set cover blocks separated by gaps of any size. Entries are processed in declaration order with a single position in the ranges: an entry without `value` receives the code point at the current position and the position moves on, while an entry with an explicit `value` does not move the position, so the next entry without `value` receives the code point this entry would have received. For example, with ranges `[(0x16A0, 0x16FF)]` and entries A (no value), B (`Cp(0x16D7)`), and C (no value), the result is A → `0x16A0`, B → `0x16D7`, C → `0x16A1`.
 
-The ranges only assign values: they do not restrict explicit values, and assigned code points are not checked here (see `check_unassigned_codepoints` and `check_duplicate_values`).
+The ranges only assign values: they do not restrict explicit values, and assigned code points are not checked here (see `check_unassigned_codepoints` and `check_duplicate_values`). Only `CharacterEntry` items consume range positions; phantoms inherit their source value, and generators define their own value rule. Range endpoints must be Unicode scalar values (not surrogates), with `start <= end`; running out of ranges is a load error.
 
 ## Validation (`validation`)
 
 `validation` configures load-time checks.
 
-The following are invariants: they are always load errors and cannot be relaxed:
+The following are invariants: they are always load errors and cannot be relaxed. Identifier, relation-graph and `NamesakeOf` checks apply to the entire loaded registry, not only to this set:
 
 * two entries with the same normalized identifier;
-* cycles in `relations`;
+* cycles in the directed graph of `VariationOf`, `DerivedFrom` and `ComposedFrom`, including automatic relations;
 * two entries with the same `NamesakeOf` `(target, kind)`;
 * `!` on a `Required` identifier segment, or fewer identifier parts than `Required` segments;
 * custom field violations: a `Field` or `OptionalField` path that does not exist in `fields`, a custom field name that coincides with a native root field or another custom field, a root field of an entry that is neither native nor declared in `fields`, a value that does not match its declared type, and a required `Field` without a value in the entry;
-* an entry without `value` in a set that declares no `value_ranges`, and `value_ranges` that run out before every entry without `value` has received a code point.
+* an entry without `value` in a set that declares no `value_ranges`, and `value_ranges` that run out before every `CharacterEntry` without `value` has received a code point; a reversed range or an endpoint that is not a Unicode scalar value;
+* a phantom whose source is another phantom or cannot be resolved;
+* an entry id whose explicit namespace differs from the set namespace, or any namespace prefix in a set that has none.
 
 All other rules use one severity scale: `Strict` (reject the set), `Warn` (log a warning and continue), or `Ignore`. There is no draft flag: a set is relaxed by lowering the severity of individual rules.
 
-* `resolve_relations` — handling of unresolved `Relation` targets;
+* `resolve_relations` — handling of unresolved `Relation` targets; a target with `exists: false` is intentionally virtual and is not unresolved, while `exists: true` must resolve; `VariationOf` and `ComposedFrom` always require an existing target;
 * `resolve_refs` — handling of unresolved `RefTxt` references;
-* `check_relation_collisions` — two entries with the same `(type, target, kind)` in `VariationOf`, `DerivedFrom`, or `ComposedFrom` relations;
+* `check_relation_collisions` — two entries with the same `(type, target, kind)` in `VariationOf` or `DerivedFrom`; for `ComposedFrom`, the complete ordered composition of `(target, kind)` is compared rather than an individual relation, so sharing a base or part is not a collision. Automatic relations are included after expansion, and the check applies across the loaded registry;
 * `check_input_conflicts` — intra-set input conflicts: the same mode (kind and identifier), trigger, modifiers, and state in two `Bind` items, or an identical `sequence` in two `InputSequence` items of the same mode (a sequence that is a prefix of another is not a conflict); cross-set conflicts are handled by the global input resolver;
 * `check_display_groups` — every `DisplayGroup` must refer to a tab, a target, and (if given) a group that exist: declared in the set's `ui.targets` or provided by `requires.ui_groups`;
 * `check_graphemes` — every value must form exactly one grapheme cluster unless the entry sets `options.allow_multi_grapheme`;
 * `check_unassigned_codepoints` — code points of a value that are unassigned according to ICU, including code points assigned from `value_ranges`;
 * `check_normalization_changes` — an entry whose normalization replaces its single code point with a different one (for example, U+212B → U+00C5) and that is not marked `Preserve`;
-* `check_duplicate_values` — two entries of the set whose values are equal after normalization (an entry with `Preserve` is compared as written); conflicts across sets are not checked here.
+* `check_duplicate_values` — two `CharacterEntry` items of the set whose values are equal after normalization (an entry with `Preserve` is compared as written); phantoms are excluded because sharing the source value is their purpose; conflicts across sets are not checked here.
 
 ## Display Order and Entries (`display_order` and `entries`)
 
@@ -179,4 +181,4 @@ All other rules use one severity scale: `Strict` (reject the set), `Warn` (log a
 * `ByIdSchema` — by the values of the identifier segments, in the order of the segments of the entry's schema;
 * `ByCodepoint` — by the code points of the entry's value.
 
-Inside `entries`, items such as `CharacterEntry` (including custom fields forwarded via `Field`) and `PhantomEntry` (with `id`, `of`, `merge` — `Replace` or `DeepMerge`, and `overrides` such as `ui` and `input`) define the characters in the set.
+Inside `entries`, items such as `CharacterEntry` (including custom fields forwarded via `Field`) and `PhantomEntry` (with `id`, optional `id_schema`, `of`, `merge` — `Replace` or `DeepMerge`, and `overrides` such as `ui`, `input`, `relations` and `options`) define the characters in the set. A phantom's `id` belongs to the enclosing set's namespace, while its source may belong to another namespace.

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
 // SPDX-License-Identifier: MPL-2.0
 //
-// Revision 4 2026/12/05
+// Revision 4 2026/12/07
 //
 //
 // Concept of a character entry in a character set. This concept is used to define
@@ -67,7 +67,9 @@ CharacterEntry(
 	//         segments. An Optional segment at the end may simply be omitted if
 	//         no unknown parts follow it.
 	//     The namespace prefix is normally not written: it is added from
-	//     CharacterSet.metadata.namespace.
+	//     CharacterSet.metadata.namespace. An explicit prefix is allowed only
+	//     when it is identical to that namespace; a different prefix is a load
+	//     error. A set without a namespace rejects every prefixed entry id.
 	//
 	// DeclarativeID
 	//     An ordered list of (name, value) pairs; the order in the block is the
@@ -96,6 +98,17 @@ CharacterEntry(
 	//     Required segments must be present.
 	//   - Part values must not contain “-”, “+” or “:” and must not be “!”.
 	//   - Repeating a field name is an error.
+	//   - `mark` is reserved for the trailing list of marks and cannot be used
+	//     as an ordinary unknown field. A string cannot express an unknown part
+	//     between schema segments; use DeclarativeID for that.
+	//
+	// A named unknown part may carry a qualifier used by a locale pattern, for
+	// example `before_type: "white"` or `after_letter: "dotless"`. This is
+	// naming information, not a structural relation. If the qualifier instead
+	// describes how the character was formed from another character, express it
+	// through `relations` (for example DerivedFrom with kind "turned"). The two
+	// mechanisms may coexist; Relation may be extended later if a case needs
+	// semantics that neither one currently expresses.
 	//
 	// Normalization:
 	//   The full registry identifier is assembled from the declarative form:
@@ -193,7 +206,13 @@ CharacterEntry(
 	// entries while also allowing ordinary text to be included in the same
 	// expression.
 	//
-	// References use the ${namespace:identifier} notation.
+	// References use the ${namespace:identifier} notation. Both raw and
+	// normalized identifiers are accepted. A reference without a namespace is
+	// resolved first in the referencing set's namespace, then among entries
+	// without a namespace. If both exist, the namespaced entry wins. A set
+	// without a namespace resolves an unqualified reference only among entries
+	// without a namespace. An explicit namespace always selects exactly that
+	// namespace.
 	//
 	// For example:
 	// RefTxt("a${diacritic:acute}")
@@ -564,6 +583,9 @@ CharacterEntry(
 	//     Identifier of the other character. Both the raw form
 	//     (“cyrillic:c-let-z-dzelo”) and the normalized form
 	//     (“cyrillic:c_let_z_dzelo”) are accepted; the loader normalizes it.
+	//     Unqualified targets use the same namespace lookup as RefTxt: the
+	//     referencing set's namespace first, then the global no-namespace
+	//     scope. An explicit namespace disables this fallback.
 	//     A target that does not exist as an entry is parsed by the same
 	//     identifier grammar, so localization can still use its parts.
 	//
@@ -579,9 +601,9 @@ CharacterEntry(
 	//     to exist as an entry (a virtual target).
 	//     Allowed for DerivedFrom, EquivalentTo, RelatedTo and NamesakeOf.
 	//     VariationOf and ComposedFrom always require an existing target.
-	//     If exists is true and the target is missing, loading fails.
-	//     If exists is false and an entry with this id appears, the loader warns
-	//     that the flag can be removed.
+	//     If exists is true and the target is missing, resolve_relations applies
+	//     (Strict by default). If exists is false and an entry with this id
+	//     appears, the loader warns that the flag can be removed.
 	//
 	// naming?: Auto
 	//     The role of the target in name generation.
@@ -592,7 +614,12 @@ CharacterEntry(
 	//     Ignore - the relation does not affect names.
 	//
 	// Order matters. Relations of the same type keep their order in the list.
-	// Relations must not form cycles.
+	// The directed graph of VariationOf, DerivedFrom and ComposedFrom must be
+	// acyclic across the entire loaded registry, including automatic relations.
+	// EquivalentTo, RelatedTo and NamesakeOf do not participate in this check:
+	// equivalence and loose associations may be mutual, and namesakes share a
+	// virtual target. Cycles in naming: Source / Alias expansion are rejected
+	// separately by the localization generator.
 	//
 	// -------------------------------------------------------------------------
 	// Relation types
@@ -695,12 +722,30 @@ CharacterEntry(
 	// fact is not entered twice:
 	//     “+mark” parts       → ComposedFrom (base, then marks)
 	//
+	// For an entry with marks [m1, m2, ...], the base is the longest existing
+	// proper prefix of its declarative identifier with a non-empty suffix of
+	// marks removed. If no such entry exists, the base is the identifier with
+	// all marks removed. The automatic mark relations contain only the marks
+	// absent from that base, in their original order. Thus a+breve+acute uses
+	// a+breve as its base and adds only acute when that intermediate exists;
+	// otherwise it uses a as its base and adds breve and acute. The base entry
+	// must exist; a missing base is an unresolved relation, not a reason to
+	// invent a virtual entry.
+	//
+	// Open: how a bare mark name is mapped to a qualified mark entry (for
+	// example acute → diacritic:acute). Do not silently assume the entry's own
+	// namespace or a fixed diacritic namespace until that rule is decided.
+	//
 	// Unknown identifier parts (for example “reversed” in
 	// “latin:c-let-z-dzelo-reversed”, or the number in “silver-2”) never create
 	// relations: there is no list of qualifiers that would tell them apart from
 	// any other part, so DerivedFrom and NamesakeOf are always written explicitly.
 	// Explicit relations are always allowed. An explicit relation with the same
-	// type and target replaces the automatic one.
+	// type, target and kind replaces the automatic one. If an entry declares any
+	// explicit ComposedFrom base or part relations, they replace the whole
+	// automatic ComposedFrom group; automatic and explicit bases must not be
+	// mixed. Explicit VariationOf, DerivedFrom and other relation types are
+	// unaffected and may coexist with either composition form.
 	//
 	// -------------------------------------------------------------------------
 	// Cases of the legacy DSL KeyPad covered by relations
@@ -864,15 +909,47 @@ CharacterEntry(
 
 PhantomEntry(
 	id: RegistryStrID("..."),
+	id_schema?: None,
 	of: "character_entry_identifier",
 
-	// Properties that override the corresponding values inherited from
-	// the source CharacterEntry.
+	// The source must resolve to a CharacterEntry, not to another phantom.
+	// This keeps expansion finite and makes the origin of inherited data
+	// explicit. The source is resolved before the phantom's overrides are
+	// merged.
 	//
-	// Only the properties required for the phantom entry need to be specified.
+	// The phantom has its own declarative identifier, parsed with id_schema or
+	// the enclosing set's default schema. It does not inherit the source's
+	// identifier roles or automatic ComposedFrom relations.
+	//
+	// value and repr are inherited by default. collections, ui, input and
+	// options are inherited and then combined with overrides according to the
+	// enclosing set's merge_policy. relations are not inherited: a phantom is
+	// an exposure of the same value in another context, not automatically the
+	// same variation, derivation or composition. Declare any needed relations
+	// explicitly on the phantom.
+	//
+	// The enclosing set's defaults are not applied a second time to the
+	// inherited source data. They apply only to fields explicitly supplied by
+	// the phantom's overrides, so a phantom does not accidentally acquire the
+	// source set's defaults and the target set's defaults together.
+	//
+	// A phantom is a distinct registry entry. It is excluded from
+	// check_duplicate_values, because sharing the source value is its purpose.
+	// options.count_in_total defaults to false for a phantom; setting it to
+	// true explicitly counts this exposure as well.
+	//
+	// The phantom's id belongs to the enclosing set's namespace, just like a
+	// CharacterEntry id. To expose a character in another namespace, declare
+	// the phantom in a set of that namespace and point `of` at the source.
+	//
+	// Properties that override the corresponding values inherited from
+	// the source CharacterEntry. Only the properties required for the phantom
+	// need to be specified.
 	//
 	overrides: (
 		ui: (...),
 		input: [...],
+		relations?: [...],
+		options?: (...),
 	),
 )
