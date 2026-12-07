@@ -1,4 +1,4 @@
-2026/12/05
+2026/12/07
 ├── .browserslistrc
 ├── .cargo/
 │   └── config.toml
@@ -178,6 +178,12 @@
 │   │   │       ├── localization/
 │   │   │       │   └── mod.rs
 │   │   │       ├── registries/
+│   │   │       │   ├── identifiers/
+│   │   │       │   │   ├── character/
+│   │   │       │   │   │   ├── entry.rs
+│   │   │       │   │   │   └── mod.rs
+│   │   │       │   │   ├── common.rs
+│   │   │       │   │   └── mod.rs
 │   │   │       │   └── mod.rs
 │   │   │       └── website/
 │   │   │           └── mod.rs

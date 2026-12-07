@@ -119,6 +119,8 @@ strum_macros = "0.28.0"
 # Memory and Data Structures
 smallvec = "1.16.6"
 
+arboard = "3.7.0"
+
 # Testing pu1.16.6 dependencies
 ## For database and other data tests
 proptest = "1"

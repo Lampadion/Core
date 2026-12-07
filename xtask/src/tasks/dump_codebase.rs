@@ -36,7 +36,14 @@ pub fn build_text(opts: &Opts) -> Res<String> {
 		out.push_str(rel);
 		out.push('\n');
 		let abs = root.join(rel);
-		let content = std::fs::read_to_string(&abs)?;
+		let content = match std::fs::read_to_string(&abs) {
+			Ok(c) => c,
+			Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+				eprintln!("warning: skipping {rel:?} (in git index but missing on disk)");
+				continue;
+			}
+			Err(e) => return Err(e.into()),
+		};
 		let content = if opts.preserve_comments {
 			content
 		} else {

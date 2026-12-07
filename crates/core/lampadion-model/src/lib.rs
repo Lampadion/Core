@@ -3,7 +3,6 @@
 
 pub mod application;
 pub mod concept;
-pub mod identifier;
 pub mod localization;
 pub mod registries;
 pub mod website;
