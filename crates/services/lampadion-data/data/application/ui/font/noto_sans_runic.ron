@@ -1,0 +1,8 @@
+FontResource(
+	url: "https://fonts.googleapis.com/css2?family=Noto+Sans+Runic&display=swap",
+	page: "https://fonts.google.com/noto/specimen/Noto+Sans+Runic",
+	family: "Noto Sans Runic",
+	range: [(0x16A0, 0x16FF)],
+	check_local: true,
+	license: "SIL Open Font License",
+)

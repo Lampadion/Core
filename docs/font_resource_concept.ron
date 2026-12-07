@@ -1,0 +1,14 @@
+FontResource(
+	// Используется для встраивания в css через import
+	url: "https://fonts.googleapis.com/css2?family=Noto+Sans+Runic&display=swap",
+	// Ссылка на страницу шрифта
+	page: "https://fonts.google.com/noto/specimen/Noto+Sans+Runic",
+	// Имя для использования в записях символов и css стилях
+	family: "Noto Sans Runic",
+	// Диапазоны покрываемых символов
+	range: [(0x16A0, 0x16FF)],
+	// Использовать local() в css
+	check_local: true,
+
+	license: "SIL Open Font License",
+)
