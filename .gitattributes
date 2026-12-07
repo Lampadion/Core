@@ -22,3 +22,8 @@
 *.ai   binary
 *.sketch binary
 *.xcf  binary
+
+*.ttf binrary
+*.otf binary
+*.woff binary
+*.woff2 binary

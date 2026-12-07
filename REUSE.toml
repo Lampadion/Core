@@ -13,6 +13,8 @@ path = [
   "fuzz/**",
   "locale/**",
   "xtask/**",
+  ".devcontainer/**",
+  ".github/**",
 
   ".browserslistrc",
   ".dockerignore",
@@ -32,9 +34,11 @@ path = [
   "Makefile",
   "README.md",
   "SECURITY.md",
+  "TERMS_OF_USE.md",
   "NOTICE",
   "clippy.toml",
   "rust-toolchain.toml",
+  "workspace-snapshot.toml",
 ]
 SPDX-FileCopyrightText = "© 2026 Yalla Nkardaz"
 SPDX-License-Identifier = "MPL-2.0"
@@ -45,4 +49,23 @@ precedence = "aggregate"
 path = ["design/**", "crates/presentation/lampadion-assets/assets/graphics/**"]
 SPDX-FileCopyrightText = "© 2026 Yalla Nkardaz"
 SPDX-License-Identifier = "CC-BY-NC-SA-4.0"
+precedence = "override"
+
+[[annotations]]
+path = ["crates/presentation/lampadion-assets/assets/fonts/noto/**"]
+SPDX-FileCopyrightText = "© 2015–2026 The Noto Project Authors, Google LLC"
+SPDX-License-Identifier = "OFL-1.1"
+SPDX-FileComment = "Source: https://github.com/notofonts"
+precedence = "override"
+
+[[annotations]]
+path = ["crates/presentation/lampadion-assets/assets/fonts/catrinity/**"]
+SPDX-FileCopyrightText = "© 2021 Alexander Lange"
+SPDX-License-Identifier = "OFL-1.1"
+precedence = "override"
+
+[[annotations]]
+path = ["crates/presentation/lampadion-assets/assets/fonts/quivira/**"]
+SPDX-FileCopyrightText = "© 2019 Alexander Lange"
+SPDX-License-Identifier = "LicenseRef-PublicDomain"
 precedence = "override"

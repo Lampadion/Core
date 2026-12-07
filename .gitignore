@@ -82,3 +82,5 @@ apps/lampadion-website/public/dev-icons/
 *.icns
 
 *.dump.rs
+
+crates/presentation/lampadion-assets/assets/fonts/

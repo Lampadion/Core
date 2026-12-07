@@ -1,14 +1,19 @@
 FontResource(
+	id: "noto_sans_runic",
+	// Файл (если существует в проекте)
+	file?: "noto/Noto-Sans.Runic.woff2",
 	// Используется для встраивания в css через import
 	url: "https://fonts.googleapis.com/css2?family=Noto+Sans+Runic&display=swap",
 	// Ссылка на страницу шрифта
-	page: "https://fonts.google.com/noto/specimen/Noto+Sans+Runic",
+	page?: "https://fonts.google.com/noto/specimen/Noto+Sans+Runic",
 	// Имя для использования в записях символов и css стилях
 	family: "Noto Sans Runic",
 	// Диапазоны покрываемых символов
-	range: [(0x16A0, 0x16FF)],
+	range?: [(0x16A0, 0x16FF)],
 	// Использовать local() в css
-	check_local: true,
+	check_local?: true,
 
-	license: "SIL Open Font License",
+	license?: "SIL Open Font License",
+	license_url?: "https://fonts.google.com/noto/specimen/Noto+Sans+Runic/license?preview.script=Runr",
+	provider?: "Google Fonts",
 )
