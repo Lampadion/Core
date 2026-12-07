@@ -310,10 +310,11 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 | --- | --- |
 | `CharacterEntry` | An individual character or sequence with `id`, optional `id_schema`, `value`, `repr`, `collections`, `ui`, `input`, `relations` and `options`. |
 | `PhantomEntry` | A derived entry (`id`, optional `id_schema`, `of`, `merge`, `overrides`) that reuses an existing `CharacterEntry` in a different input/UI context (for example, exposing a Latin or punctuation character inside the IPA domain). It inherits the source value and representations, but not its relations, and is excluded from character totals by default. |
+| `GroupEntry` | A one-dimensional entry generator using an `id` template and ordered `members` with typed `vars`, explicit values or `value_sequence`, shared properties, and parallel `items`/`expand`. It is neither a collection nor a UI group. |
 | `MatrixEntry` | A grid generator that expands `id_template` across `axes` using `value: Computed(...)` rules, shared `metadata`, `options` and point `overrides` (`CellOverride`). |
 
 **Symbol** (resolved entry)
-: A resolved, normalized entry in memory after schemas, defaults, matrices, phantoms and references have been processed.
+: A resolved, normalized entry in memory after schemas, defaults, groups, matrices, phantoms and references have been processed.
 
 ### Identifiers and schemas
 
@@ -366,7 +367,13 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 
 A `kind` is a free string: there is no list of allowed values. Each relation may also specify `naming` (`Auto`, `Source`, `Alias`, `Ignore`) to control how the target participates in localized name and alias generation. The directed graph of `VariationOf`, `DerivedFrom` and `ComposedFrom`, including automatic relations, must be acyclic across the entire registry; `EquivalentTo`, `RelatedTo` and `NamesakeOf` do not participate in this check.
 
-### Matrix generation
+### Group and matrix generation
+
+**Group entry** (`GroupEntry`)
+: Expands a one-dimensional `members` list into ordinary `CharacterEntry` items. The shared `id` template uses `{name}` for strings and `Field("name")` for typed values from `Member.vars`. Values are explicit or assigned by `value_sequence(start, step)` using the zero-based member index. `items`/`expand` let one member produce several coordinated variants, such as a case pair, without forming a Cartesian product. See `concepts/group-entry.md`.
+
+**Group member** (`Member`) and **member variant** (`Item` / `Expansion`)
+: A `Member` supplies variables, a value, and local properties; an `Item` is a compact variant with variables and a value, while an `Expansion` additionally accepts entry properties for one parallel entry from the same member. Neither is a standalone registry entry before expansion.
 
 **Matrix entry** (`MatrixEntry`)
 : Generates regular grids of characters (such as `A–Z` / `a–z` or full Unicode blocks) from:

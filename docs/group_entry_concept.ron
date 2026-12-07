@@ -1,0 +1,350 @@
+// SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+// SPDX-License-Identifier: MPL-2.0
+//
+// Revision 1 2026/12/08
+//
+// Concept of a GroupEntry: an ordered, one-dimensional family of character
+// entries declared together. A group is an expansion construct, not a runtime
+// symbol, a collection, or a UI display group.
+//
+// =============================================================================
+// Purpose and boundaries
+// =============================================================================
+//
+// Use GroupEntry when several entries share a template but each member has its
+// own variables, values, or exceptions. It covers flat lists, short arithmetic
+// code point sequences, and a small number of parallel variants of one member.
+//
+// Use MatrixEntry for a Cartesian product of independent axes or for values
+// computed from axis coordinates. Use PhantomEntry to expose an existing entry
+// in another context. GroupEntry does not replace either one.
+//
+// A GroupEntry itself has no registry id, value, input bindings, or GUI entry.
+// Expansion produces ordinary CharacterEntry items. All existing validation,
+// normalization, localization, and indexing rules apply to those results.
+// The `id` field below is a template, not the group's own registry id.
+//
+// =============================================================================
+// GroupEntry
+// =============================================================================
+
+GroupEntry(
+	// Selects the identifier schema for every generated entry, unless a member
+	// or expansion overrides it. If omitted, the set default is used.
+	id_schema?: None,
+
+	// A raw RegistryStrID template, without the set namespace. Each {name} is
+	// replaced by the string form of a member variable. The result is parsed by
+	// the selected CharacterIdSchema exactly like a CharacterEntry id.
+	//
+	// Example: "n-let-tone_bar_{level}".
+	id: "n-let-tone_bar_{level}",
+
+	// Optional arithmetic source of Cp values. It is used only by generated
+	// entries that do not receive an explicit value from their expansion or
+	// member. start must be Cp; step is a non-zero signed integer.
+	//
+	// The sequence position is the zero-based member index, not a count of
+	// generated entries. Thus a member producing a case pair consumes one
+	// sequence position, and an explicit exception never shifts later members.
+	//
+	// For member index i (zero-based), the generated value is:
+	//     start + i * step
+	// Every computed value must be a Unicode scalar value.
+	value_sequence?: (
+		start: Cp(0x02E5),
+		step: 1,
+	),
+
+	// Shared properties use the same shapes as CharacterEntry. They are merged
+	// with member and expansion properties using CharacterSet.merge_policy.
+	// `value` and `id` are not shared properties: value comes from the member,
+	// expansion, or value_sequence; id comes from the template above.
+	//
+	// repr and relations may contain Field(...) substitutions. Shared relations
+	// are useful for a family of variations or derived forms; their targets and
+	// kinds are checked after expansion just like ordinary entry relations.
+	collections?: ["ipa", "tone"],
+	ui?: (
+		display_groups?: [
+			DisplayGroup(tab: "domains", target: "ipa", group: "tone_bars"),
+		],
+	),
+	input?: [
+		Mode(
+			Domain("ipa"), (
+				list: [
+					Bind(
+						id: "tone_{level}",
+						trigger: Field("trigger"),
+						modifiers: [LeftAlt],
+					),
+				]
+			)
+		),
+		Mode(
+			Compose, (
+				list: [
+					InputSequence(
+						id: "tone_{level}",
+						case: None,
+						sequence: RawTxt("tn {abbr}"),
+					),
+				]
+			)
+		),
+	],
+	relations?: [
+		Relation(
+			type: VariationOf,
+			target: Field("base"),
+			kind: Field("variation"),
+		),
+	],
+	options?: (
+		hidden: false,
+	),
+
+	// Ordered members. Expansion order is member order, then items/expand order
+	// inside each member. This order is preserved for Manual display and for
+	// deterministic diagnostics.
+	members: [
+		Member(
+			// Variables are declared in `vars`. Their names must not collide
+			// with native Member fields or with another variable.
+			vars: (
+				level: "extra_high",
+				abbr: "eh",
+				trigger: Key(Latin("7")),
+			),
+
+			// A member may instead provide one concrete value. This suppresses
+			// value_sequence for this member without changing its index.
+			// value: Cp(0x02E5),
+
+			// Native CharacterEntry properties may be overridden at member
+			// level. They take precedence over group properties.
+			// options: (hidden: true),
+		),
+		Member(
+			vars: (level: "high", abbr: "h", trigger: Key(Latin("8"))),
+		),
+		Member(
+			vars: (level: "mid", abbr: "m", trigger: Key(Latin("9"))),
+		),
+		Member(
+			vars: (level: "low", abbr: "l", trigger: Key(Latin("0"))),
+		),
+		Member(
+			vars: (level: "extra_low", abbr: "el", trigger: Key(Latin("-"))),
+		),
+	],
+)
+
+// =============================================================================
+// Member variables and typed substitutions
+// =============================================================================
+//
+// `vars` is an ordered map of typed values. Supported values are String, Bool,
+// Integer, Cp, and any value accepted by CharacterSet.fields, including Key,
+// ModifierIdentifier, StateIdentifier, lists, and nested structures.
+//
+// Two substitution forms have deliberately different meanings:
+//
+// {name}
+//     Text-only interpolation in id, RawTxt, RefTxt, display_sequence, and
+//     other string-bearing fields. String, Bool, Integer, and Cp have a
+//     canonical string form. Cp uses its uppercase hexadecimal code point
+//     without U+ or 0x. Other types are not stringifiable and are an error.
+//     {{ and }} denote literal braces. An unknown variable is an error.
+//
+// Field("name")
+//     Inserts the typed value without string conversion. It may stand wherever
+//     the target type is known: trigger, value, relation target/kind, a list
+//     element, or an entire list. OptionalField("name") omits an absent value
+//     just as it does in CharacterSet.defaults.
+//
+// Field("name") in a GroupEntry template refers to the current Member's vars.
+// CharacterSet.defaults continues to use Field("custom.path") for set custom
+// fields; the two scopes are never implicitly mixed. A member variable may
+// shadow a set custom field only inside GroupEntry, where `vars` is
+// unambiguously the member scope.
+//
+// Substitutions are resolved before the generated CharacterEntry is validated.
+// A substituted id is never reparsed as a template: braces produced by a
+// variable value are ordinary invalid identifier characters, not recursion.
+//
+// =============================================================================
+// Parallel expansion of one member
+// =============================================================================
+//
+// A member normally produces one CharacterEntry. `expand` instead provides an
+// ordered list of parallel Expansion items. Each item produces exactly one
+// entry from the same member. This is a zip of corresponding variants, not a
+// Cartesian product of independent axes.
+//
+// `items` is the compact form for variants that need only vars and optionally
+// value/value_offset. Each Item is equivalent to an Expansion with the same
+// fields. `items` and `expand` are mutually exclusive on one Member; use
+// `expand` when a variant also needs id_schema or CharacterEntry properties.
+//
+// Expansion can override vars, value, id_schema, and any CharacterEntry
+// property. Its vars are merged over the member's vars; a variable may be set
+// to None to remove it for that expansion. All other properties follow the
+// same merge policy as group/member properties. An Expansion cannot contain
+// another items/expand list.
+//
+// Example: one member produces capital and small Glagolitic letters. The
+// member index advances once, to the next member, not twice.
+
+GroupEntry(
+	id: "{case}-let-{name}",
+	value_sequence: (start: Cp(0x2C00), step: 1),
+	members: [
+		Member(
+			vars: (name: "az"),
+			expand: [
+				Expansion(vars: (case: "c"), value: Cp(0x2C00)),
+				Expansion(vars: (case: "s"), value: Cp(0x2C30)),
+			],
+		),
+		Member(
+			vars: (name: "buky"),
+			expand: [
+				Expansion(vars: (case: "c"), value: Cp(0x2C01)),
+				Expansion(vars: (case: "s"), value: Cp(0x2C31)),
+			],
+		),
+	],
+)
+
+// If value_sequence were used without explicit values in this example, the
+// first member would produce Cp(0x2C00) twice unless each Expansion supplied
+// an offset. For parallel variants with different values, explicit values are
+// usually clearer. `value_offset` is available for the regular case:
+//
+//     Expansion(vars: (case: "c"), value_offset: 0),
+//     Expansion(vars: (case: "s"), value_offset: 0x30),
+//
+// value_offset is a signed integer added to the member's sequence value. It is
+// valid only when that value comes from value_sequence and is mutually
+// exclusive with an explicit value. It does not change the member index.
+//
+// =============================================================================
+// Explicit irregular values: Roman numerals
+// =============================================================================
+//
+// A flat group needs no sequence when values are irregular. Parallel expansions
+// can carry independent values and variables.
+
+GroupEntry(
+	id: "{case}-num-{number}",
+	members: [
+		Member(
+			vars: (case: "c"),
+			items: [
+				Item(vars: (number: "1"), value: Cp(0x2160)),
+				Item(vars: (number: "2"), value: Cp(0x2161)),
+				Item(vars: (number: "3"), value: Cp(0x2162)),
+				Item(vars: (number: "50"), value: Cp(0x216C)),
+				Item(vars: (number: "1000"), value: Cp(0x216F)),
+			],
+		),
+		Member(
+			vars: (case: "s"),
+			items: [
+				Item(vars: (number: "1"), value: Cp(0x2170)),
+				Item(vars: (number: "2"), value: Cp(0x2171)),
+				Item(vars: (number: "3"), value: Cp(0x2172)),
+				Item(vars: (number: "50"), value: Cp(0x217E)),
+				Item(vars: (number: "1000"), value: Cp(0x217F)),
+			],
+		),
+	],
+)
+
+// =============================================================================
+// Shared properties with member-specific values: chess pieces
+// =============================================================================
+//
+// The group carries the common font and input template. Each member supplies
+// the piece name, recipe fragment, and value. A second group can reuse the same
+// member list with a different color and value sequence; sharing member lists
+// across groups is a separate reuse concern and is not implicit in GroupEntry.
+
+GroupEntry(
+	id: "n-piece-{piece}-white",
+	value_sequence: (start: Cp(0x2654), step: 1),
+	ui: (
+		style: (font_family: "Noto Sans Symbols 2"),
+	),
+	input: [
+		Mode(
+			Compose, (
+				list: [
+					InputSequence(
+						id: "white_{piece}",
+						case: None,
+						sequence: RawTxt("chw {abbr}"),
+					),
+				]
+			)
+		),
+	],
+	members: [
+		Member(vars: (piece: "king", abbr: "k")),
+		Member(vars: (piece: "queen", abbr: "q")),
+		Member(vars: (piece: "rook", abbr: "r")),
+		Member(vars: (piece: "bishop", abbr: "b")),
+		Member(vars: (piece: "knight", abbr: "nt")),
+		Member(vars: (piece: "pawn", abbr: "p")),
+		Member(vars: (piece: "equihopper", abbr: "eq"), value: Cp(0x1FA48)),
+	],
+)
+
+// =============================================================================
+// Merge and expansion pipeline
+// =============================================================================
+//
+// 1. Read the group, its members, and optional parallel items/expansions.
+// 2. For each member/expansion pair, merge vars and resolve the id template.
+// 3. Choose value: explicit expansion/member value, or value_sequence at the
+//    member's zero-based index plus an optional value_offset.
+// 4. Merge CharacterSet.defaults, group properties, member properties, and
+//    expansion properties in that order, using CharacterSet.merge_policy.
+// 5. Resolve {name} and Field("name") substitutions in the resulting entry.
+// 6. Parse the generated id into declarative form and normalize it.
+// 7. Resolve RefTxt and relations, then run all ordinary registry validation.
+//
+// A member-level explicit value suppresses value_sequence for every expansion
+// of that member unless an expansion supplies its own value. An expansion-level
+// explicit value suppresses it only for that expansion. Neither case changes
+// the member index, so adding an exception or a parallel variant cannot shift
+// later members.
+//
+// GroupEntry does not consume CharacterSet.value_ranges positions: it has its
+// own value assignment rules. Generated entries are not fed back into the set's
+// range allocator.
+//
+// =============================================================================
+// Validation
+// =============================================================================
+//
+// Load errors:
+// - empty members, or an empty items/expand list when present;
+// - both items and expand on one Member;
+// - duplicate variable names, or a variable name colliding with a native
+//   Member/Item/Expansion field;
+// - an unknown {name}, a non-stringifiable interpolation, an unknown Field,
+//   or a substituted value of the wrong type;
+// - a generated id that does not satisfy the selected schema, or duplicate
+//   normalized ids across the registry;
+// - value_sequence with a non-Cp start, zero step, or a computed value outside
+//   the Unicode scalar range;
+// - value_offset without value_sequence, or together with an explicit value;
+// - both member value and expansion value for the same generated entry;
+// - nested items/expand lists, or a generated entry without a value;
+// - any ordinary CharacterEntry validation failure after expansion.
+//
+// The group itself is not a relation target and cannot be referenced by ${...}.
+// References always address generated entries by their normalized ids.

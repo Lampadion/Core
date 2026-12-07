@@ -93,7 +93,7 @@ flowchart TB
 
 ### `lampadion-model`
 
-Декларативная модель наборов символов (`CharacterSet`), записей (`CharacterEntry`, `PhantomEntry`, `MatrixEntry`), связей (`relations`), режимов (`Mode`), триггеров (`Key`, `InputSequence`) и представлений.
+Декларативная модель наборов символов (`CharacterSet`), записей (`CharacterEntry`, `PhantomEntry`, `GroupEntry`, `MatrixEntry`), связей (`relations`), режимов (`Mode`), триггеров (`Key`, `InputSequence`) и представлений.
 
 ### `lampadion-config`
 

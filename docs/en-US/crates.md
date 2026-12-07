@@ -93,7 +93,7 @@ The crate root is organized by area of use. `common` contains only types shared 
 
 ### `lampadion-model`
 
-Declarative model for character sets (`CharacterSet`), entries (`CharacterEntry`, `PhantomEntry`, `MatrixEntry`), relations (`relations`), modes (`Mode`), triggers (`Key`, `InputSequence`), and representations.
+Declarative model for character sets (`CharacterSet`), entries (`CharacterEntry`, `PhantomEntry`, `GroupEntry`, `MatrixEntry`), relations (`relations`), modes (`Mode`), triggers (`Key`, `InputSequence`), and representations.
 
 ### `lampadion-config`
 
