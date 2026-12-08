@@ -79,6 +79,55 @@ AxisItem(
 
 `AxisIndex(axis)` always returns the zero-based item index. `AxisOffset(axis)` returns the explicit or range-computed offset.
 
+### Explicit Names with Computed Offsets: Cyrillic
+
+An item name need not be a single scalar or follow an arithmetic pattern. `vars.letter` supplies the identifier fragment, while `AxisIndex("letter")` independently returns the item position:
+
+```ron
+MatrixEntry(
+	id: "{case}-let-{letter}",
+	axes: [
+		Axis(
+			name: "letter",
+			items: [
+				AxisItem(vars: (letter: "a")),
+				AxisItem(vars: (letter: "b")),
+				AxisItem(vars: (letter: "v")),
+				AxisItem(vars: (letter: "g")),
+				AxisItem(vars: (letter: "d")),
+				AxisItem(vars: (letter: "ye")),
+				AxisItem(vars: (letter: "zh")),
+				// ... z, i, j, k, l, m, n, o, p, r, s, t, u, f, h, ts, ch, sh ...
+				AxisItem(vars: (letter: "shch")),
+				AxisItem(vars: (letter: "yer")),
+				AxisItem(vars: (letter: "yeri")),
+				AxisItem(vars: (letter: "e")),
+				AxisItem(vars: (letter: "yu")),
+				AxisItem(vars: (letter: "ya")),
+			],
+		),
+		Axis(
+			name: "case",
+			items: [
+				AxisItem(vars: (case: "c"), base: Cp(0x0410)),
+				AxisItem(vars: (case: "s"), base: Cp(0x0430)),
+			],
+		),
+	],
+	value: AddCodePoint(
+		base: AxisValue(axis: "case", field: "base"),
+		offset: AxisIndex("letter"),
+		step: 1,
+	),
+)
+```
+
+`zh` has index 5 and produces `U+0416`/`U+0436`; `shch` has index 26 and produces `U+0429`/`U+0449`; `ya` has index 32 and produces `U+042F`/`U+044F`. A name never becomes an offset by itself.
+
+If a Unicode gap requires a different offset, declare it explicitly: `AxisItem(vars: (letter: "yo"), offset: 6)`. `AxisOffset` then returns 6, while `AxisIndex` still returns the actual item position. Use `AxisOffset` in `AddCodePoint` for such a grid.
+
+The complete 33-item list is in `docs/matrix_entry_concept.ron`.
+
 ## 4. Typed Computation
 
 There are no string formulas. The small expression model contains:
@@ -146,9 +195,13 @@ They do not change coordinates or shift other cell values.
 `CellOverride` can:
 
 - replace `value` and `id_schema`;
-- merge `collections`, `ui`, `input`, `relations`, `options`, and `repr` using `CharacterSet.merge_policy`.
+- merge `collections`, `ui`, `input`, `relations`, `options`, and `repr` using `CharacterSet.merge_policy`;
+- add or replace typed `vars` used by templates and `AxisValue`;
+- replace the computational `base` and `offset`.
 
-`vars` and coordinates cannot be overridden. Several overrides may target one cell and apply in declaration order. An override or exclusion matching no cell is an error. An excluded cell cannot be reintroduced by an override.
+Coordinate identity is not overridden: axis keys, `index`, and the selector remain stable. Changing `vars`/`base`/`offset` affects the generated entry, not which cell the override matches. This permits a whole form to use a different starting point without splitting the matrix.
+
+Several overrides may target one cell and apply in declaration order. An override or exclusion matching no cell is an error. An excluded cell cannot be reintroduced by an override.
 
 `exclude` applies before value evaluation and overrides.
 

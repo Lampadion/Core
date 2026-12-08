@@ -181,6 +181,79 @@ MatrixEntry(
 // string expressions, or user-defined functions in this concept.
 //
 // =============================================================================
+// Explicit names with computed offsets: basic Cyrillic
+// =============================================================================
+//
+// An AxisItem name does not have to be a single scalar or follow an arithmetic
+// pattern. `vars.letter` supplies the identifier fragment, while AxisIndex
+// supplies the independent numeric coordinate. Thus zh, shch, yeru, and other
+// explicit names still use the same base + index rule as a...z.
+
+MatrixEntry(
+	id: "{case}-let-{letter}",
+	axes: [
+		Axis(
+			name: "letter",
+			items: [
+				AxisItem(vars: (letter: "a")),
+				AxisItem(vars: (letter: "b")),
+				AxisItem(vars: (letter: "v")),
+				AxisItem(vars: (letter: "g")),
+				AxisItem(vars: (letter: "d")),
+				AxisItem(vars: (letter: "ye")),
+				AxisItem(vars: (letter: "zh")),
+				AxisItem(vars: (letter: "z")),
+				AxisItem(vars: (letter: "i")),
+				AxisItem(vars: (letter: "j")),
+				AxisItem(vars: (letter: "k")),
+				AxisItem(vars: (letter: "l")),
+				AxisItem(vars: (letter: "m")),
+				AxisItem(vars: (letter: "n")),
+				AxisItem(vars: (letter: "o")),
+				AxisItem(vars: (letter: "p")),
+				AxisItem(vars: (letter: "r")),
+				AxisItem(vars: (letter: "s")),
+				AxisItem(vars: (letter: "t")),
+				AxisItem(vars: (letter: "u")),
+				AxisItem(vars: (letter: "f")),
+				AxisItem(vars: (letter: "h")),
+				AxisItem(vars: (letter: "ts")),
+				AxisItem(vars: (letter: "ch")),
+				AxisItem(vars: (letter: "sh")),
+				AxisItem(vars: (letter: "shch")),
+				AxisItem(vars: (letter: "yer")),
+				AxisItem(vars: (letter: "yeri")),
+				AxisItem(vars: (letter: "e")),
+				AxisItem(vars: (letter: "yu")),
+				AxisItem(vars: (letter: "ya")),
+			],
+		),
+		Axis(
+			name: "case",
+			items: [
+				AxisItem(vars: (case: "c"), base: Cp(0x0410)),
+				AxisItem(vars: (case: "s"), base: Cp(0x0430)),
+			],
+		),
+	],
+	value: AddCodePoint(
+		base: AxisValue(axis: "case", field: "base"),
+		offset: AxisIndex("letter"),
+		step: 1,
+	),
+)
+
+// The item with letter = "zh" has index 5, so its values are U+0416/U+0436.
+// The item with letter = "shch" has index 26, so U+0429/U+0449. The item with
+// letter = "ya" has index 32, so U+042F/U+044F. Names never become offsets by
+// themselves. If a Unicode gap requires a different offset, set it explicitly:
+//
+//     AxisItem(vars: (letter: "yo"), offset: 6)
+//
+// AxisOffset("letter") then returns 6 while AxisIndex("letter") still returns
+// the item's actual position. Use AxisOffset in AddCodePoint for such a grid.
+//
+// =============================================================================
 // Mathematical alphabets: forms × letters, with Unicode exceptions
 // =============================================================================
 
@@ -285,7 +358,13 @@ MatrixEntry(
 // - id_schema replaces the schema for matching generated entries;
 // - collections, ui, input, relations, options, and repr are merged using
 //   CharacterSet.merge_policy;
-// - vars is not overridden: coordinates and template variables remain stable.
+// - vars may add or replace typed variables used by templates and AxisValue;
+// - base and offset may replace the computational fields of the coordinate.
+//
+// Coordinate identity is not overridden: axis keys, index, and the selector
+// remain stable. Changing vars/base/offset affects the generated entry, not
+// which cell the override matches. This permits a whole form to use a different
+// starting point without splitting the matrix.
 //
 // Overrides are evaluated in declaration order and merged into the same cell
 // in that order. Two overrides may target the same cell; later properties win

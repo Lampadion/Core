@@ -79,6 +79,55 @@ AxisItem(
 
 `AxisIndex(axis)` всегда возвращает нулевой индекс элемента. `AxisOffset(axis)` возвращает явный `offset` или вычисленный диапазоном.
 
+### Явные имена с вычисляемым смещением: кириллица
+
+Имя элемента не обязано быть одиночным скаляром или следовать арифметической закономерности. `vars.letter` задаёт фрагмент идентификатора, а `AxisIndex("letter")` независимо возвращает позицию элемента:
+
+```ron
+MatrixEntry(
+	id: "{case}-let-{letter}",
+	axes: [
+		Axis(
+			name: "letter",
+			items: [
+				AxisItem(vars: (letter: "a")),
+				AxisItem(vars: (letter: "b")),
+				AxisItem(vars: (letter: "v")),
+				AxisItem(vars: (letter: "g")),
+				AxisItem(vars: (letter: "d")),
+				AxisItem(vars: (letter: "ye")),
+				AxisItem(vars: (letter: "zh")),
+				// ... z, i, j, k, l, m, n, o, p, r, s, t, u, f, h, ts, ch, sh ...
+				AxisItem(vars: (letter: "shch")),
+				AxisItem(vars: (letter: "yer")),
+				AxisItem(vars: (letter: "yeri")),
+				AxisItem(vars: (letter: "e")),
+				AxisItem(vars: (letter: "yu")),
+				AxisItem(vars: (letter: "ya")),
+			],
+		),
+		Axis(
+			name: "case",
+			items: [
+				AxisItem(vars: (case: "c"), base: Cp(0x0410)),
+				AxisItem(vars: (case: "s"), base: Cp(0x0430)),
+			],
+		),
+	],
+	value: AddCodePoint(
+		base: AxisValue(axis: "case", field: "base"),
+		offset: AxisIndex("letter"),
+		step: 1,
+	),
+)
+```
+
+`zh` имеет индекс 5 и получает `U+0416`/`U+0436`; `shch` — индекс 26 и `U+0429`/`U+0449`; `ya` — индекс 32 и `U+042F`/`U+044F`. Имя само по себе не становится смещением.
+
+Если Unicode-разрыв требует другого смещения, его задают явно: `AxisItem(vars: (letter: "yo"), offset: 6)`. Тогда `AxisOffset` возвращает 6, а `AxisIndex` продолжает возвращать фактическую позицию элемента. Для такой сетки в `AddCodePoint` используется `AxisOffset`.
+
+Полный список из 33 элементов приведён в `docs/matrix_entry_concept.ron`.
+
 ## 4. Типизированные вычисления
 
 Строковых формул нет. Используется небольшая модель выражений:
@@ -146,9 +195,13 @@ overrides: [
 `CellOverride` может:
 
 - заменить `value` и `id_schema`;
-- изменить `collections`, `ui`, `input`, `relations`, `options`, `repr` по `CharacterSet.merge_policy`.
+- изменить `collections`, `ui`, `input`, `relations`, `options`, `repr` по `CharacterSet.merge_policy`;
+- добавить или заменить типизированные `vars`, используемые шаблонами и `AxisValue`;
+- заменить вычислительные `base` и `offset`.
 
-`vars` и координаты не переопределяются. Несколько overrides могут относиться к одной ячейке и применяются в порядке объявления. Override или exclude, не совпадающий ни с одной ячейкой, — ошибка. Исключённая ячейка не восстанавливается override.
+Идентичность координаты не переопределяется: ключи осей, `index` и селектор остаются стабильными. Изменение `vars`/`base`/`offset` влияет на порождённую запись, но не на то, какая ячейка сопоставляется override. Это позволяет всей форме использовать другую стартовую точку без разделения матрицы.
+
+Несколько overrides могут относиться к одной ячейке и применяются в порядке объявления. Override или exclude, не совпадающий ни с одной ячейкой, — ошибка. Исключённая ячейка не восстанавливается override.
 
 `exclude` применяется до вычисления значений и overrides.
 
