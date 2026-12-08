@@ -321,7 +321,9 @@ CharacterSet(
 	// Declares how `defaults` are combined with per-entry values, how
 	// `Phantom.overrides` are combined with the source CharacterEntry, how
 	// GroupEntry properties are combined with Member and Expansion properties,
-	// and how MatrixEntry properties are combined with CellOverride properties.
+	// how MatrixEntry properties are combined with CellOverride properties,
+	// and how ReferencedEntry properties are combined with existing entries
+	// when on_existing is Merge.
 	//
 	// Making this explicit avoids relying on undocumented conventions and
 	// makes the behavior predictable across sets and mods.
@@ -352,6 +354,11 @@ CharacterSet(
 	// For MatrixEntry, precedence is defaults → matrix → matching CellOverride
 	// items in declaration order. Field(...) reads the current cell's vars.
 	// See matrix_entry_concept.ron.
+	//
+	// For ReferencedEntry, precedence is defaults → ReferencedEntry. With
+	// on_existing: Merge, generated properties are merged into the existing
+	// entry, which wins scalar conflicts; its value and id never change.
+	// See referenced_entry_concept.ron.
 	//
 	merge_policy: (
 		// Collections are set-unioned, preserving first-seen order.
@@ -617,8 +624,10 @@ CharacterSet(
 	// illustrate representative forms and are not an exhaustive list.
 	// GroupEntry expands its ordered members into CharacterEntry items before
 	// registry validation; see group_entry_concept.ron. MatrixEntry expands the
-	// Cartesian product of its axes; see matrix_entry_concept.ron. Shared
-	// definitions are expanded before either generator.
+	// Cartesian product of its axes; see matrix_entry_concept.ron. ReferencedEntry
+	// expands sources selected from the already loaded registry; see
+	// referenced_entry_concept.ron. Shared definitions are expanded before
+	// either generator.
 	//
 	// Order of the entries in lists:
 	//

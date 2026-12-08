@@ -1,0 +1,294 @@
+// SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+// SPDX-License-Identifier: MPL-2.0
+//
+// Revision 1 2026/12/08
+//
+// Concept of a ReferencedEntry: a deterministic family of character entries
+// generated from sources selected from the loaded registry.
+//
+// =============================================================================
+// Purpose and boundaries
+// =============================================================================
+//
+// Use ReferencedEntry when generated entries must be based on existing
+// registry entries rather than on literal members or axes. Sources are queries
+// over the registry; their results form ordered axes. Each coordinate produces
+// one CharacterEntry with its own id, value, relations, and properties.
+//
+// Use GroupEntry for a literal one-dimensional list, MatrixEntry for literal
+// Cartesian axes, and PhantomEntry to expose one existing entry. Referenced
+// generation is not the Compose input mode: it runs at load time and creates
+// persistent registry entries before input processing begins.
+//
+// =============================================================================
+// Basic letters × diacritics
+// =============================================================================
+
+ReferencedEntry(
+	id_schema?: None,
+	id: "{case}-let-{letter}+{mark}",
+	on_existing: KeepExisting,
+
+	// Sources are ordered. The last source changes fastest, as in MatrixEntry.
+	// Each source selects an ordered list of existing entries.
+	sources: [
+		Source(
+			name: "base",
+			select: Entries(
+				namespace: "latin",
+				where: (collections: ["basic_latin"]),
+			),
+			expose: ["case", "letter"],
+		),
+		Source(
+			name: "mark",
+			select: Entries(
+				namespace: "diacritic",
+				where: (hidden: false),
+			),
+			expose: (mark: "local_id"),
+		),
+	],
+
+	// Compose the value from source values. Ref("base") and Ref("mark")
+	// identify the source entries; their values are concatenated in this order.
+	// Nfc then composes the result where Unicode provides a precomposed form.
+	value: Compose(
+		parts: [Ref("base"), Ref("mark")],
+		normalization: Nfc,
+		on_missing_precomposed: Skip,
+	),
+
+	// Relations are generated systematically for every coordinate.
+	relations: [
+		Relation(
+			type: ComposedFrom,
+			target: Ref("base"),
+			kind: "base",
+		),
+		Relation(
+			type: ComposedFrom,
+			target: Ref("mark"),
+			kind: "mark",
+		),
+	],
+
+	input: [
+		Mode(
+			Compose, (
+				list: [
+					InputSequence(
+						id: "{case}_{letter}_{mark}",
+						case: Follow,
+						sequence: RefTxt("${base}${mark}"),
+						display_sequence: RefTxt("${base}${dotted_circle}${mark}"),
+					),
+				]
+			)
+		),
+	],
+)
+
+// =============================================================================
+// Sources and selectors
+// =============================================================================
+//
+// Source(
+//     name: "base",
+//     select: Entries(...),
+//     expose: [...] | (...),
+// )
+//
+// name is unique within the ReferencedEntry and is used by Ref("name") and
+// ${name} in RefTxt. A source must select at least one entry; an empty source
+// produces no generated entries and is a load error.
+//
+// Entries(
+//     namespace?: "latin",
+//     where?: (
+//         collections?: ["basic_latin"],
+//         hidden?: false,
+//         id?: "c-let-*",
+//     ),
+//     order_by?: RegistryId,
+// )
+//
+// namespace is optional. If omitted, entries from every namespace are eligible.
+// where is optional and all supplied predicates are ANDed:
+// - collections: entry contains every listed collection;
+// - hidden: exact boolean match;
+// - id: wildcard match against the normalized full id, where * matches any
+//   sequence of characters. The wildcard is not a regular expression.
+//
+// order_by defaults to RegistryId (lexicographic normalized full id). Source
+// order is therefore stable across runs and independent of hash-map order.
+// Additional orderings are outside this revision.
+//
+// A source sees only entries available at its expansion stage: the current
+// set's already expanded entries and dependencies declared in requires.entries.
+// A ReferencedEntry cannot select itself or entries generated later in the
+// same set. Cycles in referenced generation are load errors.
+//
+// =============================================================================
+// Exposed variables and references
+// =============================================================================
+//
+// expose controls which values from each source entry become available to
+// templates and typed substitutions:
+//
+// expose: ["case", "letter"]
+//     Expose the named parts of the source's declarative identifier.
+//
+// expose: (mark: "local_id")
+//     Expose a built-in property under a template name. Built-ins:
+//     - id: normalized full registry id;
+//     - local_id: normalized id without namespace;
+//     - namespace: namespace, if present;
+//     - value: the source CharacterEntry value;
+//     - declarative_id: the complete declarative identifier.
+//
+// A named identifier part and a built-in may be mixed in one map:
+//     expose: (case: "case", letter: "letter", mark: "local_id")
+//
+// Exposed values are available as {name} for text interpolation and as
+// Field("name") for typed insertion, with the same rules as GroupEntry and
+// MatrixEntry. The source's complete declarative identifier is not parsed back
+// from the normalized key; it is read from the source entry.
+//
+// Ref("base")
+//     A typed reference to the selected source entry. In value.parts it means
+//     the source value. In Relation.target it means the source's normalized
+//     registry id. It is not a string template and is not resolved by textual
+//     substitution.
+//
+// ${base} in RefTxt
+//     A reference to the source entry's value, using the ordinary RefTxt
+//     resolution rules. It is distinct from Ref("base") in value.parts and
+//     Relation.target, although both identify the same source entry.
+//
+// =============================================================================
+// Value composition
+// =============================================================================
+//
+// Compose(
+//     parts: [Ref("base"), Ref("mark")],
+//     normalization: Nfc,
+//     on_missing_precomposed: Skip,
+// )
+//
+// parts is an ordered non-empty list of Ref("source") items. The source values
+// are concatenated without inserting separators. normalization is one of:
+// - Preserve: keep the concatenated sequence exactly;
+// - Nfc: apply NFC;
+// - Nfd: apply NFD.
+//
+// on_missing_precomposed controls what happens when normalization is Nfc and
+// the result is not a single code point:
+// - Skip: do not generate this coordinate;
+// - KeepSequence: generate it with the concatenated sequence;
+// - Error: reject the ReferencedEntry.
+//
+// With Preserve or Nfd, on_missing_precomposed is not used. The resulting
+// value must still satisfy the ordinary CharacterEntry grapheme rules unless
+// options.allow_multi_grapheme is true. A result that NFC maps to a different
+// single code point is a successful precomposition, not a missing one.
+//
+// =============================================================================
+// Yijing monograms × monograms
+// =============================================================================
+
+ReferencedEntry(
+	id: "n-sym-digram-{left.name}-{right.name}",
+	sources: [
+		Source(
+			name: "left",
+			select: Entries(
+				namespace: "yijing",
+				where: (collections: ["monogram"]),
+			),
+			expose: ["name"],
+		),
+		Source(
+			name: "right",
+			select: Entries(
+				namespace: "yijing",
+				where: (collections: ["monogram"]),
+			),
+			expose: ["name"],
+		),
+	],
+	value: Compose(
+		parts: [Ref("left"), Ref("right")],
+		normalization: Preserve,
+	),
+	relations: [
+		Relation(
+			type: ComposedFrom,
+			target: Ref("left"),
+			kind: "part",
+		),
+		Relation(
+			type: ComposedFrom,
+			target: Ref("right"),
+			kind: "part",
+		),
+	],
+)
+
+// For yin and yang this produces four entries:
+// yijing:n-sym-digram-yin-yin
+// yijing:n-sym-digram-yin-yang
+// yijing:n-sym-digram-yang-yin
+// yijing:n-sym-digram-yang-yang
+// Each has two ordered ComposedFrom(part) relations.
+//
+// =============================================================================
+// Collision policy and shared properties
+// =============================================================================
+//
+// on_existing controls what happens when a generated normalized id already
+// exists in the registry:
+// - KeepExisting (default): keep the existing entry and skip the generated one;
+// - Error: reject the ReferencedEntry;
+// - Merge: merge the generated properties into the existing entry using the
+//   enclosing CharacterSet.merge_policy, with the existing entry winning on
+//   scalar conflicts. The existing value and id are never changed. This is
+//   intended for additive annotations and bindings, not for silently replacing
+//   an existing value.
+//
+// Existing entries are never removed or reordered. Duplicate generated ids
+// within one ReferencedEntry are a load error even with KeepExisting.
+//
+// ReferencedEntry supports the same shared CharacterEntry properties as the
+// other generators: collections, ui, input, relations, options, and repr.
+// Property precedence is CharacterSet.defaults → ReferencedEntry. Source
+// properties are not implicitly inherited: only the selected source values,
+// exposed variables, and explicitly declared relations are used.
+//
+// =============================================================================
+// Expansion and validation
+// =============================================================================
+//
+// 1. Expand dependencies and earlier entries in the current set.
+// 2. Evaluate each source selector in declaration order and sort its results.
+// 3. Enumerate source coordinates, with the last source changing fastest.
+// 4. Expose source variables and resolve the id template.
+// 5. Compose the value and apply on_missing_precomposed.
+// 6. Apply on_existing for ids already present in the registry.
+// 7. Merge defaults and ReferencedEntry properties.
+// 8. Resolve {name}, Field("name"), Ref("name"), and RefTxt references.
+// 9. Parse and normalize the generated id and run ordinary registry validation.
+//
+// ReferencedEntry does not consume CharacterSet.value_ranges positions and
+// cannot itself be a relation or ${...} target. Generated entries are ordinary
+// registry entries and may be selected by later sources.
+//
+// Load errors:
+// - duplicate source names, an empty source, or an unknown source in Ref;
+// - an unknown exposed identifier part or built-in, or a wrong value type;
+// - a source cycle, including selecting the current ReferencedEntry;
+// - an invalid id template or duplicate generated normalized id;
+// - an empty parts list, an invalid composition, or on_missing_precomposed:
+//   Error when NFC does not produce a single code point;
+// - on_existing: Error finding an existing id, or duplicate generated ids;
+// - any ordinary CharacterEntry validation failure after expansion.

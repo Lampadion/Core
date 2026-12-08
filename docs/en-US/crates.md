@@ -93,7 +93,7 @@ The crate root is organized by area of use. `common` contains only types shared 
 
 ### `lampadion-model`
 
-Declarative model for character sets (`CharacterSet`), entries (`CharacterEntry`, `PhantomEntry`, `GroupEntry`, `MatrixEntry`), relations (`relations`), modes (`Mode`), triggers (`Key`, `InputSequence`), and representations.
+Declarative model for character sets (`CharacterSet`), entries (`CharacterEntry`, `PhantomEntry`, `GroupEntry`, `MatrixEntry`, `ReferencedEntry`), relations (`relations`), modes (`Mode`), triggers (`Key`, `InputSequence`), and representations.
 
 ### `lampadion-config`
 
@@ -165,7 +165,7 @@ Definition and validation of set and entry schemas, schema versions, identifier 
 
 ### `lampadion-expand`
 
-Expansion of shared definitions (`definitions` / `Use`), group entries (`GroupEntry` with `members` — a compact representation of multiple related entries via a single entry), matrix entries (`MatrixEntry`) across axes and computation rules, and derived entries (`PhantomEntry`) with overrides applied.
+Expansion of shared definitions (`definitions` / `Use`), group entries (`GroupEntry` with `members` — a compact representation of multiple related entries via a single entry), matrix entries (`MatrixEntry`) across axes and computation rules, referenced entries (`ReferencedEntry`) selected by registry queries, and derived entries (`PhantomEntry`) with overrides applied.
 
 ### `lampadion-compiler`
 

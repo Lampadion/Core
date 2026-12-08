@@ -313,12 +313,13 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 | `PhantomEntry` | A derived entry (`id`, optional `id_schema`, `of`, `merge`, `overrides`) that reuses an existing `CharacterEntry` in a different input/UI context (for example, exposing a Latin or punctuation character inside the IPA domain). It inherits the source value and representations, but not its relations, and is excluded from character totals by default. |
 | `GroupEntry` | A one-dimensional entry generator using an `id` template and ordered `members` with typed `vars`, explicit values or `value_sequence`, shared properties, and parallel `items`/`expand`. It is neither a collection nor a UI group. |
 | `MatrixEntry` | A Cartesian entry generator using an `id` template, ordered `axes`, and a typed value rule (`AddCodePoint`, `Add`, `Mul`), with `Range`, `AxisItem`, `CellOverride`, and `exclude`. |
+| `ReferencedEntry` | An entry generator using `Source` queries over the already loaded registry, with `expose`, `Compose`, systematic `ComposedFrom`, and an `on_existing` policy. |
 
 **Shared definition** (`definitions` / `Use`)
 : A named typed value in a set, inserted through `Use("name")` into a suitable group or matrix position. It reuses member, axis, and item lists without textual substitution. Shape, unknown names, and cycles are validated.
 
 **Symbol** (resolved entry)
-: A resolved, normalized entry in memory after schemas, defaults, groups, matrices, phantoms and references have been processed.
+: A resolved, normalized entry in memory after schemas, defaults, groups, matrices, phantoms, referenced generation and references have been processed.
 
 ### Identifiers and schemas
 
@@ -371,7 +372,7 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 
 A `kind` is a free string: there is no list of allowed values. Each relation may also specify `naming` (`Auto`, `Source`, `Alias`, `Ignore`) to control how the target participates in localized name and alias generation. The directed graph of `VariationOf`, `DerivedFrom` and `ComposedFrom`, including automatic relations, must be acyclic across the entire registry; `EquivalentTo`, `RelatedTo` and `NamesakeOf` do not participate in this check.
 
-### Group and matrix generation
+### Group, matrix, and referenced generation
 
 **Group entry** (`GroupEntry`)
 : Expands a one-dimensional `members` list into ordinary `CharacterEntry` items. The shared `id` template uses `{name}` for strings and `Field("name")` for typed values from `Member.vars`. Values are explicit or assigned by `value_sequence(start, step)` using the zero-based member index. `items`/`expand` let one member produce several coordinated variants, such as a case pair, without forming a Cartesian product. See `concepts/group-entry.md`.
@@ -388,6 +389,9 @@ A `kind` is a free string: there is no list of allowed values. Each relation may
 * `overrides` — `CellOverride(where: (...), ...)` for point exceptions and `exclude` for missing coordinates.
 
 See `concepts/matrix-entry.md`.
+
+**Referenced entry** (`ReferencedEntry`)
+: Expands `Source` queries over the already loaded registry into ordinary `CharacterEntry` items. `expose` projects declarative identifier parts and built-in source properties; `Compose` builds a value from `Ref("source")` using `Preserve`, `Nfc`, or `Nfd`; `ComposedFrom` is generated systematically. `on_existing` controls existing ids: `KeepExisting`, `Error`, or `Merge` without changing the existing value. See `concepts/referenced-entry.md`.
 
 ---
 

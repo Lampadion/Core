@@ -93,7 +93,7 @@ flowchart TB
 
 ### `lampadion-model`
 
-Декларативная модель наборов символов (`CharacterSet`), записей (`CharacterEntry`, `PhantomEntry`, `GroupEntry`, `MatrixEntry`), связей (`relations`), режимов (`Mode`), триггеров (`Key`, `InputSequence`) и представлений.
+Декларативная модель наборов символов (`CharacterSet`), записей (`CharacterEntry`, `PhantomEntry`, `GroupEntry`, `MatrixEntry`, `ReferencedEntry`), связей (`relations`), режимов (`Mode`), триггеров (`Key`, `InputSequence`) и представлений.
 
 ### `lampadion-config`
 
@@ -164,7 +164,7 @@ flowchart TB
 
 ### `lampadion-expand`
 
-Раскрытие общих определений (`definitions` / `Use`), групповых записей (`GroupEntry` с `members` — компактное представление множества связанных записей одной записью), матричных записей (`MatrixEntry`) по осям и правилам вычисления, а также производных записей (`PhantomEntry`) с учётом переопределений.
+Раскрытие общих определений (`definitions` / `Use`), групповых записей (`GroupEntry` с `members` — компактное представление множества связанных записей одной записью), матричных записей (`MatrixEntry`) по осям и правилам вычисления, ссылочных записей (`ReferencedEntry`) по запросам к реестру, а также производных записей (`PhantomEntry`) с учётом переопределений.
 
 ### `lampadion-compiler`
 
