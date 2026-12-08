@@ -17,7 +17,8 @@
 		"**/target": true,
 		"**/node_modules": true,
 		".dx": true,
-		"dist": true
+		"dist": true,
+		".rumdl_cache": true,
 	},
 
 	"search.exclude": {
@@ -25,7 +26,8 @@
 		"**/node_modules": true,
 		".dx": true,
 		"dist": true,
-		".git": true
+		".git": true,
+		".rumdl_cache": true,
 	},
 
 	"files.watcherExclude": {
