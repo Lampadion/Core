@@ -5,7 +5,7 @@
 
 # Character Set Concept (Revision 3)
 
-This document describes the structure and properties of `CharacterSet` in Lampadion (Revision 3, `2026/12/07`). A `CharacterSet` groups character entry definitions into a single loadable unit with inherited defaults, identifier schemas, merge policies, dependency declarations, automatic value assignment, validation rules, and logical/UI grouping. Sets may or may not have a namespace; sets grouping unrelated characters (such as punctuation or common diacritics) may omit the namespace completely. Entry types accepted inside `entries` are governed by the entry schema and may expand in future revisions.
+This document describes the structure and properties of `CharacterSet` in Lampadion (Revision 3, `2026/12/08`). A `CharacterSet` groups character entry definitions into a single loadable unit with inherited defaults, identifier schemas, merge policies, dependency declarations, automatic value assignment, validation rules, and logical/UI grouping. Sets may or may not have a namespace; sets grouping unrelated characters (such as punctuation or common diacritics) may omit the namespace completely. Entry types accepted inside `entries` are governed by the entry schema and may expand in future revisions.
 
 ## General Conventions
 
@@ -24,6 +24,7 @@ CharacterSet(
 		ui_order: 10,
 	),
 	fields: (...),
+	definitions?: (...),
 	ui?: (
 		targets?: [
 			Target(
@@ -95,6 +96,20 @@ CharacterSet(
 * **Names:** a custom field name must not coincide with a native root field of `CharacterEntry` or with another custom field. A root field of an entry that is neither native nor declared in `fields` is a load error, so that a typo is not silently ignored.
 * A value is checked against the declared type at load time, and `Field(...)` and `OptionalField(...)` are valid only in `defaults`.
 
+## Shared Definitions (`definitions`)
+
+`definitions` declares named typed values reused by entries in the set through `Use("name")`. They are not registry entries or textual templates: the value is inserted with shape checking before `GroupEntry` or `MatrixEntry` expansion.
+
+Accepted shapes and use sites:
+
+- a `Member` list — in `GroupEntry.members`;
+- an `Item` or `Expansion` list — in `Member.items` or `Member.expand`;
+- an `Axis` list — in `MatrixEntry.axes`;
+- an `AxisItem` list or `Range` — in `Axis.items`;
+- a single `Member`, `Item`, `Expansion`, `Axis`, or `AxisItem` — in the corresponding single-value position.
+
+A definition may refer to an earlier one through `Use("earlier")`. Duplicate or unknown names, cycles, and shape mismatches are load errors. Definitions are local to the set; there is no implicit cross-set reuse.
+
 ## UI Targets (`ui`)
 
 `ui.targets` declares one or more `Target` lists inside a tab:
@@ -156,6 +171,7 @@ The following are invariants: they are always load errors and cannot be relaxed.
 * two entries with the same `NamesakeOf` `(target, kind)`;
 * `!` on a `Required` identifier segment, or fewer identifier parts than `Required` segments;
 * custom field violations: a `Field` or `OptionalField` path that does not exist in `fields`, a custom field name that coincides with a native root field or another custom field, a root field of an entry that is neither native nor declared in `fields`, a value that does not match its declared type, and a required `Field` without a value in the entry;
+* definition violations: a duplicate or unknown name, a `Use` cycle, or a value whose shape does not match the use site;
 * an entry without `value` in a set that declares no `value_ranges`, and `value_ranges` that run out before every `CharacterEntry` without `value` has received a code point; a reversed range or an endpoint that is not a Unicode scalar value;
 * a phantom whose source is another phantom or cannot be resolved;
 * an entry id whose explicit namespace differs from the set namespace, or any namespace prefix in a set that has none.
@@ -182,6 +198,8 @@ All other rules use one severity scale: `Strict` (reject the set), `Warn` (log a
 * `ByCodepoint` — by the code points of the entry's value.
 
 Inside `entries`, items such as `CharacterEntry` (including custom fields forwarded via `Field`) and `PhantomEntry` (with `id`, optional `id_schema`, `of`, `merge` — `Replace` or `DeepMerge`, and `overrides` such as `ui`, `input`, `relations` and `options`) define the characters in the set. A phantom's `id` belongs to the enclosing set's namespace, while its source may belong to another namespace.
+
+Shared `definitions` are expanded through `Use(...)` before generator processing.
 
 `GroupEntry` is another accepted item: it expands an ordered `members` list into ordinary `CharacterEntry` items using an `id` template, typed `vars`, and value rules. Property precedence is `CharacterSet.defaults` → group → `Member` → `Item`/`Expansion`, using the set's `merge_policy`. A group does not consume `value_ranges` and does not exist as a standalone registry entry. See `group-entry.md`.
 

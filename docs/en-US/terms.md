@@ -294,6 +294,7 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 
 * `metadata` (`id`, optional `namespace`, `ui_order`);
 * `fields` — custom field types forwarded into `defaults` via `Field(...)` / `OptionalField(...)`;
+* `definitions` — named typed values reused through `Use(...)` in groups and matrices;
 * `ui` — `targets` and logical `groups` declarations;
 * `requires` — dependencies on other sets’ `entries` and `ui_groups`;
 * `id_schema` — one or more `CharacterIdSchema` definitions for parsing raw identifiers;
@@ -312,6 +313,9 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 | `PhantomEntry` | A derived entry (`id`, optional `id_schema`, `of`, `merge`, `overrides`) that reuses an existing `CharacterEntry` in a different input/UI context (for example, exposing a Latin or punctuation character inside the IPA domain). It inherits the source value and representations, but not its relations, and is excluded from character totals by default. |
 | `GroupEntry` | A one-dimensional entry generator using an `id` template and ordered `members` with typed `vars`, explicit values or `value_sequence`, shared properties, and parallel `items`/`expand`. It is neither a collection nor a UI group. |
 | `MatrixEntry` | A Cartesian entry generator using an `id` template, ordered `axes`, and a typed value rule (`AddCodePoint`, `Add`, `Mul`), with `Range`, `AxisItem`, `CellOverride`, and `exclude`. |
+
+**Shared definition** (`definitions` / `Use`)
+: A named typed value in a set, inserted through `Use("name")` into a suitable group or matrix position. It reuses member, axis, and item lists without textual substitution. Shape, unknown names, and cycles are validated.
 
 **Symbol** (resolved entry)
 : A resolved, normalized entry in memory after schemas, defaults, groups, matrices, phantoms and references have been processed.

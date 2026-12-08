@@ -142,6 +142,38 @@ GroupEntry(
 )
 
 // =============================================================================
+// Reusing members through CharacterSet.definitions
+// =============================================================================
+//
+// CharacterSet.definitions stores named typed values. Use("name") inserts a
+// definition at the position where its shape is expected; it is not a string
+// template or a new entry kind.
+//
+// GroupEntry.members accepts a Member list. Member.items and Member.expand
+// accept Item and Expansion lists respectively. A single Member position also
+// accepts a single Member definition. Definitions may refer to earlier ones;
+// unknown names, cycles, and shape mismatches are load errors.
+//
+// Example:
+//
+// definitions: (
+//     chess_pieces: [
+//         Member(vars: (piece: "king", abbr: "k")),
+//         Member(vars: (piece: "queen", abbr: "q")),
+//         Member(vars: (piece: "rook", abbr: "r")),
+//     ],
+// ),
+//
+// GroupEntry(
+//     id: "n-piece-{piece}-white",
+//     value_sequence: (start: Cp(0x2654), step: 1),
+//     members: Use("chess_pieces"),
+// )
+//
+// The same definition can be used by another GroupEntry with a different id,
+// value_sequence, or shared properties. Definitions are local to the set.
+//
+// =============================================================================
 // Member variables and typed substitutions
 // =============================================================================
 //

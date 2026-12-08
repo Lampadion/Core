@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
 // SPDX-License-Identifier: MPL-2.0
 //
-// Revision 3 2026/12/07
+// Revision 3 2026/12/08
 //
 //
 // Concept of a character set. This concept is used to define the structure
@@ -142,6 +142,42 @@ CharacterSet(
 			modifiers: [ModifierIdentifier],
 			state: [StateIdentifier],
 		),
+	),
+
+	// -------------------------------------------------------------------------
+	// Shared definitions
+	// -------------------------------------------------------------------------
+	//
+	// Named, typed values reused by entries in this set. Definitions are not
+	// registry entries and have no effect until referenced by Use("name").
+	// They are expanded before GroupEntry/MatrixEntry processing.
+	//
+	// A definition may contain a Member list, an Axis, an AxisItem list, a
+	// Range, or a single Member/Item/Expansion/AxisItem. The value at the Use
+	// site must have the expected shape; there is no textual substitution.
+	//
+	// Use("name") is valid wherever one of those shapes is accepted:
+	// - GroupEntry.members: a Member list;
+	// - Member.items / Member.expand: an Item or Expansion list;
+	// - MatrixEntry.axes: an Axis list;
+	// - Axis.items: an AxisItem list or Range;
+	// - a single member/item/axis position: the corresponding single value.
+	//
+	// Definitions may refer to earlier definitions through Use("earlier").
+	// Cycles, unknown names, duplicate names, and shape mismatches are load
+	// errors. A definition is local to its CharacterSet; cross-set sharing is
+	// deliberately not implicit and belongs to a future package/reuse layer.
+	//
+	definitions?: (
+		card_ranks: [
+			AxisItem(vars: (rank: "ace", abbr: "a")),
+			AxisItem(vars: (rank: "two", abbr: "2")),
+			AxisItem(vars: (rank: "three", abbr: "3")),
+		],
+		card_suits: [
+			AxisItem(vars: (suit: "spades", abbr: "s"), base: Cp(0x1F0A1)),
+			AxisItem(vars: (suit: "hearts", abbr: "h"), base: Cp(0x1F0B1)),
+		],
 	),
 
 	// -------------------------------------------------------------------------
@@ -493,6 +529,8 @@ CharacterSet(
 	//     or another custom field, a root field of an entry that is neither
 	//     native nor declared in `fields`, a value that does not match its
 	//     declared type, and a required `Field` without a value in the entry;
+	//   - definitions: a duplicate or unknown name, a Use cycle, or a value
+	//     whose shape does not match the Use site;
 	//   - an entry without `value` in a set that declares no `value_ranges`;
 	//   - `value_ranges` that run out before every CharacterEntry without
 	//     `value` has received a code point, a reversed range, or a range
@@ -579,7 +617,8 @@ CharacterSet(
 	// illustrate representative forms and are not an exhaustive list.
 	// GroupEntry expands its ordered members into CharacterEntry items before
 	// registry validation; see group_entry_concept.ron. MatrixEntry expands the
-	// Cartesian product of its axes; see matrix_entry_concept.ron.
+	// Cartesian product of its axes; see matrix_entry_concept.ron. Shared
+	// definitions are expanded before either generator.
 	//
 	// Order of the entries in lists:
 	//

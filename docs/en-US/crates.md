@@ -165,7 +165,7 @@ Definition and validation of set and entry schemas, schema versions, identifier 
 
 ### `lampadion-expand`
 
-Expansion of group entries (`GroupEntry` with `members` — a compact representation of multiple related entries via a single entry), matrix entries (`MatrixEntry`) across axes and computation rules, and derived entries (`PhantomEntry`) with overrides applied.
+Expansion of shared definitions (`definitions` / `Use`), group entries (`GroupEntry` with `members` — a compact representation of multiple related entries via a single entry), matrix entries (`MatrixEntry`) across axes and computation rules, and derived entries (`PhantomEntry`) with overrides applied.
 
 ### `lampadion-compiler`
 

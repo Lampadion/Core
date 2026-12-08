@@ -7,7 +7,7 @@
 // Concept of a character entry in a character set. This concept is used to define
 // the structure and properties of individual characters within a character set,
 // including their representations, input bindings, and relationships to other
-// characters.
+// characters. PhantomEntry is defined separately in phantom_entry_concept.ron.
 //
 // =============================================================================
 // General conventions
@@ -886,70 +886,5 @@ CharacterEntry(
 		// time. Set to true for entries that intentionally hold several
 		// clusters. RawTxt is not checked.
 		allow_multi_grapheme?: false,
-	),
-)
-
-// =============================================================================
-// PhantomEntry
-// =============================================================================
-//
-// Creates a phantom entry based on an existing CharacterEntry.
-//
-// A phantom entry does not introduce an independent character definition.
-// Instead, it reuses the source entry while providing a dedicated identifier
-// and allowing selected properties to be overridden.
-//
-// This is useful when the same character needs to be exposed as a separate
-// entry in a particular input context.
-//
-// Example:
-// Creating a dedicated entry for an IPA character so that it can be included
-// in the IPA Domain Input Mode.
-//
-
-PhantomEntry(
-	id: RegistryStrID("..."),
-	id_schema?: None,
-	of: "character_entry_identifier",
-
-	// The source must resolve to a CharacterEntry, not to another phantom.
-	// This keeps expansion finite and makes the origin of inherited data
-	// explicit. The source is resolved before the phantom's overrides are
-	// merged.
-	//
-	// The phantom has its own declarative identifier, parsed with id_schema or
-	// the enclosing set's default schema. It does not inherit the source's
-	// identifier roles or automatic ComposedFrom relations.
-	//
-	// value and repr are inherited by default. collections, ui, input and
-	// options are inherited and then combined with overrides according to the
-	// enclosing set's merge_policy. relations are not inherited: a phantom is
-	// an exposure of the same value in another context, not automatically the
-	// same variation, derivation or composition. Declare any needed relations
-	// explicitly on the phantom.
-	//
-	// The enclosing set's defaults are not applied a second time to the
-	// inherited source data. They apply only to fields explicitly supplied by
-	// the phantom's overrides, so a phantom does not accidentally acquire the
-	// source set's defaults and the target set's defaults together.
-	//
-	// A phantom is a distinct registry entry. It is excluded from
-	// check_duplicate_values, because sharing the source value is its purpose.
-	// options.count_in_total defaults to false for a phantom; setting it to
-	// true explicitly counts this exposure as well.
-	//
-	// The phantom's id belongs to the enclosing set's namespace, just like a
-	// CharacterEntry id. To expose a character in another namespace, declare
-	// the phantom in a set of that namespace and point `of` at the source.
-	//
-	// Properties that override the corresponding values inherited from
-	// the source CharacterEntry. Only the properties required for the phantom
-	// need to be specified.
-	//
-	overrides: (
-		ui: (...),
-		input: [...],
-		relations?: [...],
-		options?: (...),
 	),
 )

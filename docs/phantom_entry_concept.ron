@@ -1,0 +1,170 @@
+// SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+// SPDX-License-Identifier: MPL-2.0
+//
+// Revision 1 2026/12/08
+//
+// Concept of a PhantomEntry: a distinct registry exposure of an existing
+// CharacterEntry under a new identifier, with selective overrides.
+//
+// =============================================================================
+// Purpose and boundaries
+// =============================================================================
+//
+// Use PhantomEntry when the same character value must appear in another input
+// or UI context without duplicating its definition. Typical cases are an IPA
+// entry for a Latin, Greek, or punctuation character, or a domain-specific
+// presentation of an existing symbol.
+//
+// A phantom is not a variation, a derived shape, or a composition. Those facts
+// belong to CharacterEntry.relations. It is also not a GroupEntry member or a
+// MatrixEntry cell: it reuses one existing entry rather than generating a
+// family from a template.
+//
+// =============================================================================
+// PhantomEntry
+// =============================================================================
+
+PhantomEntry(
+	// The phantom's own identifier, parsed by the selected schema. It belongs
+	// to the enclosing set's namespace, exactly like a CharacterEntry id.
+	id: RegistryStrID("n-sym-dental_click"),
+	id_schema?: None,
+
+	// Source entry. Raw and normalized identifiers are accepted. An unqualified
+	// source uses the same namespace lookup as RefTxt and Relation.target:
+	// the enclosing set's namespace first, then entries without a namespace.
+	of: "punctuation:n-sym-vertical_bar",
+
+	// Optional shorthand for the merge behavior of this phantom's overrides.
+	// If omitted, the enclosing CharacterSet.merge_policy is used.
+	merge?: Replace, // Replace | DeepMerge
+
+	// Properties supplied by the phantom. They are merged over the source
+	// according to merge or the enclosing set's merge_policy.
+	overrides: (
+		ui: (
+			display_groups: [
+				DisplayGroup(tab: "ipa", target: "clicks"),
+			],
+		),
+		input: [
+			Mode(
+				Domain("ipa"), (
+					list: [
+						Bind(
+							id: "ipa_dental_click",
+							trigger: Key(Latin("Pipe")),
+						),
+					]
+				)
+			),
+		],
+
+		// Optional structural facts of this exposure. The source's relations
+		// are not inherited implicitly.
+		relations: [
+			Relation(
+				type: EquivalentTo,
+				target: "punctuation:n-sym-vertical_bar",
+				naming: Source,
+			),
+		],
+		options: (
+			count_in_total: false,
+		),
+	),
+)
+
+// =============================================================================
+// Source and identity
+// =============================================================================
+//
+// `of` must resolve to a CharacterEntry, not to another PhantomEntry. This
+// keeps expansion finite and makes the origin of inherited data explicit.
+// The source is resolved before overrides are merged.
+//
+// The phantom has its own declarative identifier, parsed with id_schema or the
+// enclosing set's default schema. It does not inherit the source's identifier
+// roles or automatic ComposedFrom relations. Its id belongs to the enclosing
+// set's namespace. To expose a character in another namespace, declare the
+// phantom in a set of that namespace and point `of` at the source.
+//
+// A phantom is a distinct registry entry and can be referenced by bindings,
+// RefTxt, relations, annotations, and localization keys by its normalized id.
+//
+// =============================================================================
+// Inheritance and merge
+// =============================================================================
+//
+// Inherited by default:
+// - value;
+// - repr;
+// - collections;
+// - ui;
+// - input;
+// - options.
+//
+// Not inherited:
+// - id and identifier roles;
+// - relations, including automatic ComposedFrom;
+// - the source set's defaults as a second layer.
+//
+// collections, ui, input, and options are combined with overrides according to
+// the enclosing set's merge_policy or the phantom's merge shorthand. Replace
+// and DeepMerge apply to each supplied override field; field-specific policies
+// apply when no shorthand is given.
+//
+// The enclosing set's defaults apply only to fields explicitly supplied by
+// overrides, not a second time to inherited source data. Thus a phantom does
+// not accidentally acquire both the source set's and target set's defaults.
+//
+// relations are never inherited from the source or from defaults. Declare any
+// needed relations explicitly in overrides. EquivalentTo is appropriate when
+// the phantom is the same character in another domain; ComposedFrom is used
+// when the phantom itself is composed of other entries, not merely because
+// its source has a composition.
+//
+// =============================================================================
+// Counting and validation
+// =============================================================================
+//
+// A phantom is excluded from check_duplicate_values because sharing the source
+// value is its purpose. options.count_in_total defaults to false; setting it
+// to true explicitly counts this exposure as well.
+//
+// Load errors:
+// - the source is another phantom or cannot be resolved;
+// - the phantom id has an explicit namespace different from the set namespace,
+//   or any namespace prefix in a set without one;
+// - the generated normalized id collides with another registry entry;
+// - any ordinary CharacterEntry validation failure after merging.
+//
+// =============================================================================
+// Composition example
+// =============================================================================
+//
+// A phantom may expose a composed value while declaring its own composition.
+// The source value is inherited, but the relations below belong to the phantom.
+
+PhantomEntry(
+	id: RegistryStrID("n-sym-double_qian"),
+	of: "yijing:n-sym-trigram-1-qian",
+	overrides: (
+		relations: [
+			Relation(
+				type: ComposedFrom,
+				target: "yijing:n-sym-trigram-1-qian",
+				kind: "part",
+			),
+			Relation(
+				type: ComposedFrom,
+				target: "yijing:n-sym-trigram-1-qian",
+				kind: "part",
+			),
+		],
+	),
+)
+
+// This declares that the phantom is composed of two qian trigrams. It does not
+// assert that the source trigram itself is composed of those parts. Repeated
+// parts retain their order and are validated as a complete composition.

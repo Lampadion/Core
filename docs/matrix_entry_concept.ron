@@ -138,6 +138,46 @@ MatrixEntry(
 // available only in value expressions.
 //
 // =============================================================================
+// Reusing axes through CharacterSet.definitions
+// =============================================================================
+//
+// CharacterSet.definitions stores named typed values. MatrixEntry.axes accepts
+// an Axis list; Axis.items accepts an AxisItem list or Range. A single Axis
+// position also accepts a single Axis definition. Use("name") inserts the
+// value with its shape checked, before coordinates are expanded.
+//
+// Example:
+//
+// definitions: (
+//     card_ranks: [
+//         AxisItem(vars: (rank: "ace", abbr: "a")),
+//         AxisItem(vars: (rank: "two", abbr: "2")),
+//         AxisItem(vars: (rank: "three", abbr: "3")),
+//     ],
+//     card_suits: [
+//         AxisItem(vars: (suit: "spades", abbr: "s"), base: Cp(0x1F0A1)),
+//         AxisItem(vars: (suit: "hearts", abbr: "h"), base: Cp(0x1F0B1)),
+//     ],
+// ),
+//
+// MatrixEntry(
+//     id: "n-card-{rank}-{suit}",
+//     axes: [
+//         Axis(name: "rank", items: Use("card_ranks")),
+//         Axis(name: "suit", items: Use("card_suits")),
+//     ],
+//     value: AddCodePoint(
+//         base: AxisValue(axis: "suit", field: "base"),
+//         offset: AxisIndex("rank"),
+//         step: 1,
+//     ),
+// )
+//
+// The same rank list can be reused by other matrices and by GroupEntry when
+// the shape is appropriate. Definitions may refer to earlier definitions;
+// unknown names, cycles, and shape mismatches are load errors.
+//
+// =============================================================================
 // Typed value expressions
 // =============================================================================
 //

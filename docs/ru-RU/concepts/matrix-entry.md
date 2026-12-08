@@ -48,7 +48,40 @@ MatrixEntry(
 
 Оси упорядочены; последняя ось меняется быстрее всего (row-major). Поскольку здесь оси — `[letter, case]`, порядок результата: **`A a, B b, C c, …, Z z`**, а не сначала `A…Z`, затем `a…z`. При обратном порядке осей получилось бы сначала `A…Z`, затем `a…z`. Порядок результатов детерминирован.
 
-## 3. Оси и координаты
+## 3. Повторное использование осей
+
+`CharacterSet.definitions` хранит именованные типизированные значения. `MatrixEntry.axes` принимает список `Axis`; `Axis.items` принимает список `AxisItem` или `Range`; одиночная позиция оси принимает одиночную `Axis`. `Use("name")` вставляет значение с проверкой формы до развёртывания координат.
+
+```ron
+definitions: (
+	card_ranks: [
+		AxisItem(vars: (rank: "ace", abbr: "a")),
+		AxisItem(vars: (rank: "two", abbr: "2")),
+		AxisItem(vars: (rank: "three", abbr: "3")),
+	],
+	card_suits: [
+		AxisItem(vars: (suit: "spades", abbr: "s"), base: Cp(0x1F0A1)),
+		AxisItem(vars: (suit: "hearts", abbr: "h"), base: Cp(0x1F0B1)),
+	],
+),
+
+MatrixEntry(
+	id: "n-card-{rank}-{suit}",
+	axes: [
+		Axis(name: "rank", items: Use("card_ranks")),
+		Axis(name: "suit", items: Use("card_suits")),
+	],
+	value: AddCodePoint(
+		base: AxisValue(axis: "suit", field: "base"),
+		offset: AxisIndex("rank"),
+		step: 1,
+	),
+)
+```
+
+Один список карт можно повторно использовать в других матрицах и, при подходящей форме, в `GroupEntry`. Определения могут ссылаться на более ранние; неизвестные имена, циклы и несоответствие формы — ошибки загрузки.
+
+## 4. Оси и координаты
 
 ### `Range(start, end, step)`
 

@@ -48,7 +48,40 @@ This produces `A…Z` and `a…z`: each case supplies its `base`, and the letter
 
 Axes are ordered; the last axis changes fastest (row-major). With axes `[letter, case]`, the output order is **`A a, B b, C c, …, Z z`**, not `A…Z` followed by `a…z`. Reversing the axes would produce the latter. Output order is deterministic.
 
-## 3. Axes and Coordinates
+## 3. Reusing Axes
+
+`CharacterSet.definitions` stores named typed values. `MatrixEntry.axes` accepts an `Axis` list; `Axis.items` accepts an `AxisItem` list or `Range`; a single axis position accepts a single `Axis`. `Use("name")` inserts the value with shape checking before coordinates are expanded.
+
+```ron
+definitions: (
+	card_ranks: [
+		AxisItem(vars: (rank: "ace", abbr: "a")),
+		AxisItem(vars: (rank: "two", abbr: "2")),
+		AxisItem(vars: (rank: "three", abbr: "3")),
+	],
+	card_suits: [
+		AxisItem(vars: (suit: "spades", abbr: "s"), base: Cp(0x1F0A1)),
+		AxisItem(vars: (suit: "hearts", abbr: "h"), base: Cp(0x1F0B1)),
+	],
+),
+
+MatrixEntry(
+	id: "n-card-{rank}-{suit}",
+	axes: [
+		Axis(name: "rank", items: Use("card_ranks")),
+		Axis(name: "suit", items: Use("card_suits")),
+	],
+	value: AddCodePoint(
+		base: AxisValue(axis: "suit", field: "base"),
+		offset: AxisIndex("rank"),
+		step: 1,
+	),
+)
+```
+
+The same rank list can be reused by other matrices and, when the shape is appropriate, by `GroupEntry`. Definitions may refer to earlier ones; unknown names, cycles, and shape mismatches are load errors.
+
+## 4. Axes and Coordinates
 
 ### `Range(start, end, step)`
 

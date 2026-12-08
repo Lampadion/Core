@@ -54,7 +54,33 @@ Shared properties have the same shapes as their `CharacterEntry` counterparts. `
 
 `id_schema` selects the schema for every generated entry; a member or expansion may override it. The substituted template is parsed by the selected `CharacterIdSchema` and normalized exactly like an ordinary `RegistryStrID`.
 
-## 3. Variables and Typed Substitutions
+## 3. Reusing Members
+
+`CharacterSet.definitions` stores named typed values. `Use("name")` inserts a definition where its shape is expected; it is not a string template or a new entry kind.
+
+- `GroupEntry.members` accepts a `Member` list;
+- `Member.items` and `Member.expand` accept `Item` and `Expansion` lists;
+- a single member position accepts a single `Member`.
+
+```ron
+definitions: (
+	chess_pieces: [
+		Member(vars: (piece: "king", abbr: "k")),
+		Member(vars: (piece: "queen", abbr: "q")),
+		Member(vars: (piece: "rook", abbr: "r")),
+	],
+),
+
+GroupEntry(
+	id: "n-piece-{piece}-white",
+	value_sequence: (start: Cp(0x2654), step: 1),
+	members: Use("chess_pieces"),
+)
+```
+
+The same list can be reused by another group with a different id, sequence, or shared properties. Definitions are local to the set and may refer to earlier ones. Unknown names, cycles, and shape mismatches are load errors.
+
+## 4. Variables and Typed Substitutions
 
 `Member.vars` is an ordered map of names to typed values. Supported values are `String`, `Bool`, `Integer`, `Cp`, and types accepted by `CharacterSet.fields`: `Key`, `ModifierIdentifier`, `StateIdentifier`, lists, and nested structures.
 

@@ -5,7 +5,7 @@
 
 # Character Entry Concept (Revision 4)
 
-This document describes the structure and properties of `CharacterEntry` and `PhantomEntry` within a `CharacterSet` in Lampadion (Revision 4, `2026/12/07`).
+This document describes the structure and properties of `CharacterEntry` within a `CharacterSet` in Lampadion (Revision 4, `2026/12/08`). `PhantomEntry` is described separately in `phantom-entry.md`.
 
 ## General Conventions
 
@@ -13,7 +13,7 @@ This document describes the structure and properties of `CharacterEntry` and `Ph
 - **ICU as a source of Unicode facts:** Information already available from ICU does not need to be duplicated inside `CharacterEntry`.
 - **Identifier and `relations`:** At load time the identifier is brought to declarative form: named parts (for example `case` and `type`) tell what kind of character the entry is. Structural facts — what it is a variation of, what it is derived from, what it is composed of, what it is equivalent or related to, and which other characters share its name — are expressed through `relations` rather than per-entry metadata fields. Localization patterns and the GUI use both.
 
-## Structure of `CharacterEntry` and `PhantomEntry`
+## Structure of `CharacterEntry`
 
 ```ron
 CharacterEntry(
@@ -26,13 +26,6 @@ CharacterEntry(
 	input?: [...],
 	relations?: [...],
 	options?: (...),
-)
-
-PhantomEntry(
-	id: RegistryStrID("..."),
-	id_schema?: None,
-	of: "...",
-	overrides: (...),
 )
 ```
 
@@ -131,8 +124,6 @@ The loader synthesizes `ComposedFrom` from `mark` of the declarative identifier.
 - `normalization` (default `Auto`) — Unicode normalization policy applied to the value. The author's original value is always kept; the normalized form is used for comparison, search, reverse lookup, and duplicate-value checks. `Auto` applies NFC only where the result is a single code point and otherwise keeps the value as written. `Preserve` keeps the value exactly as written and is required for characters that normalization would replace with another character (for example, U+212B ANGSTROM SIGN). `Nfc` always applies NFC, even if the result is several code points. `Nfd` decomposes
 - `allow_multi_grapheme` (default `false`) — by default a value (`Cp`, `Seq`, and the resolved `RefTxt`) must form exactly one grapheme cluster, and an unintended extra cluster is caught at load time; `true` allows entries that intentionally hold several clusters (`RawTxt` is not checked)
 
-## Phantom Entries (`PhantomEntry`)
+## Phantom Entries
 
-`PhantomEntry` defines a derived entry reusing an existing `CharacterEntry` (`of`) under a new `id`, applying selective property overrides (`overrides`, such as `ui`, and `input`) so the same character can be exposed in a specific input context like an IPA domain without duplicating a full character definition.
-
-The source must be a `CharacterEntry`, not another phantom. The phantom's own `id` is parsed with `id_schema` or the set default and belongs to the enclosing set's namespace; source identifier roles and automatic relations are not inherited. `value` and `repr` are inherited, `collections`, `ui`, `input` and `options` are combined with `overrides` according to `merge_policy`, and `relations` are not inherited and must be declared explicitly when needed. The enclosing set's `defaults` are not applied a second time to inherited source data: they apply only to fields explicitly supplied by `overrides`. A phantom is excluded from `check_duplicate_values`, and its `options.count_in_total` defaults to `false`; an explicit `true` counts this separate exposure as well.
+`PhantomEntry` is defined in a separate concept: see `phantom-entry.md` and `docs/phantom_entry_concept.ron`. It reuses an existing `CharacterEntry` under a new `id` with selective overrides and independent `relations`.
