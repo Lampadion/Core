@@ -24,14 +24,14 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
-lampadion-assets.workspace = true
-lampadion-ui = { workspace = true, features = ["website"] }
-dioxus = { workspace = true, features = ["web"] }
+dioxus = { workspace = true, features = [ "web" ] }
 dioxus-html-macro.workspace = true
+lampadion-assets.workspace = true
+lampadion-ui = { workspace = true, features = [ "website" ] }
 
 [features]
-default = ["web"]
-web = ["dioxus/web"]
+default = [ "web" ]
+web = [ "dioxus/web" ]
 
 [lints]
 workspace = true

@@ -1,6 +1,32 @@
 [alias]
-xtask = "run --package xtask --"
-tpl = "about generate -o THIRD-PARTY-LICENSES.html about.hbs"
+xtask = "run --release --package xtask --"
+xtask-dbg = "run --package xtask --"
+lint = "clippy --workspace --all-targets --all-features -- -D warnings"
+fmt-check = "fmt --all --check"
+lic-gen = "about generate -o THIRD-PARTY-LICENSES.html about.hbs"
+t = "test --workspace --all-features --locked"
+
+sbom = [
+  "cyclonedx",
+  "--format",
+  "json",
+  "--describe",
+  "binaries",
+  "--all",
+  "--all-features",
+  "--verbose",
+]
+
+[future-incompat-report]
+frequency = "always"
+
+[cargo-new]
+vcs = "none"
+
+[term]
+verbose = true
+hyperlinks = true
+unicode = true
 
 [target.aarch64-linux-android]
 linker = "/opt/android-ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang"

@@ -1,7 +1,10 @@
 2026/12/08
 ├── .browserslistrc
 ├── .cargo/
+│   ├── audit.toml
 │   └── config.toml
+├── .clippy.toml
+├── .deny.toml
 ├── .devcontainer/
 │   └── devcontainer.json
 ├── .dockerignore
@@ -14,8 +17,14 @@
 │       ├── feature.domain.yaml
 │       └── feature.ime.yaml
 ├── .gitignore
+├── .prettierignore
+├── .prettierrc
+├── .rumdl.toml
 ├── .rustfmt.toml
+├── .taplo.toml
+├── .typos.toml
 ├── .vscode/
+│   ├── extensions.json
 │   └── settings.json
 ├── CHANGELOG.md
 ├── Cargo.toml
@@ -70,7 +79,6 @@
 │       ├── index.html
 │       └── src/
 │           └── main.rs
-├── clippy.toml
 ├── crates/
 │   ├── core/
 │   │   ├── lampadion-config/
@@ -504,10 +512,36 @@
 │       │   │   │   │   │   ├── accented.ron
 │       │   │   │   │   │   ├── additions.ron
 │       │   │   │   │   │   └── basic.ron
+│       │   │   │   │   ├── set.domain.ancient_north_arabian/
+│       │   │   │   │   │   └── base.ron
+│       │   │   │   │   ├── set.domain.ancient_south_arabian/
+│       │   │   │   │   │   └── base.ron
+│       │   │   │   │   ├── set.domain.carian/
+│       │   │   │   │   │   └── base.ron
 │       │   │   │   │   ├── set.domain.germanic/
 │       │   │   │   │   │   └── basic.ron
 │       │   │   │   │   ├── set.domain.glagolitic/
 │       │   │   │   │   │   └── basic.ron
+│       │   │   │   │   ├── set.domain.gothic/
+│       │   │   │   │   │   └── base.ron
+│       │   │   │   │   ├── set.domain.lycian/
+│       │   │   │   │   │   └── base.ron
+│       │   │   │   │   ├── set.domain.lydian/
+│       │   │   │   │   │   └── base.ron
+│       │   │   │   │   ├── set.domain.old_hungarian/
+│       │   │   │   │   │   └── base.ron
+│       │   │   │   │   ├── set.domain.old_italic/
+│       │   │   │   │   │   └── base.ron
+│       │   │   │   │   ├── set.domain.old_permic/
+│       │   │   │   │   │   └── base.ron
+│       │   │   │   │   ├── set.domain.old_turkic/
+│       │   │   │   │   │   └── base.ron
+│       │   │   │   │   ├── set.domain.palmyrene/
+│       │   │   │   │   │   └── base.ron
+│       │   │   │   │   ├── set.domain.phoenician/
+│       │   │   │   │   │   └── base.ron
+│       │   │   │   │   ├── set.domain.ugaritic/
+│       │   │   │   │   │   └── base.ron
 │       │   │   │   │   ├── set.hellenic/
 │       │   │   │   │   │   ├── accented.ron
 │       │   │   │   │   │   ├── additions.ron
@@ -658,10 +692,10 @@
 │           ├── Cargo.toml
 │           └── src/
 │               └── lib.rs
-├── deny.toml
 ├── design/
 │   ├── app-icons.af
 │   └── ui-icons.af
+├── dist-workspace.toml
 ├── docker/
 │   ├── build/
 │   │   └── linux.Dockerfile
@@ -674,29 +708,6 @@
 │   ├── binding_set_concept.ron
 │   ├── character_entry_concept.ron
 │   ├── character_set_concept.ron
-│   ├── character_set_concept_with_matrix_example.ron
-│   ├── concept/
-│   │   ├── data/
-│   │   │   ├── bind_file_concept.ron
-│   │   │   ├── characters/
-│   │   │   │   ├── 0001_common.ron
-│   │   │   │   ├── 0002_diacritic.ron
-│   │   │   │   ├── 0003_spaces.ron
-│   │   │   │   ├── entry_default.ron
-│   │   │   │   ├── entry_reference.ron
-│   │   │   │   ├── international_phonetic_alphabet.ron
-│   │   │   │   ├── latin_cocept.ron
-│   │   │   │   ├── latin_variations.ron
-│   │   │   │   └── legacy_conversion_examples.ron
-│   │   │   └── simulated_layout/
-│   │   │       ├── default.ron
-│   │   │       └── latin/
-│   │   │           ├── dvorak.ron
-│   │   │           ├── dvorak_keyref.ron
-│   │   │           └── qwerty.ron
-│   │   ├── Концепт записей символов (базовый).md
-│   │   ├── Общий концепт.md
-│   │   └── Структура проекта.md
 │   ├── domain_entry_concept.ron
 │   ├── en-US/
 │   │   ├── concepts/
@@ -704,8 +715,11 @@
 │   │   │   ├── character-entry.md
 │   │   │   ├── character-set.md
 │   │   │   ├── group-entry.md
+│   │   │   ├── legacy-migration.md
 │   │   │   ├── locale.md
-│   │   │   └── matrix-entry.md
+│   │   │   ├── matrix-entry.md
+│   │   │   ├── phantom-entry.md
+│   │   │   └── referenced-entry.md
 │   │   ├── crates.md
 │   │   ├── distribution/
 │   │   │   └── distribution-compliance.md
@@ -716,14 +730,19 @@
 │   ├── ime_entry_concept.ron
 │   ├── locale_concept.ftl
 │   ├── matrix_entry_concept.ron
+│   ├── phantom_entry_concept.ron
+│   ├── referenced_entry_concept.ron
 │   ├── ru-RU/
 │   │   ├── concepts/
 │   │   │   ├── character-entry-identifier-in-localization.md
 │   │   │   ├── character-entry.md
 │   │   │   ├── character-set.md
 │   │   │   ├── group-entry.md
+│   │   │   ├── legacy-migration.md
 │   │   │   ├── locale.md
-│   │   │   └── matrix-entry.md
+│   │   │   ├── matrix-entry.md
+│   │   │   ├── phantom-entry.md
+│   │   │   └── referenced-entry.md
 │   │   ├── crates.md
 │   │   ├── data-directories.md
 │   │   ├── distribution/
@@ -736,7 +755,9 @@
 │   ├── Cargo.toml
 │   └── fuzz_targets/
 │       └── fuzz_target_1.rs
+├── hawk.toml
 ├── rust-toolchain.toml
+├── workspace-snapshot.DSL-KeyPad.ref.txt
 ├── workspace-snapshot.txt
 └── xtask/
     ├── Cargo.toml

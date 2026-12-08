@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM rust:1.94-bookworm
+FROM rust:1.100.1-bookworm
 
 ENV DEBIAN_FRONTEND=noninteractive
 

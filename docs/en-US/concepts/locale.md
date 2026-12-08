@@ -42,8 +42,8 @@ ENTRY-IDENTIFIER = Name
 
 `default-pattern-title` applies when no namespace-specific title pattern exists for an entry. It has access to the segment variables defined by the entry's active identifier schema (`$case`, `$type`, `$name`, and any additional schema segments).
 
-* `default-pattern-preview` — shorter title for the character preview panel where space is constrained, typically omitting the namespace prefix.
-* `default-pattern-tag` — title-derived tag; how it is combined with explicit titles and tags from `Annotations` will be defined by the localization generator concept.
+- `default-pattern-preview` — shorter title for the character preview panel where space is constrained, typically omitting the namespace prefix.
+- `default-pattern-tag` — title-derived tag; how it is combined with explicit titles and tags from `Annotations` will be defined by the localization generator concept.
 
 ## Entry-Level Names (`ENTRY-IDENTIFIER`)
 
@@ -51,20 +51,18 @@ A message keyed by `ENTRY-IDENTIFIER` provides the primary localized name of a s
 
 ## Namespace Labels, Descriptions, and Patterns
 
-* **`DOMAIN-label` and `DOMAIN-description`:** Display label and description shown in UI surfaces such as search results and domain filter lists.
-* **Adjectival namespace forms (`NAMESPACE = ...`):** Defines an inflected or adjectival form of the namespace (for example, via `-adj-sk`) when grammatical agreement with a noun is needed.
-* **`NAMESPACE-pattern-title`:** Overrides `default-pattern-title` for entries in that namespace, using available schema segment variables alongside the namespace form:
-* `NAMESPACE-pattern-preview` — preview panel title (often capitalizing a leading segment while omitting the namespace prefix already shown in context);
-* `NAMESPACE-pattern-tag` — title-derived tag formatted with the inflected namespace form so it reads naturally in the target language.
-
-
+- **`DOMAIN-label` and `DOMAIN-description`:** Display label and description shown in UI surfaces such as search results and domain filter lists.
+- **Adjectival namespace forms (`NAMESPACE = ...`):** Defines an inflected or adjectival form of the namespace (for example, via `-adj-sk`) when grammatical agreement with a noun is needed.
+- **`NAMESPACE-pattern-title`:** Overrides `default-pattern-title` for entries in that namespace, using available schema segment variables alongside the namespace form:
+- `NAMESPACE-pattern-preview` — preview panel title (often capitalizing a leading segment while omitting the namespace prefix already shown in context);
+- `NAMESPACE-pattern-tag` — title-derived tag formatted with the inflected namespace form so it reads naturally in the target language.
 
 ## Entry Attributes (`.preview` and `.meaning`)
 
 The `.preview` and `.meaning` attributes belong to the entry's own `ENTRY-IDENTIFIER` message, which already includes its namespace. No second `NAMESPACE-` prefix is added: for example, `germanic-rune-elder-futhark-ansuz` with a `.preview` attribute.
 
-* `.preview` — overrides the text derived from `NAMESPACE-pattern-preview` in the preview panel.
-* `.meaning` — explanatory text describing the entry's meaning in the meaning or tooltip area rather than serving as its name.
+- `.preview` — overrides the text derived from `NAMESPACE-pattern-preview` in the preview panel.
+- `.meaning` — explanatory text describing the entry's meaning in the meaning or tooltip area rather than serving as its name.
 
 ## Example (`gothic`)
 
@@ -115,8 +113,7 @@ gothic-num-nine-hundred = 900
 
 Examples of how keys and segment variables combine with `gothic-pattern-title` and `gothic-pattern-tag` to produce full titles and tags (assuming `$type` and `$name` are localized in the locale context):
 
-* `gothic-let-ahza = Аза` (`$type` → `буква`, `$name` → `Аза`) → full title via `gothic-pattern-title`: `Готская буква Аза`; `gothic-pattern-tag` → `готская буква Аза`
-* `gothic-let-bairkan = Баиркан` (`$type` → `буква`, `$name` → `Баиркан`) → full title via `gothic-pattern-title`: `Готская буква Баиркан`; `gothic-pattern-tag` → `готская буква Баиркан`
-* `gothic-num-ninety = 90` (`$type` → `число`, `$name` → `90`) → full title via `gothic-pattern-title`: `Готское число 90`; `gothic-pattern-tag` → `готское число 90`
-* `gothic-num-nine-hundred = 900` (`$type` → `число`, `$name` → `900`) → full title via `gothic-pattern-title`: `Готское число 900`; `gothic-pattern-tag` → `готское число 900`
-
+- `gothic-let-ahza = Аза` (`$type` → `буква`, `$name` → `Аза`) → full title via `gothic-pattern-title`: `Готская буква Аза`; `gothic-pattern-tag` → `готская буква Аза`
+- `gothic-let-bairkan = Баиркан` (`$type` → `буква`, `$name` → `Баиркан`) → full title via `gothic-pattern-title`: `Готская буква Баиркан`; `gothic-pattern-tag` → `готская буква Баиркан`
+- `gothic-num-ninety = 90` (`$type` → `число`, `$name` → `90`) → full title via `gothic-pattern-title`: `Готское число 90`; `gothic-pattern-tag` → `готское число 90`
+- `gothic-num-nine-hundred = 900` (`$type` → `число`, `$name` → `900`) → full title via `gothic-pattern-title`: `Готское число 900`; `gothic-pattern-tag` → `готское число 900`

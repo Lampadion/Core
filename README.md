@@ -1,18 +1,18 @@
-<!-- 
+<!--
   SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
-  SPDX-License-Identifier: MPL-2.0 
+  SPDX-License-Identifier: MPL-2.0
 -->
 
 <p align="center">
   <img src="crates/presentation/lampadion-assets/assets/graphics/icons/application/logo.svg" width="96"/>
 </p>
 
-$$
-\begin{array}{c}
-\Large \color{#e2b041}\mathbf{Lampadion} \\
+$$ \begin{array}{c} \Large \color{#e2b041}\mathbf{Lampadion} \\
 \text{ } \\
-\normalsize \mathbf{Extended \ Unicode \ input \ for \ many \ languages \ and \ purposes} \\
-\small \text{A cross-platform input layer between your keyboard and a vast library of characters} \\
+\normalsize \mathbf{Extended \ Unicode \ input \ for \ many \ languages \ and
+\ purposes} \\
+\small \text{A cross-platform input layer between your keyboard and a vast
+library of characters} \\
 \text{ } \\
 \small \text{Ænglisċ sprǣċ | Français | Română | Tiếng Việt | Hànyǔ Pīnyīn … } \\
 \small \text{Ελληνική γλώσσα | 𐐔𐐯𐑅𐐨𐑉𐐯𐐻 𐐈𐑊𐑁𐐰𐐺𐐯𐐻 | ᚹᛟᛞᛁᚾᛊ᛫ᚱᚢᚾᛟ … } \\
@@ -37,21 +37,30 @@ $$
 
 ---
 
-> **⚠️ Work in progress.** Lampadion is being built from scratch and is not yet ready for daily use. This README describes the project's goals and intended architecture; details will change as the design settles.
+> **⚠️ Work in progress.** Lampadion is being built from scratch and is not yet
+> ready for daily use. This README describes the project's goals and intended
+> architecture; details will change as the design settles.
 
 ## What is Lampadion?
 
-Lampadion is a tool for typing Unicode characters that are hard to enter from an ordinary keyboard: diacritics, letters of historical scripts, phonetic symbols, mathematical alphabets and many others.
+Lampadion is a tool for typing Unicode characters that are hard to enter from an
+ordinary keyboard: diacritics, letters of historical scripts, phonetic symbols,
+mathematical alphabets and many others.
 
-It works on top of normal keyboard input. Key bindings, compose (sequences such as `AE` → `Æ`) and input modes turn what you type into the characters you need, and you can add your own bindings, compose, layouts and modes. The GUI is used to browse, search and configure all of this.
+It works on top of normal keyboard input. Key bindings, compose (sequences such
+as `AE` → `Æ`) and input modes turn what you type into the characters you need,
+and you can add your own bindings, compose, layouts and modes. The GUI is used
+to browse, search and configure all of this.
 
-Lampadion continues the idea of an earlier AutoHotkey project. It is written from scratch in Rust and targets Windows and Linux.
+Lampadion continues the idea of an earlier AutoHotkey project. It is written
+from scratch in Rust and targets Windows and Linux.
 
 ## Features
 
 ### Multilayer bindings
 
-Key bindings depend on the active layout set, so the same physical gesture can produce different results in different languages.
+Key bindings depend on the active layout set, so the same physical gesture can
+produce different results in different languages.
 
 | Set      | Binding                       | Result          |
 | -------- | ----------------------------- | --------------- |
@@ -74,13 +83,19 @@ flowchart LR
     classDef io fill:#f3f4f6,stroke:#6b7280,color:#111827
 ```
 
-Lampadion distinguishes the physical key, the scancode/keycode, the modifiers (left and right variants are separate: `RAlt + A` is not `LAlt + A`), the active layout, a logical key identifier and the resulting character. User-defined bindings are supported.
+Lampadion distinguishes the physical key, the scancode/keycode, the modifiers
+(left and right variants are separate: `RAlt + A` is not `LAlt + A`), the active
+layout, a logical key identifier and the resulting character. User-defined
+bindings are supported.
 
 ### Compose / Forge
 
-Type a sequence, get a different character or sequence. Recipes are processed by a sequence engine, not looked up in a flat hotkey table, which leaves room for more complex sequences and different processing modes.
+Type a sequence, get a different character or sequence. Recipes are processed by
+a sequence engine, not looked up in a flat hotkey table, which leaves room for
+more complex sequences and different processing modes.
 
-`AE` → `Æ` · `OE` → `Œ` · `TH` → `Þ` · `ІѦ` → `Ѩ` · `ЯЕ` → `Ԙ` · `ⰦⰤ` → `Ⱙ` · `Ups` → `Ʊ`
+`AE` → `Æ` · `OE` → `Œ` · `TH` → `Þ` · `ІѦ` → `Ѩ` · `ЯЕ` → `Ԙ` · `ⰦⰤ` → `Ⱙ` ·
+`Ups` → `Ʊ`
 
 ```mermaid
 flowchart LR
@@ -99,21 +114,33 @@ flowchart LR
     classDef io fill:#f3f4f6,stroke:#6b7280,color:#111827
 ```
 
-Sequences and compositions can reference other entries using `${namespace:identifier}` placeholders (for example `${latin:c_let_a}${diacritic:acute}`), including separating the actual input sequence from `display_sequence` shown in the GUI. User-defined sequences are supported.
+Sequences and compositions can reference other entries using
+`${namespace:identifier}` placeholders (for example
+`${latin:c_let_a}${diacritic:acute}`), including separating the actual input
+sequence from `display_sequence` shown in the GUI. User-defined sequences are
+supported.
 
 ### Unicode composition
 
-Lampadion works with sequences of code points, not only with ready-made precomposed characters.
+Lampadion works with sequences of code points, not only with ready-made
+precomposed characters.
 
-* base character + combining mark → precomposed character where one exists (`A` + acute → `Á`);
-* the combining sequence is preserved where no precomposed form exists;
-* normalization is part of data processing, not a visual effect.
+- base character + combining mark → precomposed character where one exists
+  (`A` + acute → `Á`);
+- the combining sequence is preserved where no precomposed form exists;
+- normalization is part of data processing, not a visual effect.
 
 ### Alternative input
 
-Dedicated input modes for scripts and special character sets. The architecture is meant to allow adding new input domains without changing the core. Planned and possible domains include:
+Dedicated input modes for scripts and special character sets. The architecture
+is meant to allow adding new input domains without changing the core. Planned
+and possible domains include:
 
-International Phonetic Alphabet, Runic, Glagolitic, Old Turkic, Old Permic, Old Hungarian, Gothic, Caucasian Albanian, Old Italic scripts, Phoenician, Samaritan, Ancient South and North Arabian, Carian, Lycian, Lydian, Sidetic, Cypriot Syllabary, Tifinagh, Ugaritic, Old Persian, Imperial Aramaic, Palmyrene, Inscriptional Parthian, Manichaean, Deseret, Shavian.
+International Phonetic Alphabet, Runic, Glagolitic, Old Turkic, Old Permic, Old
+Hungarian, Gothic, Caucasian Albanian, Old Italic scripts, Phoenician,
+Samaritan, Ancient South and North Arabian, Carian, Lycian, Lydian, Sidetic,
+Cypriot Syllabary, Tifinagh, Ugaritic, Old Persian, Imperial Aramaic, Palmyrene,
+Inscriptional Parthian, Manichaean, Deseret, Shavian.
 
 Not all of them will be available at once.
 
@@ -127,9 +154,15 @@ Special modes cover Regional Indicator Symbols and Unicode Tags.
 
 ### IME-like input modes
 
-Some writing systems cannot be typed with single key combinations or fixed sequences. Their input has to be interpreted as it goes: the same keys mean different things depending on what has already been typed. IME-like modes cover this. They work the way an input method editor does, keeping track of the current syllable or word and rewriting it as more keys arrive.
+Some writing systems cannot be typed with single key combinations or fixed
+sequences. Their input has to be interpreted as it goes: the same keys mean
+different things depending on what has already been typed. IME-like modes cover
+this. They work the way an input method editor does, keeping track of the
+current syllable or word and rewriting it as more keys arrive.
 
-The modes are modelled on Vietnamese Telex and VNI. In a Telex-style scheme, a letter followed by a marker key turns into an accented letter, and the earlier output is replaced by the new result:
+The modes are modelled on Vietnamese Telex and VNI. In a Telex-style scheme, a
+letter followed by a marker key turns into an accented letter, and the earlier
+output is replaced by the new result:
 
 | Typed | Result |
 | --- | --- |
@@ -151,33 +184,51 @@ flowchart LR
     classDef io fill:#f3f4f6,stroke:#6b7280,color:#111827
 ```
 
-Modes are planned for Vietnamese, Hànyǔ Pīnyīn, Jarai and romanization systems of other Chinese varieties: Southern Min (Pe̍h-ōe-jī), Eastern Min (Bàng-uâ-cê), Northern Min (Kienning Colloquial Romanized), Hakka (Pha̍k-fa-sṳ), Hainanese (Bǽh-oe-tu) and so on, each with its own rules. Compared to Compose, which matches a complete sequence against a sequence rule, an IME-like mode makes a decision after every keystroke. In the character entry model these rules live inside `input` under `Mode(IME("..."), ...)`. The architecture leaves room for further phonetic and orthographic input schemes.
+Modes are planned for Vietnamese, Hànyǔ Pīnyīn, Jarai and romanization systems
+of other Chinese varieties: Southern Min (Pe̍h-ōe-jī), Eastern Min (Bàng-uâ-cê),
+Northern Min (Kienning Colloquial Romanized), Hakka (Pha̍k-fa-sṳ), Hainanese
+(Bǽh-oe-tu) and so on, each with its own rules. Compared to Compose, which
+matches a complete sequence against a sequence rule, an IME-like mode makes a
+decision after every keystroke. In the character entry model these rules live
+inside `input` under `Mode(IME("..."), ...)`. The architecture leaves room for
+further phonetic and orthographic input schemes.
 
 ### Multiple representations
 
 A character is data with several representations, not only a `char`:
 
-```
+```txt
 A →  &Abreve;  →  (&#258; OR &#x102;)  →  \u{0102}  →  \breve{A}
 ```
 
-Through `repr`, Lampadion can store and output HTML character references (`Dec`, `Hex`, `Named`), LaTeX (`Math`, `Text`), Typst and MS Windows Alt codes (including code pages).
+Through `repr`, Lampadion can store and output HTML character references (`Dec`,
+`Hex`, `Named`), LaTeX (`Math`, `Text`), Typst and MS Windows Alt codes
+(including code pages).
 
 ### Symbol search
 
-A structured local library with identifiers, code points, tags, localized titles and metadata. Search accepts full names or abbreviations:
+A structured local library with identifiers, code points, tags, localized titles
+and metadata. Search accepts full names or abbreviations:
 
 `latin small ligature turned oe with short stroke` or just `oe tur str` → `ꭂ`
 
-Facts that Unicode already defines (official names, categories, scripts, blocks, case mappings) are taken from ICU rather than duplicated in the database.
+Facts that Unicode already defines (official names, categories, scripts, blocks,
+case mappings) are taken from ICU rather than duplicated in the database.
 
 ### Keyboard layouts
 
-Lampadion keeps its own virtual layouts, separate from the system layout: QWERTY, AZERTY, Dvorak, Colemak, Workman, Norman, Graphite, Gallium, Canary and others for Latin; ЙЦУКЕН, Диктор, ЯШЕРТЫ and others for Cyrillic. Built-in layouts may be adapted rather than exact copies of the originals. User-defined layouts are supported.
+Lampadion keeps its own virtual layouts, separate from the system layout:
+QWERTY, AZERTY, Dvorak, Colemak, Workman, Norman, Graphite, Gallium, Canary and
+others for Latin; ЙЦУКЕН, Диктор, ЯШЕРТЫ and others for Cyrillic. Built-in
+layouts may be adapted rather than exact copies of the originals. User-defined
+layouts are supported.
 
 ### Extensions
 
-Everything extensible is meant to be user-extensible: bindings, sequences, layouts, input modes and mods. Mods are written in [Rune](https://rune-rs.github.io/) and live in their own namespaces, so they do not conflict with the base data.
+Everything extensible is meant to be user-extensible: bindings, sequences,
+layouts, input modes and mods. Mods are written in
+[Rune](https://rune-rs.github.io/) and live in their own namespaces, so they do
+not conflict with the base data.
 
 ## Architecture
 
@@ -191,14 +242,22 @@ Everything extensible is meant to be user-extensible: bindings, sequences, layou
 
 Principles:
 
-* **The core does not depend on the operating system.** Platform-specific code (global keyboard hooks, input injection, layout detection, IME, keycode mapping) is isolated behind abstractions, because Windows and Linux need fundamentally different backends.
-* **Data-driven.** Characters, bindings, sequences, layouts and input modes live in external files and are loaded at runtime or compiled into the binaries/artifacts.
-* **Unicode first.** The model distinguishes code points, sequences, raw text and reference text; numeric code points and values stay directly accessible.
-* **IME is not a synonym for a global hotkey hook.** Intercepting key events, generating Unicode input, composition and system text-service APIs are treated as separate concerns.
+- **The core does not depend on the operating system.** Platform-specific code
+  (global keyboard hooks, input injection, layout detection, IME, keycode
+  mapping) is isolated behind abstractions, because Windows and Linux need
+  fundamentally different backends.
+- **Data-driven.** Characters, bindings, sequences, layouts and input modes live
+  in external files and are loaded at runtime or compiled into the
+  binaries/artifacts.
+- **Unicode first.** The model distinguishes code points, sequences, raw text
+  and reference text; numeric code points and values stay directly accessible.
+- **IME is not a synonym for a global hotkey hook.** Intercepting key events,
+  generating Unicode input, composition and system text-service APIs are treated
+  as separate concerns.
 
 ### Release layout (Windows)
 
-```
+```txt
 Lampadion/
     assets/                # X gone, now compiles into the gui bin
     bin/                   # host.exe, cli.exe, gui.exe
@@ -244,7 +303,11 @@ Lampadion/
 
 ## Character database and sets
 
-Character data is organized into loadable `CharacterSet` units (with `metadata`, optional `fields`, `domain`, `ui` targets, `requires`, `id_schema`, `merge_policy`, `defaults`, `validation`, `display_order` and `entries`) and entry definitions in RON format (character entry revision 4, character set revision 3).
+Character data is organized into loadable `CharacterSet` units (with `metadata`,
+optional `fields`, `domain`, `ui` targets, `requires`, `id_schema`,
+`merge_policy`, `defaults`, `validation`, `display_order` and `entries`) and
+entry definitions in RON format (character entry revision 4, character set
+revision 3).
 
 | Entry / concept | What it represents |
 | --- | --- |
@@ -280,32 +343,45 @@ CharacterEntry(
 
 ## Platforms
 
-* **Windows** and **Linux** are the primary targets.
-* macOS and Android may be considered later.
+- **Windows** and **Linux** are the primary targets.
+- macOS and Android may be considered later.
 
-Global keyboard hooks, input injection, active-layout detection, IME and keycode mapping differ substantially between platforms, so each gets its own backend.
+Global keyboard hooks, input injection, active-layout detection, IME and keycode
+mapping differ substantially between platforms, so each gets its own backend.
 
 ## Status and roadmap
 
-The project is at the design and active architecture stage: character entry (rev. 4), character set (rev. 3) and localization concepts are being refined alongside the workspace crates. Open design and implementation questions include:
+The project is at the design and active architecture stage: character entry
+(rev. 4), character set (rev. 3) and localization concepts are being refined
+alongside the workspace crates. Open design and implementation questions
+include:
 
-* finalizing the identifier set for keys, modifiers and states in `input` bindings, and how binds are parameterized across template/matrix entries;
-* recipe/sequence matching rules (system layout text vs. logical/HID keys, case handling, and `IME` modes for Vietnamese, Pinyin and other romanizations);
-* `patch` / override semantics for modifying base sets from user profiles and mods (including `.lec` packaging details);
-* matrix axis conventions (`Range`, `AxisItem`, `Computed` rules, named/shared axes and `CellOverride` ergonomics);
-* `schema_version`, `requires` and `has_legend` / `suppress_repr` details in set and entry schemas.
+- finalizing the identifier set for keys, modifiers and states in `input`
+  bindings, and how binds are parameterized across template/matrix entries;
+- recipe/sequence matching rules (system layout text vs. logical/HID keys, case
+  handling, and `IME` modes for Vietnamese, Pinyin and other romanizations);
+- `patch` / override semantics for modifying base sets from user profiles and
+  mods (including `.lec` packaging details);
+- matrix axis conventions (`Range`, `AxisItem`, `Computed` rules, named/shared
+  axes and `CellOverride` ergonomics);
+- `schema_version`, `requires` and `has_legend` / `suppress_repr` details in set
+  and entry schemas.
 
 ## Notes
 
-* **Use the extended character set for text only.** Using these characters in passwords, file names and similar places is risky.
-* **Games with anti-cheat.** Tools that hook keyboard input at the system level can be flagged by some anti-cheat systems. Close Lampadion before playing such games.
+- **Use the extended character set for text only.** Using these characters in
+  passwords, file names and similar places is risky.
+- **Games with anti-cheat.** Tools that hook keyboard input at the system level
+  can be flagged by some anti-cheat systems. Close Lampadion before playing such
+  games.
 
 ## License
 
 Lampadion is free and open-source software distributed under the
 Mozilla Public License 2.0 (MPL-2.0).
 
-Graphics assets (`crates/presentation/lampadion-assets/...` and `design/`) are licensed separately under CC-BY-NC-SA-4.0, see `REUSE.toml`.
+Graphics assets (`crates/presentation/lampadion-assets/...` and `design/`) are
+licensed separately under CC-BY-NC-SA-4.0, see `REUSE.toml`.
 
 The project is developed independently. Voluntary donations may be
 introduced in the future as an optional way to support its development.
@@ -313,11 +389,11 @@ They will never affect access to the software or its features.
 
 ## Community
 
-* [Code of Conduct](https://www.google.com/search?q=https://github.com/Lampadion/.github/blob/main/CODE_OF_CONDUCT.md)
-* [Terms of Use](https://www.google.com/search?q=https://github.com/Lampadion/.github/blob/main/TERMS_OF_USE.md)
-* [Contributing](https://www.google.com/search?q=https://github.com/Lampadion/Core/blob/main/CONTRIBUTING.md)
-* [Security](https://www.google.com/search?q=https://github.com/Lampadion/Core/blob/main/SECURITY.md)
-* [Support](https://www.google.com/search?q=https://github.com/Lampadion/Core/blob/main/SUPPORT.md)
+- [Code of Conduct](https://www.google.com/search?q=https://github.com/Lampadion/.github/blob/main/CODE_OF_CONDUCT.md)
+- [Terms of Use](https://www.google.com/search?q=https://github.com/Lampadion/.github/blob/main/TERMS_OF_USE.md)
+- [Contributing](https://www.google.com/search?q=https://github.com/Lampadion/Core/blob/main/CONTRIBUTING.md)
+- [Security](https://www.google.com/search?q=https://github.com/Lampadion/Core/blob/main/SECURITY.md)
+- [Support](https://www.google.com/search?q=https://github.com/Lampadion/Core/blob/main/SUPPORT.md)
 
 ## Contributors
 

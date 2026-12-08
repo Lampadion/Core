@@ -14,10 +14,10 @@ resolver = "3"
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.94"
-authors = ["Yalla Nkardaz"]
+rust-version = "1.100.1"
+authors = [ "Yalla Nkardaz <pub.nkardaz+contact@gmail.com>" ]
 license = "MPL-2.0"
-categories = ["internationalization", "text-processing"]
+categories = [ "internationalization", "text-processing" ]
 keywords = [
   "unicode",
   "input-method",
@@ -28,6 +28,102 @@ keywords = [
 homepage = "https://github.com/Lampadion"
 repository = "https://github.com/Lampadion/Core"
 publish = false
+
+
+# =============================================================================
+# 
+# 
+# LINTS
+# 
+# 
+# =============================================================================
+
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unused_qualifications = "warn"
+let_underscore_drop = "warn"
+trivial_casts = "warn"
+trivial_numeric_casts = "warn"
+
+[workspace.lints.cargo]
+unused_dependencies = "allow"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+
+unwrap_used = "deny"
+expect_used = "warn"
+panic = "warn"
+todo = "warn"
+unimplemented = "warn"
+collapsible_if = "warn"
+dbg_macro = "deny"
+print_stdout = "warn"
+print_stderr = "warn"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+module_name_repetitions = "allow"
+multiple_crate_versions = "allow"
+
+[workspace.lints.rustdoc]
+broken_intra_doc_links = "deny"
+missing_crate_level_docs = "warn"
+
+
+# =============================================================================
+# 
+# 
+# PROFILES
+# 
+# 
+# =============================================================================
+
+
+[profile.dev]
+opt-level = 0
+debug = "line-tables-only"
+incremental = true
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+# Profile for local performance testing
+[profile.dev-opt]
+inherits = "dev"
+opt-level = 3
+debug = false
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+debug = false
+incremental = false
+debug-assertions = false
+
+[profile.web-release]
+inherits = "release"
+opt-level = "z"
+panic = "abort"
+strip = "debuginfo"
+
+
+# =============================================================================
+# 
+# 
+# DEPENDENCIES
+# 
+# 
+# =============================================================================
+
 
 [workspace.dependencies]
 # Workspace
@@ -71,39 +167,41 @@ lampadion-unihan = { path = "crates/services/lampadion-unihan" }
 # =============================================================================
 
 # ICU: Unicode properties, segmentation, normalization, locale data and more.
-icu = { version = "2.4.0", features = ["compiled_data", "serde", "sync"] }
+icu = { version = "2.4.0", features = [ "compiled_data", "serde", "sync" ] }
 
 # Localization
-fluent-bundle = "0.16.0" # Fluent translation bundles and message formatting.
+fluent-bundle = "0.16.0"  # Fluent translation bundles and message formatting.
 fluent-langneg = "0.14.2" # Language negotiation and locale matching.
-fluent-syntax = "0.12.0" # Parsing and working with Fluent syntax.
-unic-langid = "0.9.6" # BCP 47 language identifiers and locale representation.
+fluent-syntax = "0.12.0"  # Parsing and working with Fluent syntax.
+unic-langid = "0.9.6"     # BCP 47 language identifiers and locale representation.
 
 
 # =============================================================================
 # Input, Keyboard and IME
 # =============================================================================
 
-keytap = "0.4.0" # Keyboard input handling and key event processing.
 imekit = "0.2.3" # IME implementations: Vietnamese, Pinyin, Forge and other input methods.
+keytap = "0.4.0" # Keyboard input handling and key event processing.
 
 
 # =============================================================================
 # Operating System Integration
 # =============================================================================
 
+arboard = "3.7.0"     # Cross-platform clipboard access.
 directories = "6.0.0" # Platform-specific application directories and paths.
-uniffi = "0.33.0" # Rust bindings for Kotlin/Gradle Android integration.
-arboard = "3.7.0" # Cross-platform clipboard access.
+uniffi = "0.33.0"     # Rust bindings for Kotlin/Gradle Android integration.
 
 
 # =============================================================================
 # Data Serialization and Storage
 # =============================================================================
 
-ron = "0.12.3" # Human-readable configuration and structured data format.
 rkyv = "0.8.18" # Zero-copy deserialization and archived data structures.
-serde = { version = "1.0.229", features = ["derive"] } # Serialization framework and data model derives.
+ron = "0.12.3" # Human-readable configuration and structured data format.
+serde = { version = "1.0.229", features = [
+  "derive",
+] } # Serialization framework and data model derives.
 serde_json = "1.0.157" # JSON serialization and deserialization.
 
 
@@ -119,19 +217,21 @@ rune = "0.14.2" # Embedded scripting language for extensions and UI mods.
 # =============================================================================
 
 dioxus = { version = "0.7.10" } # Cross-platform declarative UI framework.
-dioxus-html-macro = "0.3.0" # HTML-related compile-time macros for Dioxus.
-dioxus-i18n = "0.6.0" # Localization integration for Dioxus applications.
-grass = "0.13" # Sass/SCSS compiler for application styles.
-svg-to-icons = "0.3.0" # SVG icon processing and conversion.
+dioxus-html-macro = "0.3.0"     # HTML-related compile-time macros for Dioxus.
+dioxus-i18n = "0.6.0"           # Localization integration for Dioxus applications.
+grass = "0.13"                  # Sass/SCSS compiler for application styles.
+svg-to-icons = "0.3.0"          # SVG icon processing and conversion.
 
 
 # =============================================================================
 # Asynchronous Runtime and Networking
 # =============================================================================
 
-tokio = "1.54.1" # Asynchronous runtime, tasks, synchronization and I/O.
 gloo-net = "0.8.0" # Networking APIs for browser/WASM environments.
-gloo-timers = { version = "0.4.1", features = ["futures"] } # Browser/WASM timers and asynchronous delays.
+gloo-timers = { version = "0.4.1", features = [
+  "futures",
+] } # Browser/WASM timers and asynchronous delays.
+tokio = "1.54.1" # Asynchronous runtime, tasks, synchronization and I/O.
 
 
 # =============================================================================
@@ -146,14 +246,14 @@ notify = "9.0.0" # Filesystem notifications for detecting extension and asset ch
 # =============================================================================
 
 dashmap = "6.2.1" # Concurrent HashMap for shared registries, caches and extension state.
-rayon = "1.12.0" # Data parallelism for Unicode processing, indexing and search.
+rayon = "1.12.0"  # Data parallelism for Unicode processing, indexing and search.
 
 
 # =============================================================================
 # Memory Optimization and Data Structures
 # =============================================================================
 
-memchr = "^2.8.4" # Fast byte and substring searching.
+memchr = "^2.8.4"   # Fast byte and substring searching.
 smallvec = "1.16.6" # Small-vector optimization for collections with few elements.
 
 
@@ -162,14 +262,14 @@ smallvec = "1.16.6" # Small-vector optimization for collections with few element
 # =============================================================================
 
 anyhow = "1.0.105" # Flexible application-level error handling.
-thiserror = "^2" # Deriving structured error types for library APIs.
+thiserror = "^2"   # Deriving structured error types for library APIs.
 
 
 # =============================================================================
 # Code Generation, Enums and Type Utilities
 # =============================================================================
 
-strum = "0.28.0" # Utilities and traits for enum iteration and conversion.
+strum = "0.28.0"        # Utilities and traits for enum iteration and conversion.
 strum_macros = "0.28.0" # Derive macros for Strum.
 
 
@@ -178,33 +278,3 @@ strum_macros = "0.28.0" # Derive macros for Strum.
 # =============================================================================
 
 proptest = "1" # Property-based testing for data models, parsers and encoders.
-
-[workspace.lints.rust]
-unsafe_code = "forbid"
-unused_crate_dependencies = "allow"
-
-[workspace.lints.cargo]
-unused_dependencies = "allow"
-
-[workspace.lints.clippy]
-all = "warn"
-pedantic = "warn"
-nursery = "warn"
-unwrap_used = "warn"
-expect_used = "warn"
-panic = "warn"
-collapsible_if = "warn"
-
-[profile.release]
-opt-level = 3
-lto = "thin"
-codegen-units = 1
-debug = false
-incremental = false
-
-[profile.web-release]
-inherits = "release"
-opt-level = "z"
-lto = true
-panic = "abort"
-strip = "debuginfo"

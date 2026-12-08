@@ -27,8 +27,8 @@ publish.workspace = true
 [dependencies]
 lampadion-encoding.workspace = true
 
-serde.workspace = true
 ron.workspace = true
+serde.workspace = true
 
 
 [dev-dependencies]

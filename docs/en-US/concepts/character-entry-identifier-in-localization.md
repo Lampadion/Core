@@ -93,7 +93,7 @@ id: DeclarativeID((
 
 General form:
 
-```
+```text
 namespace:case-type-common_name+mark+mark
 ```
 
@@ -132,7 +132,7 @@ If `ron` cannot read such a structure while preserving order, the fallback is a 
 
 The namespace is set by `CharacterSet.metadata.namespace`. It is **not a segment** of the identifier and is not written in the block: the loader prepends it to the identifier with `:`.
 
-```
+```text
 set: namespace = latin, entry: c-lig-ae+acute
 → latin:c-lig-ae+acute
 ```
@@ -199,7 +199,7 @@ Consequences of positional parsing:
 
 Example (`c-let-t-thorn`, schema `case`, `type`, `common_name`):
 
-```
+```text
 case → c,  type → let,  common_name → t,  unknown1 → thorn
 ```
 
@@ -229,7 +229,7 @@ A named unknown field may carry a qualifier used by a locale pattern, for exampl
 
 A name such as `math_bold` is **not a mark** and not `mark`. It is part of the name of a separate character that is a variation of another. In a block it is an ordinary unknown field (for example, `variation: "math_bold"`); in a string it is a part after the schema segments:
 
-```
+```text
 latin:c-let-a-math_bold
 ```
 
@@ -262,7 +262,7 @@ The normalized registry identifier is assembled from the declarative form:
 2. Part values follow **in block order**, joined with `_`. Absent optional segments and the `!` marker do not appear in the key.
 3. Marks from `mark` come after, in order, also joined with `_`.
 
-```
+```text
 latin:c-lig-ae+acute                →  latin:c_lig_ae_acute
 germanic:rune-elder_futhark-ansuz   →  germanic:rune_elder_futhark_ansuz
 germanic:rune-!-ansuz               →  germanic:rune_ansuz

@@ -107,11 +107,11 @@ Substitution happens before the resulting `CharacterEntry` is validated. The res
 
 `value_sequence(start: Cp(...), step: N)` assigns values to members without an explicit `value`:
 
-$$V_i = \mathrm{start} + i \times \mathrm{step},$$
+$$V_o = \mathrm{start} + o \times \mathrm{step},$$
 
-where $i$ is the zero-based **member** index, not the number of entries already generated. `step` is a non-zero signed integer. Every result must be a Unicode scalar value.
+where $o$ is the **member** offset, defaulting to its zero-based index, not the number of entries already generated. `step` is a non-zero signed integer. Every result must be a Unicode scalar value.
 
-An explicit exception does not shift later members. A member with several expansions also occupies exactly one sequence position.
+`Member(offset: N)`, `Item(offset: N)`, or `Expansion(offset: N)` replaces the default index. This decouples declaration order from the numeric coordinate: members may be alphabetized while values follow Unicode order. An explicit exception does not shift later members. A member with several expansions also occupies exactly one sequence position.
 
 `Expansion(value_offset: N)` adds an offset to the current member's sequence value. This is useful for a regular case pair: `0` for capital and `0x30` for small. `value_offset` is mutually exclusive with an explicit `value` and requires `value_sequence`.
 
@@ -182,7 +182,7 @@ Shared `relations` are allowed and useful for a family of variations or derived 
 - unknown `{name}`/`Field("name")`, non-stringifiable interpolation, or a value of the wrong type;
 - an identifier that violates the selected schema or a duplicate normalized id;
 - zero `step`, a non-`Cp` start, or a result outside the Unicode scalar range;
-- `value_offset` without `value_sequence` or together with an explicit `value`;
+- `offset` without `value_sequence`, `value_offset` without `value_sequence`, or either offset form together with an explicit `value`;
 - both member and expansion values for the same generated entry;
 - nested `items`/`expand` or a generated entry without a value;
 - any ordinary `CharacterEntry` validation failure after expansion.

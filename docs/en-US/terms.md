@@ -33,7 +33,7 @@ This document describes what the main words mean in the project: in the document
     - [Identifiers and schemas](#identifiers-and-schemas)
     - [Entry properties](#entry-properties)
     - [Relations](#relations)
-    - [Matrix generation](#matrix-generation)
+    - [Group, matrix, and referenced generation](#group-matrix-and-referenced-generation)
   - [8. Extensibility and user data](#8-extensibility-and-user-data)
   - [9. Platform](#9-platform)
   - [10. Not to be confused](#10-not-to-be-confused)
@@ -142,19 +142,19 @@ Some concepts have two names. The **interface name** is what users see: it is sh
 **Value** (`value`)
 : The actual content produced by an entry. It is not a `char`, but a typed expression supporting several forms:
 
-* `Cp(0x0032)` — a single Unicode code point;
-* `Chr('2')` — a single character, cast to `Cp(...)`;
-* `Seq([...])` — a sequence of code points;
-* `RawTxt("...")` — literal text without reference resolution;
-* `RefTxt("...")` — text supporting `${namespace:identifier}` references to other entries alongside ordinary literal text.
+- `Cp(0x0032)` — a single Unicode code point;
+- `Chr('2')` — a single character, cast to `Cp(...)`;
+- `Seq([...])` — a sequence of code points;
+- `RawTxt("...")` — literal text without reference resolution;
+- `RefTxt("...")` — text supporting `${namespace:identifier}` references to other entries alongside ordinary literal text.
 
 **Representation** (`repr`)
 : Another way of writing the same character that is not in ICU:
 
-* `HtmlCharacterReference` (`Dec("&#8212;")`, `Hex("&#x2014;")`, `Named("&mdash;")`);
-* `LaTeX` (`Math("...")`, `Text("...")`, with optional `packages`);
-* `Typst` (`Typst("...")`, with optional `packages`);
-* `MsWindowsAltCode` (`AltCode("0151")`, with `code_pages`).
+- `HtmlCharacterReference` (`Dec("&#8212;")`, `Hex("&#x2014;")`, `Named("&mdash;")`);
+- `LaTeX` (`Math("...")`, `Text("...")`, with optional `packages`);
+- `Typst` (`Typst("...")`, with optional `packages`);
+- `MsWindowsAltCode` (`AltCode("0151")`, with `code_pages`).
 
 Entries may also suppress inherited or generated representations via `options.suppress_repr`.
 
@@ -167,7 +167,7 @@ Entries may also suppress inherited or generated representations via `options.su
 
 Lampadion distinguishes several levels that are easy to confuse. The path from the hand to the character looks like this:
 
-```
+```text
 physical key → keycode / USB HID usage → (system layout) → logical key identifier → character
 ```
 
@@ -246,10 +246,10 @@ Lampadion has three mechanisms for producing a character. They differ in **what*
 **Recipe** (`InputSequence`)
 : A sequence declaration inside `Mode(Compose, ...)` (or as a trigger in `Mode(IME("..."), ...)`). It defines:
 
-* `id` — unique sequence identifier;
-* `case` — how sequence casing follows the source entry (`Follow`, `PartialFollow(u8)`, `SelectiveFollow([u8])`, or `None`);
-* `sequence` — the actual text typed (`RawTxt("...")` or `RefTxt("...")`);
-* `display_sequence` — optional alternative representation shown in the GUI (for example, inserting a dotted circle `◌` so a combining mark renders separately).
+- `id` — unique sequence identifier;
+- `case` — how sequence casing follows the source entry (`Follow`, `PartialFollow(u8)`, `SelectiveFollow([u8])`, or `None`);
+- `sequence` — the actual text typed (`RawTxt("...")` or `RefTxt("...")`);
+- `display_sequence` — optional alternative representation shown in the GUI (for example, inserting a dotted circle `◌` so a combining mark renders separately).
 
 **Sequence buffer**
 : The accumulated characters that have not yet turned into a result.
@@ -292,17 +292,17 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 **Character set** (`CharacterSet`)
 : A loadable unit grouping entries together with:
 
-* `metadata` (`id`, optional `namespace`, `ui_order`);
-* `fields` — custom field types forwarded into `defaults` via `Field(...)` / `OptionalField(...)`;
-* `definitions` — named typed values reused through `Use(...)` in groups and matrices;
-* `ui` — `targets` and logical `groups` declarations;
-* `requires` — dependencies on other sets’ `entries` and `ui_groups`;
-* `id_schema` — one or more `CharacterIdSchema` definitions for parsing raw identifiers;
-* `merge_policy` — explicit rules (`Union`, `DeepMerge`, `UnionByKey`, `Replace`, `Append`, `MergeByModeKind`) for combining `defaults` and `PhantomEntry` overrides;
-* `defaults` — inherited fields for entries in the set;
-* `value_ranges` — code point ranges that assign `value` automatically to entries that omit it;
-* `validation` — load-time checks (`resolve_relations`, `resolve_refs`, `check_relation_collisions`, `check_input_conflicts`, `check_display_groups`, `check_graphemes`, `check_unassigned_codepoints`, `check_normalization_changes`, `check_duplicate_values`) alongside invariants that cannot be relaxed;
-* `display_order` (`Manual`, `Alphabetical`, `ByIdSchema`, `ByCodepoint`) and `entries`.
+- `metadata` (`id`, optional `namespace`, `ui_order`);
+- `fields` — custom field types forwarded into `defaults` via `Field(...)` / `OptionalField(...)`;
+- `definitions` — named typed values reused through `Use(...)` in groups and matrices;
+- `ui` — `targets` and logical `groups` declarations;
+- `requires` — dependencies on other sets’ `entries` and `ui_groups`;
+- `id_schema` — one or more `CharacterIdSchema` definitions for parsing raw identifiers;
+- `merge_policy` — explicit rules (`Union`, `DeepMerge`, `UnionByKey`, `Replace`, `Append`, `MergeByModeKind`) for combining `defaults` and `PhantomEntry` overrides;
+- `defaults` — inherited fields for entries in the set;
+- `value_ranges` — code point ranges that assign `value` automatically to entries that omit it;
+- `validation` — load-time checks (`resolve_relations`, `resolve_refs`, `check_relation_collisions`, `check_input_conflicts`, `check_display_groups`, `check_graphemes`, `check_unassigned_codepoints`, `check_normalization_changes`, `check_duplicate_values`) alongside invariants that cannot be relaxed;
+- `display_order` (`Manual`, `Alphabetical`, `ByIdSchema`, `ByCodepoint`) and `entries`.
 
 **Entry**
 : An item inside `CharacterSet.entries`. The core entry kinds are:
@@ -346,9 +346,9 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 **UI presentation and display group** (`ui`)
 : Controls how an entry appears in the interface:
 
-* `display_value` — overrides the displayed glyph without changing the underlying `value`;
-* `style` — presentation overrides (`font_family`, `font_size`, `weight`, `italic`, `color`, `text_decoration`, `line_height`);
-* `display_groups` — `DisplayGroup(tab, target, group)` tuples placing the entry into a UI tab, target list and optional subsection.
+- `display_value` — overrides the displayed glyph without changing the underlying `value`;
+- `style` — presentation overrides (`font_family`, `font_size`, `weight`, `italic`, `color`, `text_decoration`, `line_height`);
+- `display_groups` — `DisplayGroup(tab, target, group)` tuples placing the entry into a UI tab, target list and optional subsection.
 
 **Annotations** (`Annotations`)
 : Explicitly authored localized names and search tags of entries. They are stored outside the entries, in separate files, one per locale: `Title` items (`Default`, `Alternative`) and `Tag` items (`hidden` flag affects GUI visibility only, keeping tags searchable).
@@ -383,10 +383,10 @@ A `kind` is a free string: there is no list of allowed values. Each relation may
 **Matrix entry** (`MatrixEntry`)
 : Generates Cartesian grids of characters (such as `A–Z` / `a–z` or mathematical alphabets) from:
 
-* `id` — identifier template using variables from the current coordinate;
-* `axes` — ordered `Axis` items with `Range(start, end, step)` or explicit `AxisItem(key, vars, base, offset)`;
-* `value` — typed expression (`AddCodePoint`, `Add`, `Mul`, `AxisIndex`, `AxisOffset`, `AxisValue`) without string formulas;
-* `overrides` — `CellOverride(where: (...), ...)` for point exceptions and `exclude` for missing coordinates.
+- `id` — identifier template using variables from the current coordinate;
+- `axes` — ordered `Axis` items with `Range(start, end, step)` or explicit `AxisItem(key, vars, base, offset)`;
+- `value` — typed expression (`AddCodePoint`, `Add`, `Mul`, `AxisIndex`, `AxisOffset`, `AxisValue`) without string formulas;
+- `overrides` — `CellOverride(where: (...), ...)` for point exceptions and `exclude` for missing coordinates.
 
 See `concepts/matrix-entry.md`.
 

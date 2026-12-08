@@ -24,9 +24,9 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
-lampadion-model.workspace = true
 dioxus.workspace = true
 lampadion-hot-reload.workspace = true
+lampadion-model.workspace = true
 
 [build-dependencies]
 svg-to-icons.workspace = true

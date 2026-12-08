@@ -1,29 +1,28 @@
-node_modules
-Cargo.lock
-.env
-.vscode/*
-!.vscode/extensions.json
-!.vscode/settings.json
-.idea/
+# =============================================================================
+# Build and compiler artifacts
+# =============================================================================
 **/target/
-dist/
+out/
+**/*.rs.bk
+*.dump.rs
 *.pdb
 *.exe
-.tmp/
+*.dSYM/
 
-.DS_Store
-Thumbs.db
-**/*.log
+# =============================================================================
+# Web, WASM and bundler artifacts
+# =============================================================================
+node_modules/
+dist/
+pkg/
+.dx/
+**/assets/**/bundle
 
-**/_logs/
-
+# =============================================================================
+# Gradle, Kotlin, JVM and archives
+# =============================================================================
 .gradle/
-build/
-!src/**/build/
-!xtask/**/build/
-!docker/build/
 .gradletasknamecache
-
 !**/gradle/wrapper/gradle-wrapper.jar
 !**/gradle/wrapper/gradle-wrapper.properties
 
@@ -33,56 +32,91 @@ build/
 *.war
 *.nar
 *.ear
+
+hs_err_pid*
+replay_pid*
+
 *.zip
 *.tar.gz
 *.rar
 
-*.log
-hs_err_pid*
-replay_pid*
-
-.idea/
-out/
-*.iml
-*.iws
-*.ipr
-
-local.properties
-.env
-*.env
-
-.DS_Store
-Thumbs.db
-Desktop.ini
-*~
-
+# =============================================================================
+# Dependencies, lockfiles, compliance and testing/fuzzing artifacts
+# =============================================================================
+Cargo.lock
 THIRD-PARTY-LICENSES.html
-
-**/proptest-regressions/
-
-**/fuzz/corpus/
-**/fuzz/artifacts/
-**/fuzz/coverage/
 *.cdx.xml
 *.cdx.json
 
+**/proptest-regressions/
+**/fuzz/corpus/
+**/fuzz/artifacts/
+**/fuzz/coverage/
+
+# =============================================================================
+# Project-specific dev, assets and references
+# =============================================================================
 apps/lampadion-website/public/dev-styles/
 apps/lampadion-website/public/dev-locales/
 apps/lampadion-website/public/dev-data/
 apps/lampadion-website/public/dev-icons/
 
-**/assets/**/bundle
-
-*.af~lock~
+crates/presentation/lampadion-assets/assets/fonts/
 
 *.png
 *.jpg
 *.jpeg
 *.ico
 *.icns
-
-*.dump.rs
-
-crates/presentation/lampadion-assets/assets/fonts/
+*.af~lock~
 
 .DSL-KeyPad.ref
+
+# =============================================================================
+# Environment, logs, temporary and backup files
+# =============================================================================
+.env
+.env.*
+!.env.example
+local.properties
+*.local
+
+**/*.log
+**/_logs/
+
+.tmp/
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+
+# =============================================================================
+# Build directories with explicit exceptions
+# =============================================================================
+build/
+!src/**/build/
+!xtask/**/build/
+!docker/build/
+
+# =============================================================================
+# IDE and editors
+# =============================================================================
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# =============================================================================
+# Operating systems
+# =============================================================================
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini

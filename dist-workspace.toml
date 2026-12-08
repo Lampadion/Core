@@ -1,0 +1,60 @@
+
+[workspace]
+members = [
+  "cargo:lampadion-gui",
+  "cargo:lampadion-cli",
+  "cargo:lampadion-launcher",
+  "cargo:lampadion-host",
+]
+
+[dist]
+cargo-dist-version = "0.34.0"
+
+packages = [
+  "lampadion-gui",
+  "lampadion-cli",
+  "lampadion-launcher",
+  "lampadion-host",
+]
+
+# Target platforms
+targets = [
+  "x86_64-unknown-linux-gnu",
+  "aarch64-unknown-linux-gnu",
+  "x86_64-apple-darwin",
+  "aarch64-apple-darwin",
+  "x86_64-pc-windows-msvc",
+  "aarch64-pc-windows-msvc",
+]
+
+# Installers
+installers = [
+  "shell",
+  "powershell",
+  "msi",
+]
+
+# Archive formats
+unix-archive = ".tar.xz"
+windows-archive = ".zip"
+
+# Archive contents
+auto-includes = true
+
+include = [
+  "LICENSE",
+  "THIRD-PARTY-LICENSES.html",
+]
+
+source-tarball = true
+checksum = "sha256"
+
+# Cargo build
+default-features = true
+all-features = false
+
+# GitHub Releases
+create-release = false
+
+# CI
+ci = []

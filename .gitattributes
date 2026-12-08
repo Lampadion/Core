@@ -1,29 +1,81 @@
-# Set default behavior to automatically normalize line endings.
+# =============================================================================
+# Line endings normalization
+# =============================================================================
 * text=auto eol=lf
 
-*.png binary
-*.jpg binary
-*.jpeg binary
-*.gif binary
-*.webp binary
-*.ico binary
-*.zip binary
-*.7z binary
-*.rar binary
-*.pdf binary
+*.sh  text eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
 
-*.afdesign binary
-*.af binary
+# =============================================================================
+# Rust, localization and data formats
+# =============================================================================
+*.rs   text diff=rust
+*.toml text
+*.ron  text
+*.ftl  text
+*.json text
+*.yml  text
+*.yaml text
+*.md   text
 
-*.bmp  binary
-*.tif  binary
-*.tiff binary
-*.psd  binary
-*.ai   binary
+# =============================================================================
+# Images, icons, design files and media (binary)
+# =============================================================================
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.webp   binary
+*.gif    binary
+*.ico    binary
+*.icns   binary
+*.bmp    binary
+*.tif    binary
+*.tiff   binary
+*.psd    binary
+*.ai     binary
 *.sketch binary
-*.xcf  binary
+*.xcf    binary
+*.afdesign binary
+*.af     binary
+*.pdf    binary
 
-*.ttf binrary
-*.otf binary
-*.woff binary
+# =============================================================================
+# Fonts (binary)
+# =============================================================================
+*.ttf   binary
+*.otf   binary
+*.woff  binary
 *.woff2 binary
+
+# =============================================================================
+# Archives and compiled binaries (binary)
+# =============================================================================
+*.zip  binary
+*.7z   binary
+*.rar  binary
+*.tar  binary
+*.gz   binary
+*.xz   binary
+*.zst  binary
+*.wasm binary
+*.exe  binary
+*.dll  binary
+*.so   binary
+*.dylib binary
+
+# =============================================================================
+# Generated files, vendor/assets and linguist overrides
+# =============================================================================
+Cargo.lock linguist-generated=true
+*.cdx.json linguist-generated=true
+*.cdx.xml  linguist-generated=true
+THIRD-PARTY-LICENSES.html linguist-generated=true
+*.dump.rs linguist-generated=true
+
+apps/lampadion-website/public/dev-styles/**  linguist-generated=true
+apps/lampadion-website/public/dev-locales/** linguist-generated=true
+apps/lampadion-website/public/dev-data/**    linguist-generated=true
+apps/lampadion-website/public/dev-icons/**   linguist-generated=true
+crates/presentation/lampadion-assets/assets/fonts/** linguist-generated=true

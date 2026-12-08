@@ -1,0 +1,33 @@
+[default]
+check-filename = true
+check-file = true
+locale = "en"
+
+extend-ignore-identifiers-re = [
+  # Handles git short SHA-1 hashes
+  "[a-f0-9]{8,9}",
+]
+extend-ignore-words-re = [
+  # words with length <= 4 chars is likely noise
+  "^[a-zA-Z]{1,4}$",
+]
+
+[default.extend-words]
+
+[default.extend-identifiers]
+"Lampadion" = "Lampadion"
+
+[files]
+extend-exclude = [
+  "target/**",
+  "**/target/**",
+  "dist/**",
+  "pkg/**",
+  ".dx/**",
+  "Cargo.lock",
+  "THIRD-PARTY-LICENSES.html",
+  "*.cdx.json",
+  "*.cdx.xml",
+  "workspace-snapshot.txt",
+  "LICENSES/**",
+]

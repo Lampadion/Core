@@ -1,0 +1,24 @@
+[[production]]
+package = "lampadion-gui"
+bin = "lampadion-gui"
+reason = "desktop GUI application"
+
+[[production]]
+package = "lampadion-cli"
+bin = "lampadion-cli"
+reason = "CLI binary"
+
+[[production]]
+package = "lampadion-launcher"
+bin = "lampadion"
+reason = "launcher binary"
+
+[[production]]
+package = "lampadion-host"
+bin = "lampadion-host"
+reason = "host service binary"
+
+[[production]]
+package = "lampadion-website"
+bin = "lampadion-website"
+reason = "web application"

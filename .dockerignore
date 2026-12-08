@@ -31,3 +31,5 @@ user/
 *.tmp
 .DS_Store
 Thumbs.db
+
+.DSL-KeyPad.ref

@@ -1,0 +1,53 @@
+[graph]
+targets = [
+  "wasm32-unknown-unknown",
+  "x86_64-pc-windows-msvc",
+  "x86_64-pc-windows-gnu",
+  "aarch64-pc-windows-gnullvm",
+  "x86_64-unknown-linux-gnu",
+  "aarch64-unknown-linux-gnu",
+  "x86_64-apple-darwin",
+  # "aarch64-apple-darwin",
+]
+all-features = true
+no-default-features = false
+exclude-dev = true
+
+[advisories]
+unmaintained = 'workspace'
+unsound = 'workspace'
+yanked = "deny"
+
+[licenses]
+unused-allowed-license = "allow"
+confidence-threshold = 0.95
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Zlib",
+  "MPL-2.0",
+  "Unicode-3.0",
+  "NCSA",
+  "BSL-1.0",
+  "CC0-1.0",
+  "Unlicense",
+]
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[bans.workspace-dependencies]
+duplicates = "deny"
+include-path-dependencies = false
+unused = "allow"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = [ "https://github.com/rust-lang/crates.io-index" ]

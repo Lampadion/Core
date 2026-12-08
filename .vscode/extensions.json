@@ -1,0 +1,38 @@
+{
+	"recommendations": [
+		// Rust and tooling
+		"rust-lang.rust-analyzer",
+		"tamasfe.even-better-toml",
+		"vadimcn.vscode-lldb",
+		"fill-labs.dependi",
+		"zhangyue.rust-mod-generator",
+		"dustypomerleau.rust-syntax",
+		"usernamehw.errorlens",
+		"tekumara.typos-vscode",
+
+		// Frameworks and scripting
+		"dioxuslabs.dioxus",
+		"udoprog.rune-vscode",
+
+		// Data formats and serialization
+		"a5huynh.vscode-ron",
+
+		// EditorConfig and formatting
+		"EditorConfig.EditorConfig",
+		"esbenp.prettier-vscode",
+
+		// Localization and documentation
+		"macabeus.vscode-fluent",
+		"yzhang.markdown-all-in-one",
+		"bierner.markdown-emoji",
+		"bierner.emojisense",
+		"bierner.markdown-preview-github-styles",
+		"bierner.markdown-checkbox",
+		"cweijan.vscode-office",
+
+		// Containers and DevOps
+		"ms-azuretools.vscode-docker"
+	],
+	"unwantedRecommendations": [
+	]
+}

@@ -1,0 +1,297 @@
+[ Source: https://github.com/DemerNkardaz/DSL-KeyPad/tree/main/src ]
+
+[ Lampadion Workspace ]
+└── .DSL-KeyPad.ref
+    ├── Data
+    │   ├── characters
+    │   │   ├── data_set_10000_diacritics.json
+    │   │   ├── data_set_10010_common_digits_latin_cyrillic.json
+    │   │   ├── data_set_10020_spaces.json
+    │   │   ├── data_set_10030_special.json
+    │   │   ├── data_set_10040_proxies.json
+    │   │   ├── data_set_20000_hellenic.json
+    │   │   ├── data_set_20010_latin.json
+    │   │   ├── data_set_20012_roman.json
+    │   │   ├── data_set_20015_ipa.json
+    │   │   ├── data_set_20020_ipa_references.json
+    │   │   ├── data_set_20030_cyrillic.json
+    │   │   ├── data_set_20040_math_references.json
+    │   │   ├── data_set_20500_wallets.json
+    │   │   ├── data_set_20510_symbolistics.json
+    │   │   ├── data_set_20520_alchemical_astrological_astronomical.json
+    │   │   ├── data_set_20550_chess.json
+    │   │   ├── data_set_20560_card_suits.json
+    │   │   ├── data_set_20570_playing_cards.json
+    │   │   ├── data_set_20580_liturgy.json
+    │   │   ├── data_set_20585_musical.json
+    │   │   ├── data_set_20590_domino.json
+    │   │   ├── data_set_20600_taoist_yijing_taixuanjing.json
+    │   │   ├── data_set_20700_graphical_symbols.json
+    │   │   ├── data_set_20900_other_symbols.json
+    │   │   ├── data_set_30000_glagolitic.json
+    │   │   ├── data_set_30010_germanic_runes.json
+    │   │   ├── data_set_30020_tolkien_n_cirth_runes.json
+    │   │   ├── data_set_30030_old_turkic.json
+    │   │   ├── data_set_30040_old_permic.json
+    │   │   ├── data_set_30050_old_hungarian.json
+    │   │   ├── data_set_30060_gothic.json
+    │   │   ├── data_set_30070_old_italic.json
+    │   │   ├── data_set_30080_phoenician.json
+    │   │   ├── data_set_30090_ancient_south_arabian.json
+    │   │   ├── data_set_30100_ancient_north_arabian.json
+    │   │   ├── data_set_30110_carian.json
+    │   │   ├── data_set_30120_lycian.json
+    │   │   ├── data_set_30130_lydian.json
+    │   │   ├── data_set_30140_sidetic.json
+    │   │   ├── data_set_30150_cypriot_syllabary.json
+    │   │   ├── data_set_30160_tifinagh.json
+    │   │   ├── data_set_30170_ugaritic.json
+    │   │   ├── data_set_30180_old_persian.json
+    │   │   ├── data_set_30190_deseret.json
+    │   │   ├── data_set_30200_shavian.json
+    │   │   ├── data_set_30210_caucasian_albanian.json
+    │   │   ├── data_set_30220_inscriptional_parthian.json
+    │   │   ├── data_set_30230_palmyrene.json
+    │   │   ├── data_set_30240_imperial_aramaic.json
+    │   │   ├── data_set_30250_manichaean.json
+    │   │   ├── data_set_30260_samaritan.json
+    │   │   └── data_set_70000_miscellaneous.json
+    │   ├── binds.ahk
+    │   ├── binds.json
+    │   ├── character_blocks.json
+    │   ├── character_cases.json
+    │   ├── character_domains.json
+    │   ├── character_label_normalize.json
+    │   ├── character_types.json
+    │   ├── characters.ahk
+    │   ├── font_faces.json
+    │   ├── grep_rule_sets.json
+    │   ├── icon_labels_index.json
+    │   ├── keyboard_default_mapping.json
+    │   ├── keyboard_layouts_cyrillic.json
+    │   ├── keyboard_layouts_hellenic.json
+    │   ├── keyboard_layouts_latin.json
+    │   ├── scripter_alternative_modes.json
+    │   ├── scripter_glyph_variations.json
+    │   ├── scripter_telex.json
+    │   ├── settings_resources_urls.json
+    │   ├── supplementary.json
+    │   ├── telex_script_processor_library.json
+    │   ├── telex_script_processor_sequences.json
+    │   ├── ui_main_panel_help.json
+    │   ├── ui_main_panel_lists.json
+    │   ├── user_defined_recipes_sample.json
+    │   └── xcompose_parse_replaces.json
+    ├── Lib
+    │   ├── Classes
+    │   │   ├── class_application.ahk
+    │   │   ├── class_auxiliary.ahk
+    │   │   ├── class_binding_handler.ahk
+    │   │   ├── class_binding_list.ahk
+    │   │   ├── class_binding_registrar.ahk
+    │   │   ├── class_binding_user_defined.ahk
+    │   │   ├── class_character_block.ahk
+    │   │   ├── class_character_compose.ahk
+    │   │   ├── class_character_crafter.ahk
+    │   │   ├── class_character_entity.ahk
+    │   │   ├── class_character_inserter.ahk
+    │   │   ├── class_character_legend_storage.ahk
+    │   │   ├── class_character_library.ahk
+    │   │   ├── class_character_recipe_handler.ahk
+    │   │   ├── class_character_registrar.ahk
+    │   │   ├── class_clip.ahk
+    │   │   ├── class_code_pages_storage.ahk
+    │   │   ├── class_config.ahk
+    │   │   ├── class_dev.ahk
+    │   │   ├── class_event.ahk
+    │   │   ├── class_favorites.ahk
+    │   │   ├── class_fonts.ahk
+    │   │   ├── class_functional_bindings_storage.ahk
+    │   │   ├── class_grep_typography_registrar.ahk
+    │   │   ├── class_grep_typography.ahk
+    │   │   ├── class_hotstrings_latex.ahk
+    │   │   ├── class_journal.ahk
+    │   │   ├── class_key_event.ahk
+    │   │   ├── class_keyboard_binder.ahk
+    │   │   ├── class_keyboard_layout_registrar.ahk
+    │   │   ├── class_keyboard_layout_user_defined.ahk
+    │   │   ├── class_keyboard_layout.ahk
+    │   │   ├── class_keyboard_monitor.ahk
+    │   │   ├── class_keyboard.ahk
+    │   │   ├── class_language.ahk
+    │   │   ├── class_locale_generator.ahk
+    │   │   ├── class_locale.ahk
+    │   │   ├── class_long_press.ahk
+    │   │   ├── class_mod_tools.ahk
+    │   │   ├── class_mods_injector.ahk
+    │   │   ├── class_my_recipes_registrar.ahk
+    │   │   ├── class_my_recipes_storage.ahk
+    │   │   ├── class_my_recipes.ahk
+    │   │   ├── class_progress_bar.ahk
+    │   │   ├── class_progress_tooltip.ahk
+    │   │   ├── class_script_processor.ahk
+    │   │   ├── class_scripter_store.ahk
+    │   │   ├── class_scripter.ahk
+    │   │   ├── class_search.ahk
+    │   │   ├── class_side_process.ahk
+    │   │   ├── class_tempature_converter.ahk
+    │   │   ├── class_text_handlers.ahk
+    │   │   ├── class_tooltip_presets.ahk
+    │   │   ├── class_tray_menu.ahk
+    │   │   ├── class_ui_about.ahk
+    │   │   ├── class_ui_character_legend_storage.ahk
+    │   │   ├── class_ui_character_legend.ahk
+    │   │   ├── class_ui_glyph_variations_panel.ahk
+    │   │   ├── class_ui_mods.ahk
+    │   │   ├── class_ui_my_recipes.ahk
+    │   │   ├── class_ui_panel_filter.ahk
+    │   │   ├── class_ui_panel.ahk
+    │   │   ├── class_unicode_utils.ahk
+    │   │   ├── class_unicode_web_resource.ahk
+    │   │   ├── class_update.ahk
+    │   │   ├── class_util.ahk
+    │   │   ├── class_variable_parser.ahk
+    │   │   └── class_xcompose_parser.ahk
+    │   ├── External
+    │   │   ├── AhkWin32Projection
+    │   │   │   ├── Windows
+    │   │   │   │   └── Win32
+    │   │   │   │       └── Graphics
+    │   │   │   │           └── Gdi
+    │   │   │   │               ├── Apis.ahk
+    │   │   │   │               ├── FONT_CHARSET.ahk
+    │   │   │   │               └── LOGFONTW.ahk
+    │   │   │   ├── CStyleArray.ahk
+    │   │   │   ├── Win32FixedArray.ahk
+    │   │   │   └── Win32Struct.ahk
+    │   │   ├── AhkWin32Projection.ahk
+    │   │   ├── function_gui_button_icon.ahk
+    │   │   ├── JSON.ahk
+    │   │   └── TooltipOptions.ahk
+    │   ├── Functions
+    │   ├── powershell
+    │   │   ├── download.ps1
+    │   │   ├── pack_bundle.ps1
+    │   │   ├── set_folder_data.ps1
+    │   │   └── update_supporter.ps1
+    │   ├── SideProcesses
+    │   │   └── support.ahk
+    │   ├── default_variables.ahk
+    │   ├── external_libs_extension.ahk
+    │   ├── hotstrings.ahk
+    │   └── utils.ahk
+    ├── Locale
+    │   ├── Automated
+    │   │   ├── en-US
+    │   │   │   ├── aghwan_en-US.json
+    │   │   │   ├── alchemical_en-US.json
+    │   │   │   ├── ancient_north_arabian_en-US.json
+    │   │   │   ├── ancient_south_arabian_en-US.json
+    │   │   │   ├── bio_en-US.json
+    │   │   │   ├── block_elements_en-US.json
+    │   │   │   ├── card_en-US.json
+    │   │   │   ├── carian_en-US.json
+    │   │   │   ├── chess_en-US.json
+    │   │   │   ├── cypriot_syllabary_en-US.json
+    │   │   │   ├── cyrillic_en-US.json
+    │   │   │   ├── deseret_en-US.json
+    │   │   │   ├── diacritics_en-US.json
+    │   │   │   ├── domino_en-US.json
+    │   │   │   ├── germanic_runes_en-US.json
+    │   │   │   ├── glagolitic_en-US.json
+    │   │   │   ├── gothic_en-US.json
+    │   │   │   ├── hellenic_en-US.json
+    │   │   │   ├── imperial_aramaic_en-US.json
+    │   │   │   ├── ipa_en-US.json
+    │   │   │   ├── latin_en-US.json
+    │   │   │   ├── liturgy_en-US.json
+    │   │   │   ├── lycian_en-US.json
+    │   │   │   ├── lydian_en-US.json
+    │   │   │   ├── manichaean_en-US.json
+    │   │   │   ├── math_en-US.json
+    │   │   │   ├── misc_en-US.json
+    │   │   │   ├── musical_en-US.json
+    │   │   │   ├── old_hungarian_en-US.json
+    │   │   │   ├── old_italic_en-US.json
+    │   │   │   ├── old_permic_en-US.json
+    │   │   │   ├── old_persian_en-US.json
+    │   │   │   ├── old_turkic_en-US.json
+    │   │   │   ├── other_symbols_en-US.json
+    │   │   │   ├── palmyrene_en-US.json
+    │   │   │   ├── parthian_en-US.json
+    │   │   │   ├── phoenician_en-US.json
+    │   │   │   ├── roman_en-US.json
+    │   │   │   ├── samaritan_en-US.json
+    │   │   │   ├── shavian_en-US.json
+    │   │   │   ├── sidetic_en-US.json
+    │   │   │   ├── special_en-US.json
+    │   │   │   ├── tifinagh_en-US.json
+    │   │   │   ├── titles_generated_en-US.json
+    │   │   │   ├── ugaritic_en-US.json
+    │   │   │   ├── upa_en-US.json
+    │   │   │   ├── wallets_en-US.json
+    │   │   │   └── yijing_taixuanjing_en-US.json
+    │   │   └── ru-RU
+    │   │       ├── aghwan_ru-RU.json
+    │   │       ├── alchemical_ru-RU.json
+    │   │       ├── ancient_north_arabian_ru-RU.json
+    │   │       ├── ancient_south_arabian_ru-RU.json
+    │   │       ├── bio_ru-RU.json
+    │   │       ├── block_elements_ru-RU.json
+    │   │       ├── card_ru-RU.json
+    │   │       ├── carian_ru-RU.json
+    │   │       ├── chess_ru-RU.json
+    │   │       ├── cypriot_syllabary_ru-RU.json
+    │   │       ├── cyrillic_ru-RU.json
+    │   │       ├── deseret_ru-RU.json
+    │   │       ├── diacritics_ru-RU.json
+    │   │       ├── domino_ru-RU.json
+    │   │       ├── germanic_runes_ru-RU.json
+    │   │       ├── glagolitic_ru-RU.json
+    │   │       ├── gothic_ru-RU.json
+    │   │       ├── hellenic_ru-RU.json
+    │   │       ├── imperial_aramaic_ru-RU.json
+    │   │       ├── ipa_ru-RU.json
+    │   │       ├── latin_ru-RU.json
+    │   │       ├── liturgy_ru-RU.json
+    │   │       ├── lycian_ru-RU.json
+    │   │       ├── lydian_ru-RU.json
+    │   │       ├── manichaean_ru-RU.json
+    │   │       ├── math_ru-RU.json
+    │   │       ├── misc_ru-RU.json
+    │   │       ├── musical_ru-RU.json
+    │   │       ├── old_hungarian_ru-RU.json
+    │   │       ├── old_italic_ru-RU.json
+    │   │       ├── old_permic_ru-RU.json
+    │   │       ├── old_persian_ru-RU.json
+    │   │       ├── old_turkic_ru-RU.json
+    │   │       ├── other_symbols_ru-RU.json
+    │   │       ├── palmyrene_ru-RU.json
+    │   │       ├── parthian_ru-RU.json
+    │   │       ├── phoenician_ru-RU.json
+    │   │       ├── roman_ru-RU.json
+    │   │       ├── samaritan_ru-RU.json
+    │   │       ├── shavian_ru-RU.json
+    │   │       ├── sidetic_ru-RU.json
+    │   │       ├── special_ru-RU.json
+    │   │       ├── tifinagh_ru-RU.json
+    │   │       ├── titles_generated_ru-RU.json
+    │   │       ├── ugaritic_ru-RU.json
+    │   │       ├── upa_ru-RU.json
+    │   │       ├── wallets_ru-RU.json
+    │   │       └── yijing_taixuanjing_ru-RU.json
+    │   ├── CharacterLegend
+    │   │   ├── Germanic runes
+    │   │   │   ├── germanic_runic_n_rune_a_elder_futhark_ansuz.json
+    │   │   │   ├── germanic_runic_n_rune_o_elder_futhark_othala.json
+    │   │   │   └── germanic_runic_n_rune_t_elder_futhark_tiwaz.json
+    │   │   └── lat_c_let_a__circumflex.json
+    │   ├── locale_default.json
+    │   ├── locale_en-US.json
+    │   ├── locale_ru-RU.json
+    │   └── locale.options.ini
+    └── DSLKeyPad.ahk
+
+
+
+

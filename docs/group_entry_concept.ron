@@ -44,12 +44,17 @@ GroupEntry(
 	// entries that do not receive an explicit value from their expansion or
 	// member. start must be Cp; step is a non-zero signed integer.
 	//
-	// The sequence position is the zero-based member index, not a count of
-	// generated entries. Thus a member producing a case pair consumes one
-	// sequence position, and an explicit exception never shifts later members.
+	// The sequence position is the zero-based member index by default, not a
+	// count of generated entries. Thus a member producing a case pair consumes
+	// one sequence position, and an explicit exception never shifts later members.
 	//
-	// For member index i (zero-based), the generated value is:
-	//     start + i * step
+	// A Member, Item, or Expansion may declare `offset` to replace that default
+	// index. This decouples declaration order from the numeric coordinate:
+	// members may be alphabetized while values follow Unicode order.
+	//
+	// For member offset o (the zero-based member index unless overridden), the
+	// generated value is:
+	//     start + o * step
 	// Every computed value must be a Unicode scalar value.
 	value_sequence?: (
 		start: Cp(0x02E5),
@@ -121,6 +126,10 @@ GroupEntry(
 			// A member may instead provide one concrete value. This suppresses
 			// value_sequence for this member without changing its index.
 			// value: Cp(0x02E5),
+			//
+			// `offset` replaces the member's default zero-based index for
+			// value_sequence. It is independent of declaration order.
+			// offset: 0,
 
 			// Native CharacterEntry properties may be overridden at member
 			// level. They take precedence over group properties.
@@ -216,11 +225,11 @@ GroupEntry(
 // Cartesian product of independent axes.
 //
 // `items` is the compact form for variants that need only vars and optionally
-// value/value_offset. Each Item is equivalent to an Expansion with the same
-// fields. `items` and `expand` are mutually exclusive on one Member; use
+// value/offset/value_offset. Each Item is equivalent to an Expansion with the
+// same fields. `items` and `expand` are mutually exclusive on one Member; use
 // `expand` when a variant also needs id_schema or CharacterEntry properties.
 //
-// Expansion can override vars, value, id_schema, and any CharacterEntry
+// Expansion can override vars, value, offset, id_schema, and any CharacterEntry
 // property. Its vars are merged over the member's vars; a variable may be set
 // to None to remove it for that expansion. All other properties follow the
 // same merge policy as group/member properties. An Expansion cannot contain
@@ -341,7 +350,8 @@ GroupEntry(
 // 1. Read the group, its members, and optional parallel items/expansions.
 // 2. For each member/expansion pair, merge vars and resolve the id template.
 // 3. Choose value: explicit expansion/member value, or value_sequence at the
-//    member's zero-based index plus an optional value_offset.
+//    member's offset (zero-based index by default) plus an optional
+//    value_offset.
 // 4. Merge CharacterSet.defaults, group properties, member properties, and
 //    expansion properties in that order, using CharacterSet.merge_policy.
 // 5. Resolve {name} and Field("name") substitutions in the resulting entry.
@@ -373,7 +383,8 @@ GroupEntry(
 //   normalized ids across the registry;
 // - value_sequence with a non-Cp start, zero step, or a computed value outside
 //   the Unicode scalar range;
-// - value_offset without value_sequence, or together with an explicit value;
+// - offset without value_sequence, or value_offset without value_sequence,
+//   or either offset form together with an explicit value;
 // - both member value and expansion value for the same generated entry;
 // - nested items/expand lists, or a generated entry without a value;
 // - any ordinary CharacterEntry validation failure after expansion.

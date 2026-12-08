@@ -1,4 +1,4 @@
-```
+```text
 └── data
     ├── bindings
     ├── characters

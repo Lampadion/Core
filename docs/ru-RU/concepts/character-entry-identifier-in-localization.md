@@ -93,7 +93,7 @@ id: DeclarativeID((
 
 Общий вид:
 
-```
+```text
 namespace:case-type-common_name+mark+mark
 ```
 
@@ -132,7 +132,7 @@ namespace:case-type-common_name+mark+mark
 
 Пространство имён задаёт `CharacterSet.metadata.namespace`. Оно **не является сегментом** идентификатора и в блоке не пишется: загрузчик добавляет его перед идентификатором через `:`.
 
-```
+```text
 набор: namespace = latin, запись: c-lig-ae+acute
 → latin:c-lig-ae+acute
 ```
@@ -199,7 +199,7 @@ id_schema: CharacterIdSchema(
 
 Пример (`c-let-t-thorn`, схема `case`, `type`, `common_name`):
 
-```
+```text
 case → c,  type → let,  common_name → t,  unknown1 → thorn
 ```
 
@@ -229,7 +229,7 @@ id: DeclarativeID((
 
 Название вида `math_bold` это **не знак** и не `mark`. Это часть имени отдельного символа, являющегося вариацией другого. В блоке это обычное неизвестное поле (например, `variation: "math_bold"`), в строке часть после схемных сегментов:
 
-```
+```text
 latin:c-let-a-math_bold
 ```
 
@@ -262,7 +262,7 @@ latin:c-let-a-math_bold
 2. Значения частей идут **в порядке блока**, соединённые `_`. Отсутствующие опциональные сегменты и маркер `!` в ключ не попадают.
 3. Знаки из `mark` идут после, по порядку, также через `_`.
 
-```
+```text
 latin:c-lig-ae+acute                →  latin:c_lig_ae_acute
 germanic:rune-elder_futhark-ansuz   →  germanic:rune_elder_futhark_ansuz
 germanic:rune-!-ansuz               →  germanic:rune_ansuz

@@ -1,11 +1,15 @@
+root = true
+
 [*]
+charset = utf-8
 end_of_line = lf
 insert_final_newline = true
 trim_trailing_whitespace = true
 
-[*.{ron,rs}]
+[*.{rs,ron}]
 indent_style = tab
 indent_size = 2
+tab_width = 2
 
 [*.toml]
 indent_style = space
@@ -15,10 +19,21 @@ indent_size = 2
 indent_style = space
 indent_size = 4
 
+[*.{json,jsonc}]
+indent_style = tab
+indent_size = 2
+tab_width = 2
+
+[*.{yml,yaml}]
+indent_style = space
+indent_size = 2
+
+[*.{css,scss,html}]
+indent_style = tab
+indent_size = 2
+tab_width = 2
+
 [*.md]
 indent_style = space
 indent_size = 2
-trim_trailing_whitespace = false
-
-[{Makefile,makefile,GNUmakefile,*.mk}]
-indent_style = tab
+trim_trailing_whitespace = true

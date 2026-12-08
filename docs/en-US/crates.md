@@ -6,21 +6,15 @@ It focuses on **architectural separation and module responsibilities**. Detailed
 
 ## General Principles
 
-* **OS-agnostic core:** Core models, data parsing rules, input pipelines, and representation transforms are decoupled from specific Windows, Linux, macOS, or Android APIs.
+- **OS-agnostic core:** Core models, data parsing rules, input pipelines, and representation transforms are decoupled from specific Windows, Linux, macOS, or Android APIs.
 
+- **Separation of description, compilation, storage, and execution:** Declarative models and schemas are separated from template expansion, compilation into binary forms, indexed storage, search/queries, and runtime execution.
 
-* **Separation of description, compilation, storage, and execution:** Declarative models and schemas are separated from template expansion, compilation into binary forms, indexed storage, search/queries, and runtime execution.
+- **Input as a pipeline of distinct mechanisms:** Event capture, layout detection, bindings, sequences (`Compose`), IME-like modes, and output injection are handled as distinct components within a unified pipeline.
 
+- **Isolation of platform and cross-process boundaries:** OS integration, inter-process communication (`IPC`), and foreign interfaces (`FFI` / JNI) are isolated from core domain logic.
 
-* **Input as a pipeline of distinct mechanisms:** Event capture, layout detection, bindings, sequences (`Compose`), IME-like modes, and output injection are handled as distinct components within a unified pipeline.
-
-
-* **Isolation of platform and cross-process boundaries:** OS integration, inter-process communication (`IPC`), and foreign interfaces (`FFI` / JNI) are isolated from core domain logic.
-
-
-* **Extensibility on top of the core:** User profiles, Rune mods, and extension containers (`.lec`) plug in through a dedicated extension layer without modifying built-in datasets.
-
-
+- **Extensibility on top of the core:** User profiles, Rune mods, and extension containers (`.lec`) plug in through a dedicated extension layer without modifying built-in datasets.
 
 ## Layer Dependency Direction
 
@@ -253,10 +247,9 @@ Stylesheets (SCSS / CSS), themes, design tokens, and styling rules for the GUI a
 
 Shared UI components and widgets reused across `lampadion-gui` and `lampadion-website`.
 
+## Repository crates layout
 
-# Repository crates layout
-
-```
+```text
 apps/
     lampadion-cli          # extension packaging (.lec), scaffolding, validation and dev utilities
     lampadion-gui          # Dioxus GUI and auxiliary windows

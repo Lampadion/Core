@@ -120,7 +120,7 @@
 
 ```ron
 GroupEntry(
-	id: "n-sym-{name}",
+	id: "sym-{name}",
 	value_sequence: (start: Cp(0x1F700), step: 1),
 	members: [
 		Member(vars: (name: "quintessence")),
@@ -216,14 +216,14 @@ ReferencedEntry(
 
 ```ron
 PhantomEntry(
-	id: RegistryStrID("n-sym-dental_click"),
-	of: "punctuation:n-sym-vertical_bar",
+	id: RegistryStrID("sym-dental_click"),
+	of: "punctuation:sym-vertical_bar",
 	overrides: (
 		ui: (display_groups: [DisplayGroup(tab: "ipa", target: "clicks")]),
 		relations: [
 			Relation(
 				type: EquivalentTo,
-				target: "punctuation:n-sym-vertical_bar",
+				target: "punctuation:sym-vertical_bar",
 				naming: Source,
 			),
 		],
@@ -424,3 +424,14 @@ CellOverride(
 - [ ] ICU-факты не дублируются.
 - [ ] Нет механически перенесённых легаси-флагов без семантики.
 - [ ] Порядок развёртывания и коллизии проверены.
+
+## 10. Пример эталонного перевода простого набора
+
+```json
+
+```
+
+```ron
+
+
+```

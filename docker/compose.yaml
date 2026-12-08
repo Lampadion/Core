@@ -15,7 +15,7 @@ services:
       dockerfile: docker/build/linux.Dockerfile
       target: runtime
     volumes:
-      - ../dist/linux/bin:/usr/local/bin/lampadion-dist:ro
+      - ../dist/linux/bin:/opt/lampadion/bin:ro
     command: ["sleep", "infinity"]
 
   linux-dev:
