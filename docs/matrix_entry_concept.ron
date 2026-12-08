@@ -1,0 +1,339 @@
+// SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+// SPDX-License-Identifier: MPL-2.0
+//
+// Revision 1 2026/12/08
+//
+// Concept of a MatrixEntry: a deterministic Cartesian family of character
+// entries generated from ordered axes and a typed value rule.
+//
+// =============================================================================
+// Purpose and boundaries
+// =============================================================================
+//
+// Use MatrixEntry when entries form a Cartesian product of independent axes
+// and their values can be computed from coordinates. One matrix can replace
+// dozens or hundreds of repetitive CharacterEntry declarations.
+//
+// Use GroupEntry for a one-dimensional list whose members carry independent
+// values or parallel variants. Use PhantomEntry to expose an existing entry.
+// Referenced generation across existing registry entries and PackedRange are
+// separate concerns and are not part of this concept.
+//
+// A MatrixEntry has no registry id, value, or GUI presence of its own. It
+// expands into ordinary CharacterEntry items, which then undergo the usual
+// normalization, relation resolution, localization, validation, and indexing.
+//
+// =============================================================================
+// Basic Latin: 26 letters × 2 cases
+// =============================================================================
+
+MatrixEntry(
+	id_schema?: None,
+	id: "{case}-let-{letter}",
+
+	// Axes are ordered. The last axis changes fastest (row-major expansion).
+	// With axes [letter, case], the output is therefore:
+	//     A a, B b, C c, ..., Z z
+	// not A...Z followed by a...z. Swapping the axes would produce the latter.
+	// Every axis item provides vars used by templates and may provide numeric
+	// data used by the value rule.
+	axes: [
+		Axis(
+			name: "letter",
+			items: Range(
+				start: "a",
+				end: "z",
+				step: 1,
+			),
+		),
+		Axis(
+			name: "case",
+			items: [
+				AxisItem(
+					vars: (case: "c"),
+					base: Cp(0x0041),
+				),
+				AxisItem(
+					vars: (case: "s"),
+					base: Cp(0x0061),
+				),
+			],
+		),
+	],
+
+	// Compact form of the common base + index * step rule.
+	// It is exactly equivalent to:
+	//
+	// value: Add(
+	//     AxisValue(axis: "case", field: "base"),
+	//     Mul(AxisIndex("letter"), Int(1)),
+	// )
+	//
+	// The result must be Cp and a valid Unicode scalar value.
+	value: AddCodePoint(
+		base: AxisValue(axis: "case", field: "base"),
+		offset: AxisIndex("letter"),
+		step: 1,
+	),
+
+	collections: ["latin", "basic_latin"],
+	ui: (
+		display_groups: [
+			DisplayGroup(tab: "latin", target: "basic_letters"),
+		],
+	),
+)
+
+// =============================================================================
+// Axes
+// =============================================================================
+//
+// Axis(
+//     name: "letter",
+//     items: Range(...) | [AxisItem(...), ...],
+// )
+//
+// Axis names are unique within a matrix. An axis must contain at least one
+// item. Axis order is significant and determines expansion order.
+//
+// Range(start, end, step)
+//     An inclusive arithmetic range. start and end are either Unicode scalar
+//     values written as Chr('a') / Cp(0x0061), or signed integers. The compact
+//     string form "a" is shorthand for Chr('a') when it contains exactly one
+//     Unicode scalar. step is a non-zero signed integer. The range direction
+//     must agree with step: start <= end for a positive step, start >= end for
+//     a negative one.
+//
+//     Each generated item receives:
+//     - vars.<axis name> = the current scalar as a string, or integer;
+//     - index = the zero-based position in the range;
+//     - offset = index * step (the signed distance from start).
+//
+//     Range(start: "a", end: "z", step: 1) therefore produces vars.letter
+//     values "a"..."z" and offsets 0...25 without 26 handwritten items.
+//
+// AxisItem(
+//     key?: "capital",
+//     vars: (case: "c", recipe: "RN"),
+//     base?: Cp(0x0041),
+//     offset?: 0,
+// )
+//     An explicit coordinate. vars is an ordered map of typed values with the
+//     same types as GroupEntry Member.vars. key is an optional stable selector
+//     used by CellOverride.where; if omitted, the selector is the string form
+//     of vars.<axis name> when present, otherwise the item index as a string.
+//     Keys must be unique within the axis. When several items share a semantic
+//     form but differ in case or another property, use a compound key such as
+//     math_script_c / math_script_s.
+//
+//     base is a named typed value read by AxisValue(axis, field: "base").
+//     Other named numeric fields may be declared directly in vars and read in
+//     the same way. offset defaults to the item index; an explicit offset
+//     replaces it. AxisIndex(axis) always returns the zero-based item index,
+//     whereas AxisOffset(axis) returns the explicit or computed offset.
+//
+// Every axis item also has an implicit index. No implicit Cartesian variables
+// are injected into id templates: only vars and explicitly named numeric
+// fields are available through Field/AxisValue. AxisIndex and AxisOffset are
+// available only in value expressions.
+//
+// =============================================================================
+// Typed value expressions
+// =============================================================================
+//
+// Matrix values are computed by a small typed expression model, not by string
+// formulas. It covers regular grids without introducing a scripting language.
+//
+// Int(integer)
+//     A signed integer literal used in arithmetic. Cp remains a CharacterEntry
+//     code point value and is not used for arbitrary signed constants. The
+//     final value rule must produce a valid CharacterEntry value.
+//
+// AxisIndex("letter")
+//     Zero-based index of the current item on the named axis.
+//
+// AxisOffset("letter")
+//     Explicit AxisItem.offset or the range-computed offset.
+//
+// AxisValue(axis: "case", field: "base")
+//     A typed value from the current AxisItem. `base` is the dedicated base
+//     field; any other field is read from vars. The value must be numeric for
+//     arithmetic. It may also be a non-numeric typed value when the complete
+//     expression is used as a direct value, but such a direct value must still
+//     be a valid CharacterEntry value.
+//
+// Add(left, right, ...)
+// Mul(left, right, ...)
+//     Arithmetic over integers and Cp values. Add accepts one or more operands;
+//     Mul accepts two or more. Cp is treated as its numeric code point during
+//     arithmetic and converted back to Cp at the end. Mixing text, Key, Bool,
+//     or other non-numeric values in arithmetic is a load error.
+//
+// AddCodePoint(base, offset, step)
+//     Shorthand for Add(base, Mul(offset, Int(step))). base and offset are
+//     expressions; step is a signed integer literal. This is the preferred
+//     compact form for ordinary Unicode runs.
+//
+// The expression is evaluated independently for every coordinate. Arithmetic
+// uses checked signed 64-bit intermediates; overflow, division by zero (if
+// arithmetic is extended later), and results outside the Unicode scalar range
+// are load errors. There are no floating-point values, conditionals, loops,
+// string expressions, or user-defined functions in this concept.
+//
+// =============================================================================
+// Mathematical alphabets: forms × letters, with Unicode exceptions
+// =============================================================================
+
+MatrixEntry(
+	id: "{case}-let-{letter}-{variation}",
+	axes: [
+		Axis(
+			name: "form",
+			items: [
+				AxisItem(
+					key: "math_bold_c",
+					vars: (case: "c", variation: "math_bold"),
+					base: Cp(0x1D400),
+				),
+				AxisItem(
+					key: "math_bold_s",
+					vars: (case: "s", variation: "math_bold"),
+					base: Cp(0x1D41A),
+				),
+				AxisItem(
+					key: "math_script_c",
+					vars: (case: "c", variation: "math_script"),
+					base: Cp(0x1D49C),
+				),
+				AxisItem(
+					key: "math_script_s",
+					vars: (case: "s", variation: "math_script"),
+					base: Cp(0x1D4B6),
+				),
+			],
+		),
+		Axis(
+			name: "letter",
+			items: Range(start: "a", end: "z", step: 1),
+		),
+	],
+	value: AddCodePoint(
+		base: AxisValue(axis: "form", field: "base"),
+		offset: AxisIndex("letter"),
+		step: 1,
+	),
+	relations: [
+		Relation(
+			type: VariationOf,
+			target: "latin:{case}-let-{letter}",
+			kind: Field("variation"),
+		),
+	],
+	options: (hidden: true),
+
+	// Point exceptions replace or refine generated cells. They do not alter
+	// coordinates or shift any other value.
+	overrides: [
+		CellOverride(
+			where: (form: "math_script_c", letter: "b"),
+			value: Cp(0x212C),
+		),
+		CellOverride(
+			where: (form: "math_script_c", letter: "h"),
+			value: Cp(0x210B),
+		),
+		CellOverride(
+			where: (form: "math_script_c", letter: "h"),
+			input: [
+				Mode(
+					Compose, (
+						list: [
+							InputSequence(
+								id: "script_h",
+								case: None,
+								sequence: RawTxt("hplanck"),
+							),
+						]
+					)
+				),
+			],
+		),
+	],
+
+	// Entire coordinates may be omitted when a combination does not exist.
+	// Exclusion happens before value evaluation and overrides.
+	exclude: [
+		(form: "math_script_c", letter: "q"),
+	],
+)
+
+// =============================================================================
+// Cell selectors and overrides
+// =============================================================================
+//
+// CellOverride.where and exclude entries are partial coordinate selectors:
+// axis name → AxisItem.key. Every named axis must exist; unspecified axes are
+// wildcards. A selector matches one or more coordinates.
+//
+// where: (form: "math_script_c", letter: "b")
+//     Matches only the coordinate whose form key is math_script_c and letter
+//     key is b. For a Range item, the default key is the current scalar
+//     rendered as a string ("a", "b", ...), so no explicit keys are needed.
+//
+// CellOverride fields:
+// - value replaces the computed value;
+// - id_schema replaces the schema for matching generated entries;
+// - collections, ui, input, relations, options, and repr are merged using
+//   CharacterSet.merge_policy;
+// - vars is not overridden: coordinates and template variables remain stable.
+//
+// Overrides are evaluated in declaration order and merged into the same cell
+// in that order. Two overrides may target the same cell; later properties win
+// where the merge strategy selects one value. An override that matches no cell
+// is a load error. An exclude selector that matches no cell is also an error.
+// A cell excluded by one selector cannot be reintroduced by an override.
+//
+// =============================================================================
+// Shared properties and typed substitutions
+// =============================================================================
+//
+// MatrixEntry supports the same shared CharacterEntry properties as GroupEntry:
+// collections, ui, input, relations, options, and repr. Property precedence is:
+//
+// CharacterSet.defaults → MatrixEntry → CellOverride (in declaration order).
+//
+// {name} performs text interpolation using the current coordinate's vars.
+// Field("name") inserts a typed value from those vars. Their behavior is the
+// same as in GroupEntry, except that the scope is the current matrix cell.
+// AxisIndex/AxisOffset/AxisValue are valid only in the value expression and
+// are not implicit string variables.
+//
+// A relation target may interpolate coordinate values, for example
+// "latin:{case}-let-{letter}". RefTxt references are resolved after all matrix
+// cells have received their ids. A matrix cannot be a relation or ${...} target.
+//
+// =============================================================================
+// Expansion and validation
+// =============================================================================
+//
+// 1. Expand every axis into ordered items with vars, index, and offset.
+// 2. Enumerate coordinates in axis order, with the last axis changing fastest.
+// 3. Remove coordinates matched by exclude selectors.
+// 4. Evaluate the value expression for each remaining coordinate.
+// 5. Merge CharacterSet.defaults, matrix properties, and matching overrides.
+// 6. Resolve {name} and Field("name") substitutions.
+// 7. Parse and normalize the generated id using the selected schema.
+// 8. Resolve references and relations and run ordinary registry validation.
+//
+// MatrixEntry does not consume CharacterSet.value_ranges positions.
+//
+// Load errors:
+// - duplicate axis names, empty axes, or duplicate AxisItem keys;
+// - an invalid range: zero step, direction inconsistent with step, non-scalar
+//   endpoints, or an empty resulting range;
+// - an unknown axis/field in an expression, a non-numeric arithmetic operand,
+//   checked arithmetic overflow, or a result outside the Unicode scalar range;
+// - an unknown {name}/Field("name"), wrong substitution type, or a generated
+//   id that violates the selected schema;
+// - a selector naming an unknown axis/key, or matching no generated cell;
+// - duplicate normalized ids or any ordinary CharacterEntry validation error.

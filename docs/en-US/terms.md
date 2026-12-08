@@ -311,7 +311,7 @@ Character definitions are grouped into `CharacterSet` units written in RON files
 | `CharacterEntry` | An individual character or sequence with `id`, optional `id_schema`, `value`, `repr`, `collections`, `ui`, `input`, `relations` and `options`. |
 | `PhantomEntry` | A derived entry (`id`, optional `id_schema`, `of`, `merge`, `overrides`) that reuses an existing `CharacterEntry` in a different input/UI context (for example, exposing a Latin or punctuation character inside the IPA domain). It inherits the source value and representations, but not its relations, and is excluded from character totals by default. |
 | `GroupEntry` | A one-dimensional entry generator using an `id` template and ordered `members` with typed `vars`, explicit values or `value_sequence`, shared properties, and parallel `items`/`expand`. It is neither a collection nor a UI group. |
-| `MatrixEntry` | A grid generator that expands `id_template` across `axes` using `value: Computed(...)` rules, shared `metadata`, `options` and point `overrides` (`CellOverride`). |
+| `MatrixEntry` | A Cartesian entry generator using an `id` template, ordered `axes`, and a typed value rule (`AddCodePoint`, `Add`, `Mul`), with `Range`, `AxisItem`, `CellOverride`, and `exclude`. |
 
 **Symbol** (resolved entry)
 : A resolved, normalized entry in memory after schemas, defaults, groups, matrices, phantoms and references have been processed.
@@ -376,12 +376,14 @@ A `kind` is a free string: there is no list of allowed values. Each relation may
 : A `Member` supplies variables, a value, and local properties; an `Item` is a compact variant with variables and a value, while an `Expansion` additionally accepts entry properties for one parallel entry from the same member. Neither is a standalone registry entry before expansion.
 
 **Matrix entry** (`MatrixEntry`)
-: Generates regular grids of characters (such as `A–Z` / `a–z` or full Unicode blocks) from:
+: Generates Cartesian grids of characters (such as `A–Z` / `a–z` or mathematical alphabets) from:
 
-* `id_template` — identifier template filled from axis variables (e.g. `"{case}-let-{letter}"`);
-* `axes` — `Range(start, end, step)` or explicit `AxisItem(key, vars, base_value, step)` lists;
-* `value: Computed(...)` — rule computing each cell’s value (`AddCodePoint(step)` from an axis base and offset);
-* `overrides` — `CellOverride(where: (...), ...)` rules for individual cells that deviate from the regular grid.
+* `id` — identifier template using variables from the current coordinate;
+* `axes` — ordered `Axis` items with `Range(start, end, step)` or explicit `AxisItem(key, vars, base, offset)`;
+* `value` — typed expression (`AddCodePoint`, `Add`, `Mul`, `AxisIndex`, `AxisOffset`, `AxisValue`) without string formulas;
+* `overrides` — `CellOverride(where: (...), ...)` for point exceptions and `exclude` for missing coordinates.
+
+See `concepts/matrix-entry.md`.
 
 ---
 

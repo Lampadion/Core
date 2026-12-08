@@ -1,4 +1,4 @@
-2026/12/07
+2026/12/08
 ├── .browserslistrc
 ├── .cargo/
 │   └── config.toml
@@ -8,12 +8,11 @@
 ├── .editorconfig
 ├── .gitattributes
 ├── .github/
-│   ├── ISSUE_TEMPLATE/
-│   │   ├── concept.yaml
-│   │   ├── feature.domain.yaml
-│   │   └── feature.ime.yaml
-│   └── instructions/
-│       └── lampadion.core.instructions.md
+│   ├── CODEOWNERS
+│   └── ISSUE_TEMPLATE/
+│       ├── concept.yaml
+│       ├── feature.domain.yaml
+│       └── feature.ime.yaml
 ├── .gitignore
 ├── .rustfmt.toml
 ├── .vscode/
@@ -704,21 +703,27 @@
 │   │   │   ├── character-entry-identifier-in-localization.md
 │   │   │   ├── character-entry.md
 │   │   │   ├── character-set.md
-│   │   │   └── locale.md
+│   │   │   ├── group-entry.md
+│   │   │   ├── locale.md
+│   │   │   └── matrix-entry.md
 │   │   ├── crates.md
 │   │   ├── distribution/
 │   │   │   └── distribution-compliance.md
 │   │   ├── stack.md
 │   │   └── terms.md
 │   ├── font_resource_concept.ron
+│   ├── group_entry_concept.ron
 │   ├── ime_entry_concept.ron
 │   ├── locale_concept.ftl
+│   ├── matrix_entry_concept.ron
 │   ├── ru-RU/
 │   │   ├── concepts/
 │   │   │   ├── character-entry-identifier-in-localization.md
 │   │   │   ├── character-entry.md
 │   │   │   ├── character-set.md
-│   │   │   └── locale.md
+│   │   │   ├── group-entry.md
+│   │   │   ├── locale.md
+│   │   │   └── matrix-entry.md
 │   │   ├── crates.md
 │   │   ├── data-directories.md
 │   │   ├── distribution/

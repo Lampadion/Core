@@ -9,7 +9,7 @@ This document describes `GroupEntry`, a compact declaration of an ordered family
 
 ## 1. Purpose and Terminology
 
-`GroupEntry` is an item in `CharacterSet.entries` that expands into ordinary `CharacterEntry` items at load time. A `Member` is an element of such a group, not a standalone entry kind in `entries`. `GroupEntry` is therefore preferred over `MemberEntry`: it names the top-level construct without conflating a group member with a registry entry.
+`GroupEntry` is an item in `CharacterSet.entries` that expands into ordinary `CharacterEntry` items at load time. A `Member` is an element of such a group, not a standalone entry kind in `entries`.
 
 A group has no registry id, value, bindings, or GUI presence of its own. `GroupEntry.id` is a template for generated identifiers. After expansion, the group no longer exists as an independent entity, and all ordinary `CharacterEntry` rules apply to the results.
 
