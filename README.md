@@ -397,26 +397,6 @@ They will never affect access to the software or its features.
 - [Security](https://www.google.com/search?q=https://github.com/Lampadion/Core/blob/main/SECURITY.md)
 - [Support](https://www.google.com/search?q=https://github.com/Lampadion/Core/blob/main/SUPPORT.md)
 
-## Contributors
+## Metrics
 
-<table>
-  <thead>
-    <tr>
-      <th colspan="2">Contributor</th>
-      <th>Role</th>
-      <th>Info</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <a href="https://github.com/DemerNkardaz">
-          <img src="https://avatars.githubusercontent.com/u/92405785" width="48" alt="DemerNkardaz"/>
-        </a>
-      </td>
-      <td><a href="https://github.com/DemerNkardaz">@DemerNkardaz</a></td>
-      <td>Initiator, Lead</td>
-      <td><img src="https://wakatime.com/badge/user/e572f348-6192-4188-a508-7efe46e45cd5/project/1677f8bd-3eff-4888-bcf5-db7c8cdfa684.svg" alt="WakaTime"/></td>
-    </tr>
-  </tbody>
-</table>
+![metrics](https://raw.githubusercontent.com/Lampadion/metrics/refs/heads/main/metrics/core.svg)
