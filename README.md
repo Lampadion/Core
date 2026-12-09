@@ -3,6 +3,8 @@
   SPDX-License-Identifier: MPL-2.0
 -->
 
+[ [ru-RU](docs/repository/README.ru-RU.md) ]
+
 <p align="center">
   <img src="crates/presentation/lampadion-assets/assets/graphics/icons/application/logo.svg" width="96"/>
 </p>

@@ -1,2 +1,81 @@
 // SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
 // SPDX-License-Identifier: MPL-2.0
+
+CharacterSet(
+	metadata: (
+		id: "gothic",
+		namespace: (id: "gothic"),
+		ui_order: 30060,
+	),
+	id_schema: CharacterIdSchema(segments: [Required("type"), Required("name")]),
+	defaults: (
+		collections: ["gothic", "historical_scripts"],
+
+		ui: (
+			style: (font_family: "Noto Sans Gothic"),
+			display_groups: [DisplayGroup(tab: "domains", target: "gothic")],
+		),
+	),
+	display_order: Manual,
+	entries: [
+		GroupEntry(
+			id: "{type}-{name}",
+			value_sequence: (start: Cp(0x10330), step: 1),
+			input: [
+				Mode(Domain("gothic"), (
+					list: [
+						Bind(
+							id: "gothic_{type}_{name}",
+							trigger: Field("trigger"),
+							modifiers: OptionalField("modifiers"),
+						),
+						OptionalField("extra_bind"),
+					]
+				)),
+			],
+			members: [
+				Member(vars: (type: "let", name: "ahza",         trigger: Key(Latin("A"))), offset: 0 ),
+				Member(vars: (type: "let", name: "bairkan",      trigger: Key(Latin("B"))), offset: 1 ),
+				Member(vars: (type: "let", name: "dagz",         trigger: Key(Latin("D"))), offset: 3 ),
+				Member(vars: (type: "let", name: "aihvus",       trigger: Key(Latin("E"))), offset: 4 ),
+				Member(vars: (type: "let", name: "faihu",        trigger: Key(Latin("F"))), offset: 22),
+				Member(vars: (type: "let", name: "giba",         trigger: Key(Latin("G"))), offset: 2 ),
+				Member(vars: (type: "let", name: "hagl",         trigger: Key(Latin("H"))), offset: 7 ),
+				Member(
+					vars: (
+						type: "let", name: "hwair",
+						trigger: Key(Latin("H")), modifiers: [RightAlt],
+						extra_bind: Bind(id: "gothic_let_hwair_alt", trigger: Key(Latin("V"))),
+					),
+					offset: 24,
+				),
+				Member(vars: (type: "let", name: "eis",          trigger: Key(Latin("I"))), offset: 9 ),
+				Member(vars: (type: "let", name: "kusma",        trigger: Key(Latin("K"))), offset: 10),
+				Member(vars: (type: "let", name: "lagus",        trigger: Key(Latin("L"))), offset: 11),
+				Member(vars: (type: "let", name: "manna",        trigger: Key(Latin("M"))), offset: 12),
+				Member(vars: (type: "let", name: "nauths",       trigger: Key(Latin("N"))), offset: 13),
+				Member(vars: (type: "let", name: "othal",        trigger: Key(Latin("O"))), offset: 25),
+				Member(vars: (type: "let", name: "pairthra",     trigger: Key(Latin("P"))), offset: 16),
+				Member(vars: (type: "let", name: "qairthra",     trigger: Key(Latin("Q"))), offset: 5 ),
+				Member(vars: (type: "let", name: "raida",        trigger: Key(Latin("R"))), offset: 18),
+				Member(vars: (type: "let", name: "sugil",        trigger: Key(Latin("S"))), offset: 19),
+				Member(vars: (type: "let", name: "teiws",        trigger: Key(Latin("T"))), offset: 20),
+				Member(
+					vars: (
+						type: "let", name: "thiuth",
+						trigger: Key(Latin("T")), modifiers: [RightAlt],
+						extra_bind: Bind(id: "gothic_let_thiuth_alt", trigger: Key(Latin("C"))),
+					),
+					offset: 8,
+				),
+				Member(vars: (type: "let", name: "urus",         trigger: Key(Latin("U"))), offset: 15),
+				Member(vars: (type: "let", name: "winja",        trigger: Key(Latin("W"))), offset: 21),
+				Member(vars: (type: "let", name: "iggws",        trigger: Key(Latin("X"))), offset: 23),
+				Member(vars: (type: "let", name: "jer",          trigger: Key(Latin("Y"))), offset: 14),
+				Member(vars: (type: "let", name: "ezek",         trigger: Key(Latin("Z"))), offset: 6 ),
+				Member(vars: (type: "num", name: "ninety",       trigger: Key(Latin("P")), modifiers: [RightAlt]), offset: 17),
+				Member(vars: (type: "num", name: "nine_hundred", trigger: Key(Latin("S")), modifiers: [RightAlt]), offset: 26),
+			],
+		),
+	],
+)

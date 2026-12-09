@@ -54,7 +54,7 @@
 		"rust-toolchain.toml": "rust-toolchain, rust-toolchain.lock, .clippy.toml, clippy.toml, .deny.toml, deny.toml, .rustfmt.toml, rustfmt.toml, about.toml, taplo.toml, .taplo.toml, taplo.toml, .typos.toml, typos.toml, .rumdl.toml, rumdl.toml, hawk.toml, dist-workspace.toml",
 
     // Snapshot files
-    "workspace-snapshot.txt": "workspace-snapshot.*.txt"
+    "workspace-snapshot.txt": "workspace-snapshot.*.txt",
 
 		// Rust project metadata
     "build.rs": "build.yaml",
