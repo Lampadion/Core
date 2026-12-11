@@ -1,0 +1,37 @@
+TextExpansion(
+	trigger: ":date:",
+	target: Function(
+		name: "current_date",
+		args: {
+			format: "YYYY-MM-DD",
+		},
+	),
+)
+TextExpansion(
+	trigger: ":mail:",
+	target: Text("example@example.com"),
+)
+TextExpansion(
+	trigger: ":signature:",
+	target: Template(
+		content: "Best regards,\n{name}",
+		variables: {
+			name: "Yalla",
+		},
+	),
+)
+TextExpansion(
+	id: "date-iso",
+	trigger: ":date:",
+	target: Function(
+		name: "current_date",
+		args: {
+			format: "YYYY-MM-DD",
+		},
+	),
+	options: (
+		case_sensitive: true,
+		word_boundary: true,
+		delete_trigger: true,
+	),
+)
