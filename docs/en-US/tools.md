@@ -20,19 +20,62 @@ curl -fsSL https://mise.run | sh
 
 Other installation methods are listed in [Installing mise](https://mise.jdx.dev/installing-mise.html).
 
-From the repository root, review `.mise.toml`, then install everything it declares:
+From the repository root, review `.mise.toml`, then install the exact tool versions recorded in the project lockfile:
 
 ```sh
 mise trust
-mise install
+mise install --locked
 ```
 
-There is no need to run the standalone installation commands below after `mise install`. Useful commands for checking and using the installation:
+There is no need to run the standalone installation commands below after `mise install --locked`. Useful commands for checking and using the installation:
 
 ```sh
 mise ls --current
 mise doctor
+mise lock --check
 mise exec -- cargo deny check
+```
+
+### Locked tool versions
+
+The project uses three complementary pieces of configuration:
+
+- `.mise.toml` declares tool requests. A request may be an exact version, a version line such as `0.7` or `3`, or `latest`.
+- `mise.lock` records the exact resolved versions, download URLs, and checksums where the backend provides them.
+- `.mise/locks/` contains native dependency sidecars for npm and Python tools, such as `aube-lock.yaml` and `uv.lock`. These files lock the tools' own transitive dependencies.
+
+### Updating tools
+
+Inspect available updates without changing files or installations:
+
+```sh
+mise outdated
+mise outdated --bump
+```
+
+The first command checks updates allowed by the current requests. The second also considers releases outside those requests, including new major versions.
+
+To update locked versions within the configured requests without installing them:
+
+```sh
+mise lock --bump --dry-run
+mise lock --bump
+mise install --locked
+```
+
+To update only selected tools, name them explicitly:
+
+```sh
+mise lock --bump cargo:cargo-deny cargo:cargo-audit
+mise install --locked
+```
+
+`mise lock --bump` updates `mise.lock` and the required sidecars but does not rewrite `.mise.toml`. Alternatively, `mise upgrade` installs updates within the configured requests and updates the lockfiles in one step:
+
+```sh
+mise upgrade --dry-run
+mise upgrade
+mise upgrade --bump
 ```
 
 ### Shell activation

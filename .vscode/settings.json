@@ -19,6 +19,7 @@
 		".dx": true,
 		"dist": true,
 		".rumdl_cache": true,
+		"*.lock": true,
 	},
 
 	"search.exclude": {
@@ -49,6 +50,7 @@
 	"explorer.fileNesting.patterns": {
 		// Cargo
 		"Cargo.toml": "Cargo.lock, Cargo.toml.orig",
+		".mise.toml": "mise.lock",
 
 		// Rust toolchain and configuration
 		"rust-toolchain.toml": "rust-toolchain, rust-toolchain.lock, .clippy.toml, clippy.toml, .deny.toml, deny.toml, .rustfmt.toml, rustfmt.toml, about.toml, taplo.toml, .taplo.toml, taplo.toml, .typos.toml, typos.toml, .rumdl.toml, rumdl.toml, hawk.toml, dist-workspace.toml, mise.toml, .mise.toml",
