@@ -7,7 +7,7 @@ use crate::util::Res;
 pub fn help() -> String {
 	"cargo xtask develop-gui [dx args]\n\
      \n\
-     Runs `dx serve --desktop` for apps/lampadion-gui.\n\
+     Runs `dx serve --desktop` for apps/desktop/lampadion-gui.\n\
      Extra arguments are passed to dx as-is."
 		.into()
 }

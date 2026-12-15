@@ -5,9 +5,9 @@ use std::path::PathBuf;
 
 use crate::util::{Res, workspace_root};
 
-pub const WEB_APP_DIR: &str = "apps/lampadion-website";
-pub const WEB_PACKAGE: &str = "lampadion-website";
-pub const WEB_PUBLIC_DIR: &str = "target/dx/lampadion-website/release/web/public";
+pub const WEB_APP_DIR: &str = "apps/web/lampadion-propylaion";
+pub const WEB_PACKAGE: &str = "lampadion-propylaion";
+pub const WEB_PUBLIC_DIR: &str = "target/dx/lampadion-propylaion/release/web/public";
 pub const LICENSES_FILE: &str = "licenses.html";
 
 pub const DEV_ROOT_DIR: &str = "target/xtask";

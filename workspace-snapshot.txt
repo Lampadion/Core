@@ -1,4 +1,4 @@
-2026/12/08
+2026/12/15
 ├── .browserslistrc
 ├── .cargo/
 │   ├── audit.toml
@@ -43,42 +43,51 @@
 ├── about.hbs
 ├── about.toml
 ├── apps/
-│   ├── lampadion-cli/
-│   │   ├── Cargo.toml
-│   │   └── src/
-│   │       └── main.rs
-│   ├── lampadion-gui/
-│   │   ├── Cargo.toml
-│   │   ├── Dioxus.toml
-│   │   └── src/
-│   │       ├── main.rs
-│   │       ├── runtime/
-│   │       │   ├── context.rs
-│   │       │   ├── mod.rs
-│   │       │   └── window_manager.rs
-│   │       ├── shared/
-│   │       │   └── mod.rs
-│   │       └── windows/
-│   │           ├── common.rs
-│   │           ├── input_hint.rs
-│   │           ├── main.rs
-│   │           ├── mod.rs
-│   │           └── mode_picker.rs
-│   ├── lampadion-host/
-│   │   ├── Cargo.toml
-│   │   └── src/
-│   │       └── main.rs
-│   ├── lampadion-launcher/
-│   │   ├── Cargo.toml
-│   │   └── src/
-│   │       └── main.rs
-│   └── lampadion-website/
-│       ├── Cargo.toml
-│       ├── Dioxus.toml
+│   ├── desktop/
+│   │   ├── lampadion-cli/
+│   │   │   ├── Cargo.toml
+│   │   │   └── src/
+│   │   │       └── main.rs
+│   │   ├── lampadion-gui/
+│   │   │   ├── Cargo.toml
+│   │   │   ├── Dioxus.toml
+│   │   │   └── src/
+│   │   │       ├── main.rs
+│   │   │       ├── runtime/
+│   │   │       │   ├── context.rs
+│   │   │       │   ├── mod.rs
+│   │   │       │   └── window_manager.rs
+│   │   │       ├── shared/
+│   │   │       │   └── mod.rs
+│   │   │       └── windows/
+│   │   │           ├── common.rs
+│   │   │           ├── input_hint.rs
+│   │   │           ├── main.rs
+│   │   │           ├── mod.rs
+│   │   │           └── mode_picker.rs
+│   │   ├── lampadion-host/
+│   │   │   ├── Cargo.toml
+│   │   │   └── src/
+│   │   │       └── main.rs
+│   │   └── lampadion-launcher/
+│   │       ├── Cargo.toml
+│   │       └── src/
+│   │           └── main.rs
+│   ├── mobile/
+│   │   └── .gitkeep
+│   └── web/
 │       ├── about.toml
-│       ├── index.html
-│       └── src/
-│           └── main.rs
+│       ├── lampadion-bibliophylakion/
+│       │   ├── Cargo.toml
+│       │   ├── Dioxus.toml
+│       │   └── src/
+│       │       └── main.rs
+│       └── lampadion-propylaion/
+│           ├── Cargo.toml
+│           ├── Dioxus.toml
+│           ├── index.html
+│           └── src/
+│               └── main.rs
 ├── crates/
 │   ├── core/
 │   │   ├── lampadion-config/
@@ -577,6 +586,7 @@
 │       │   │   │   │   ├── old_italic.ron
 │       │   │   │   │   ├── old_permic.ron
 │       │   │   │   │   ├── old_persian.ron
+│       │   │   │   │   ├── old_sogdian.ron
 │       │   │   │   │   ├── old_turkic.ron
 │       │   │   │   │   ├── palmyrene.ron
 │       │   │   │   │   ├── parthian.ron
@@ -591,6 +601,8 @@
 │       │   │   │   │   ├── vithkuqi.ron
 │       │   │   │   │   ├── yijing_taixuanjing.ron
 │       │   │   │   │   └── yiwen_nuosu_bburma.ron
+│       │   │   │   ├── expander/
+│       │   │   │   │   └── base.ron
 │       │   │   │   ├── ime/
 │       │   │   │   │   ├── baeh_oe_tu.ron
 │       │   │   │   │   ├── bang_ua_ce.ron
@@ -724,7 +736,8 @@
 │   │   ├── distribution/
 │   │   │   └── distribution-compliance.md
 │   │   ├── stack.md
-│   │   └── terms.md
+│   │   ├── terms.md
+│   │   └── tools.md
 │   ├── font_resource_concept.ron
 │   ├── group_entry_concept.ron
 │   ├── ime_entry_concept.ron
@@ -732,6 +745,8 @@
 │   ├── matrix_entry_concept.ron
 │   ├── phantom_entry_concept.ron
 │   ├── referenced_entry_concept.ron
+│   ├── repository/
+│   │   └── README.ru-RU.md
 │   ├── ru-RU/
 │   │   ├── concepts/
 │   │   │   ├── character-entry-identifier-in-localization.md
@@ -746,9 +761,11 @@
 │   │   ├── crates.md
 │   │   ├── data-directories.md
 │   │   ├── distribution/
-│   │   │   └── distribution-compliance.md
+│   │   │   ├── distribution-compliance.md
+│   │   │   └── release-files-sketch.md
 │   │   ├── stack.md
-│   │   └── terms.md
+│   │   ├── terms.md
+│   │   └── tools.md
 │   ├── simulated_layout_file_concept.ron
 │   └── variation_entry_concept.ron
 ├── fuzz/

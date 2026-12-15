@@ -34,8 +34,8 @@ title = "lampadion-gui"
 [web.watcher]
 reload_html = true
 watch_path = [
-  "apps/lampadion-gui/src",
-  "apps/lampadion-gui/Cargo.toml",
+  "apps/desktop/lampadion-gui/src",
+  "apps/desktop/lampadion-gui/Cargo.toml",
 ]
 
 [web.wasm-opt]

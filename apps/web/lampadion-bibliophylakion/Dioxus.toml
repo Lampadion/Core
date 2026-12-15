@@ -1,12 +1,12 @@
 [application]
-name = "Lampadion.github.io"
+name = "Lampadion.github.io/web"
 default_platform = "web"
 
 [web]
 pre_compress = false
 
 [web.app]
-title = "Lampadion"
+title = "Lampadion Bibiophylakion"
 base_path = ""
 
 [web.watcher]

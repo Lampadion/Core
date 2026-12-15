@@ -56,10 +56,10 @@ THIRD-PARTY-LICENSES.html
 # =============================================================================
 # Project-specific dev, assets and references
 # =============================================================================
-apps/lampadion-website/public/dev-styles/
-apps/lampadion-website/public/dev-locales/
-apps/lampadion-website/public/dev-data/
-apps/lampadion-website/public/dev-icons/
+dev-styles
+dev-locales
+dev-data
+dev-icons
 
 crates/presentation/lampadion-assets/assets/fonts/
 
@@ -126,3 +126,7 @@ build/
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+
+
+# Temporary ignore
+lampadion-android

@@ -96,7 +96,7 @@ Some concepts have two names. The **interface name** is what users see: it is sh
 **Launcher** (`lampadion-launcher`)
 : The entry point. Starts the host and the GUI.
 
-**Website** (`lampadion-website`)
+**Website** (`lampadion-propylaion`)
 : A presentation website. Not part of the application.
 
 **Platform backend**

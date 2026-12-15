@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: © 2026 Yalla Nkardaz
+# SPDX-License-Identifier: MPL-2.0
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║ lampadion-propylaion                                                     ║
+# ╟──────────────────────────────────────────────────────────────────────────╢
+# ║ RU: Презентационный сайт проекта: описание возможностей, документация и  ║
+# ║     справочные данные для веба (не входит в состав самого приложения).   ║
+# ║ EN: Project presentation website: features, documentation, and web data  ║
+# ║     (not part of the desktop/runtime application itself).                ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[package]
+name = "lampadion-propylaion"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+categories.workspace = true
+keywords.workspace = true
+homepage.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+dioxus = { workspace = true, features = [ "web" ] }
+dioxus-html-macro.workspace = true
+lampadion-assets.workspace = true
+lampadion-ui = { workspace = true, features = [ "website" ] }
+
+[features]
+default = [ "web" ]
+web = [ "dioxus/web" ]
+
+[lints]
+workspace = true

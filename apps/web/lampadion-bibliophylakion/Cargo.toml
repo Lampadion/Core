@@ -2,16 +2,16 @@
 # SPDX-License-Identifier: MPL-2.0
 
 # ╔══════════════════════════════════════════════════════════════════════════╗
-# ║ lampadion-website                                                        ║
+# ║ lampadion-bibliophylakion                                                ║
 # ╟──────────────────────────────────────────────────────────────────────────╢
-# ║ RU: Презентационный сайт проекта: описание возможностей, документация и  ║
-# ║     справочные данные для веба (не входит в состав самого приложения).   ║
-# ║ EN: Project presentation website: features, documentation, and web data  ║
-# ║     (not part of the desktop/runtime application itself).                ║
+# ║ RU: Браузерное приложение для исследования Unicode, курируемой           ║
+# ║     библиотеки символов и инструментов многоязычного ввода.              ║
+# ║ EN: Browser-based application for Unicode exploration, curated character ║
+# ║     library, and multilingual text input tools.                          ║
 # ╚══════════════════════════════════════════════════════════════════════════╝
 
 [package]
-name = "lampadion-website"
+name = "lampadion-bibliophylakion"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

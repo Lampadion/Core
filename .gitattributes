@@ -74,8 +74,8 @@ Cargo.lock linguist-generated=true
 THIRD-PARTY-LICENSES.html linguist-generated=true
 *.dump.rs linguist-generated=true
 
-apps/lampadion-website/public/dev-styles/**  linguist-generated=true
-apps/lampadion-website/public/dev-locales/** linguist-generated=true
-apps/lampadion-website/public/dev-data/**    linguist-generated=true
-apps/lampadion-website/public/dev-icons/**   linguist-generated=true
+apps/web/lampadion-propylaion/public/dev-styles/**  linguist-generated=true
+apps/web/lampadion-propylaion/public/dev-locales/** linguist-generated=true
+apps/web/lampadion-propylaion/public/dev-data/**    linguist-generated=true
+apps/web/lampadion-propylaion/public/dev-icons/**   linguist-generated=true
 crates/presentation/lampadion-assets/assets/fonts/** linguist-generated=true

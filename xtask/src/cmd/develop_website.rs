@@ -7,7 +7,7 @@ use crate::util::Res;
 pub fn help() -> String {
 	"cargo xtask develop-website [dx args]\n\
      \n\
-     Runs `dx serve --web` for apps/lampadion-website with live reload of\n\
+     Runs `dx serve --web` for apps/web/lampadion-propylaion with live reload of\n\
      SCSS, FTL and RON (website) resources.\n\
      Extra arguments are passed to dx as-is."
 		.into()

@@ -38,7 +38,7 @@ This document describes the technology stack of the **Lampadion** project as a w
 
 ### User Interface and Styling
 
-- **Dioxus (`0.7.10`, `dioxus-html-macro`, `dioxus-i18n`):** powers the desktop graphical interface (`lampadion-gui`), auxiliary windows (mode switcher, input hints/popups), and shared UI components (`lampadion-ui`) reused across the GUI and the website (`lampadion-website`). Documentation notes an upcoming transition to Dioxus `0.8+` with Blitz.
+- **Dioxus (`0.7.10`, `dioxus-html-macro`, `dioxus-i18n`):** powers the desktop graphical interface (`lampadion-gui`), auxiliary windows (mode switcher, input hints/popups), and shared UI components (`lampadion-ui`) reused across the GUI and the website (`lampadion-propylaion`). Documentation notes an upcoming transition to Dioxus `0.8+` with Blitz.
 
 - **SCSS and `grass` (`0.13`):** stylesheets are authored in SCSS and compiled to CSS; design tokens, themes, and styles live in `lampadion-styles` and are shared between the GUI and the website.
 

@@ -6,14 +6,14 @@ use std::path::PathBuf;
 use crate::shared::website::paths as shared;
 use crate::util::Res;
 
-const DEV_STYLES_OUT_DIR: &str = "apps/lampadion-website/public/dev-styles";
-const DEV_LOCALES_OUT_DIR: &str = "apps/lampadion-website/public/dev-locales";
-const DEV_DATA_OUT_DIR: &str = "apps/lampadion-website/public/dev-data";
-const DEV_ICONS_OUT_DIR: &str = "apps/lampadion-website/public/dev-icons";
+const DEV_STYLES_OUT_DIR: &str = "apps/web/lampadion-propylaion/public/dev-styles";
+const DEV_LOCALES_OUT_DIR: &str = "apps/web/lampadion-propylaion/public/dev-locales";
+const DEV_DATA_OUT_DIR: &str = "apps/web/lampadion-propylaion/public/dev-data";
+const DEV_ICONS_OUT_DIR: &str = "apps/web/lampadion-propylaion/public/dev-icons";
 
-const ABOUT_CONFIG: &str = "apps/lampadion-website/about.toml";
+const ABOUT_CONFIG: &str = "apps/web/about.toml";
 const ABOUT_TEMPLATE: &str = "about.hbs";
-const ABOUT_MANIFEST: &str = "apps/lampadion-website/Cargo.toml";
+const ABOUT_MANIFEST: &str = "apps/web/lampadion-propylaion/Cargo.toml";
 
 pub struct BuildPaths {
 	pub base: shared::Paths,

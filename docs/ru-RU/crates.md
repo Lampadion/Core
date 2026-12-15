@@ -69,7 +69,7 @@ flowchart TB
 
 Интерфейс командной строки для задач сборки и сопровождения: упаковка расширений в контейнеры (`.lec`), создание заготовок расширений, проверка данных и служебные утилиты разработчика.
 
-### `lampadion-website`
+### `lampadion-propylaion`
 
 Презентационный сайт проекта с описанием возможностей, документацией и веб-данными. Не входит в состав самого десктопного/рантайм-приложения.
 
@@ -245,7 +245,7 @@ flowchart TB
 
 ### `lampadion-ui`
 
-Общие UI-компоненты и виджеты, переиспользуемые между `lampadion-gui` и `lampadion-website`.
+Общие UI-компоненты и виджеты, переиспользуемые между `lampadion-gui` и `lampadion-propylaion`.
 
 ## Схема крейтов репозитория
 
@@ -255,7 +255,7 @@ apps/
     lampadion-gui          # Dioxus GUI and auxiliary windows
     lampadion-host         # application runtime logic
     lampadion-launcher     # entry point
-    lampadion-website      # presentation site, not part of the app
+    lampadion-propylaion      # presentation site, not part of the app
 crates/
     core/
         lampadion-config

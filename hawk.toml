@@ -19,6 +19,6 @@ bin = "lampadion-host"
 reason = "host service binary"
 
 [[production]]
-package = "lampadion-website"
-bin = "lampadion-website"
+package = "lampadion-propylaion"
+bin = "lampadion-propylaion"
 reason = "web application"

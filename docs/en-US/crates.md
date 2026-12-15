@@ -69,7 +69,7 @@ Graphical user interface (Dioxus Desktop): main window, symbol browsing and sear
 
 Command-line interface for build and maintenance tasks: packaging extensions into containers (`.lec`), scaffolding extensions, validating data, and developer utilities.
 
-### `lampadion-website`
+### `lampadion-propylaion`
 
 Project presentation website with feature overview, documentation, and web data. Not part of the desktop/runtime application itself.
 
@@ -245,7 +245,7 @@ Stylesheets (SCSS / CSS), themes, design tokens, and styling rules for the GUI a
 
 ### `lampadion-ui`
 
-Shared UI components and widgets reused across `lampadion-gui` and `lampadion-website`.
+Shared UI components and widgets reused across `lampadion-gui` and `lampadion-propylaion`.
 
 ## Repository crates layout
 
@@ -255,7 +255,7 @@ apps/
     lampadion-gui          # Dioxus GUI and auxiliary windows
     lampadion-host         # application runtime logic
     lampadion-launcher     # entry point
-    lampadion-website      # presentation site, not part of the app
+    lampadion-propylaion      # presentation site, not part of the app
 crates/
     core/
         lampadion-config

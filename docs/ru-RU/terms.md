@@ -97,7 +97,7 @@ flowchart LR
 **Лаунчер** (launcher, `lampadion-launcher`)
 : Точка входа. Запускает хост и GUI.
 
-**Сайт** (`lampadion-website`)
+**Сайт** (`lampadion-propylaion`)
 : Сайт-презентация. В состав приложения не входит.
 
 **Платформенный бэкенд** (platform backend)
