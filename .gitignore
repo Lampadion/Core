@@ -46,7 +46,7 @@ replay_pid*
 # =============================================================================
 # Dependencies, lockfiles, compliance and testing/fuzzing artifacts
 # =============================================================================
-Cargo.lock
+# Cargo.lock
 THIRD-PARTY-LICENSES.html
 *.cdx.xml
 *.cdx.json
