@@ -27,7 +27,11 @@ impl DirWatcher {
 	}
 
 	#[cfg(not(target_arch = "wasm32"))]
-	fn spawn_native(dir: &Path, filter: FileFilter, revision: Revision) -> Option<notify::RecommendedWatcher> {
+	fn spawn_native(
+		dir: &Path,
+		filter: FileFilter,
+		revision: Revision,
+	) -> Option<notify::RecommendedWatcher> {
 		use notify::{RecursiveMode, Watcher};
 
 		if !dir.exists() {

@@ -11,7 +11,12 @@ pub fn compile_all(paths: &DevPaths) {
 		.style(grass::OutputStyle::Expanded)
 		.load_path(&paths.styles_src);
 
-	compile_dir_recursive(&paths.styles_src, &paths.styles_src, &paths.dev_styles_out, &options);
+	compile_dir_recursive(
+		&paths.styles_src,
+		&paths.styles_src,
+		&paths.dev_styles_out,
+		&options,
+	);
 }
 
 fn compile_dir_recursive(dir: &Path, root: &Path, out_root: &Path, options: &grass::Options) {
@@ -27,7 +32,10 @@ fn compile_dir_recursive(dir: &Path, root: &Path, out_root: &Path, options: &gra
 		}
 
 		let is_scss = path.extension().is_some_and(|ext| ext == "scss");
-		let is_partial = path.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with('_'));
+		let is_partial = path
+			.file_name()
+			.and_then(|n| n.to_str())
+			.is_some_and(|n| n.starts_with('_'));
 
 		if !is_scss || is_partial {
 			continue;

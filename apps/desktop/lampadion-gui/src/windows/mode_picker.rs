@@ -49,9 +49,9 @@ pub fn Root() -> Element {
 	});
 
 	rsx! {
-        ScopedStyle { sheet: &UI_RESET }
-        ScopedStyle { sheet: &WINDOW_MODE_PICKER }
-        ScopedStyle { sheet: &UI_MODE_PICKER }
-        DesktopModePickerLayout {}
-    }
+					ScopedStyle { sheet: &UI_RESET }
+					ScopedStyle { sheet: &WINDOW_MODE_PICKER }
+					ScopedStyle { sheet: &UI_MODE_PICKER }
+					DesktopModePickerLayout {}
+	}
 }

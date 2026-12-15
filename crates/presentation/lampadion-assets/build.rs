@@ -5,7 +5,9 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::{env, fs};
 
-use svg_to_icons::{create_icns, create_ico, create_png_512, create_pngs, create_web_targets, svg_to_icon_data};
+use svg_to_icons::{
+	create_icns, create_ico, create_png_512, create_pngs, create_web_targets, svg_to_icon_data,
+};
 
 fn main() {
 	let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR is not set"));
@@ -97,7 +99,9 @@ fn main() {
 	code.push_str("pub fn builtin_svg(id: &str) -> Option<&'static str> {\n\tmatch id {\n");
 	for (enum_name, items) in &groups {
 		for (variant, id, _) in items {
-			code.push_str(&format!("\t\t{id:?} => Some({enum_name}::{variant}.svg()),\n"));
+			code.push_str(&format!(
+				"\t\t{id:?} => Some({enum_name}::{variant}.svg()),\n"
+			));
 		}
 	}
 	code.push_str("\t\t_ => None,\n\t}\n}\n");
@@ -145,7 +149,8 @@ fn collect_svgs(
 			println!("cargo:rerun-if-changed={}", path.display());
 		}
 
-		let raw = fs::read_to_string(&path).unwrap_or_else(|e| panic!("Failed to read SVG {:?}: {}", path, e));
+		let raw =
+			fs::read_to_string(&path).unwrap_or_else(|e| panic!("Failed to read SVG {:?}: {}", path, e));
 		let minified = minify_svg(&raw);
 
 		let rel = path.strip_prefix(root).unwrap();
@@ -169,7 +174,10 @@ fn collect_svgs(
 		let enum_name = if folders.is_empty() {
 			"Misc".to_string()
 		} else {
-			folders.iter().map(|f| to_pascal_case(f)).collect::<String>()
+			folders
+				.iter()
+				.map(|f| to_pascal_case(f))
+				.collect::<String>()
 		};
 
 		let variant_name = to_pascal_case(file_raw);
@@ -177,11 +185,18 @@ fn collect_svgs(
 		let id = if folders.is_empty() {
 			file_raw.to_lowercase()
 		} else {
-			let prefix = folders.iter().map(|f| f.to_lowercase()).collect::<Vec<_>>().join(".");
+			let prefix = folders
+				.iter()
+				.map(|f| f.to_lowercase())
+				.collect::<Vec<_>>()
+				.join(".");
 			format!("{prefix}.{}", file_raw.to_lowercase())
 		};
 
-		groups.entry(enum_name).or_default().push((variant_name, id, rel_unix));
+		groups
+			.entry(enum_name)
+			.or_default()
+			.push((variant_name, id, rel_unix));
 	}
 }
 
@@ -202,13 +217,19 @@ fn generate_icon_bundle(svg: &str, out: &PathBuf) {
 		(1024, "ic10"),
 	];
 
-	let entries = svg_to_icon_data(svg, &sizes).unwrap_or_else(|e| panic!("Failed to rasterize SVG for bundle {:?}: {e}", out));
+	let entries = svg_to_icon_data(svg, &sizes)
+		.unwrap_or_else(|e| panic!("Failed to rasterize SVG for bundle {:?}: {e}", out));
 
-	create_ico(&entries, &out.join("icon.ico")).unwrap_or_else(|e| panic!("Failed to create icon.ico in {:?}: {e}", out));
-	create_icns(&entries, &out.join("icon.icns")).unwrap_or_else(|e| panic!("Failed to create icon.icns in {:?}: {e}", out));
-	create_pngs(&entries, &sizes, out).unwrap_or_else(|e| panic!("Failed to create PNGs in {:?}: {e}", out));
-	create_png_512(svg, &out.join("icon-512.png")).unwrap_or_else(|e| panic!("Failed to create icon-512.png in {:?}: {e}", out));
-	create_web_targets(svg, out).unwrap_or_else(|e| panic!("Failed to create web targets in {:?}: {e}", out));
+	create_ico(&entries, &out.join("icon.ico"))
+		.unwrap_or_else(|e| panic!("Failed to create icon.ico in {:?}: {e}", out));
+	create_icns(&entries, &out.join("icon.icns"))
+		.unwrap_or_else(|e| panic!("Failed to create icon.icns in {:?}: {e}", out));
+	create_pngs(&entries, &sizes, out)
+		.unwrap_or_else(|e| panic!("Failed to create PNGs in {:?}: {e}", out));
+	create_png_512(svg, &out.join("icon-512.png"))
+		.unwrap_or_else(|e| panic!("Failed to create icon-512.png in {:?}: {e}", out));
+	create_web_targets(svg, out)
+		.unwrap_or_else(|e| panic!("Failed to create web targets in {:?}: {e}", out));
 }
 
 fn to_pascal_case(s: &str) -> String {

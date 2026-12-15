@@ -39,13 +39,17 @@ fn compile_dir(dir: &Path, root: &Path, out_root: &Path, options: &grass::Option
 		println!("cargo:rerun-if-changed={}", path.display());
 
 		let is_scss = path.extension().is_some_and(|ext| ext == "scss");
-		let is_partial = path.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with('_'));
+		let is_partial = path
+			.file_name()
+			.and_then(|n| n.to_str())
+			.is_some_and(|n| n.starts_with('_'));
 
 		if !is_scss || is_partial {
 			continue;
 		}
 
-		let css = grass::from_path(&path, options).unwrap_or_else(|e| panic!("SCSS compile error in {:?}:\n{}", path, e));
+		let css = grass::from_path(&path, options)
+			.unwrap_or_else(|e| panic!("SCSS compile error in {:?}:\n{}", path, e));
 
 		let rel_path = path.strip_prefix(root).unwrap();
 		let dst = out_root.join(rel_path).with_extension("css");

@@ -73,13 +73,22 @@ mod tests {
 
 	#[test]
 	fn structural_errors_are_reported() {
-		assert_eq!(NormalizedEntryIdentifier::parse(""), Err(IdentifierError::Empty));
+		assert_eq!(
+			NormalizedEntryIdentifier::parse(""),
+			Err(IdentifierError::Empty)
+		);
 		assert_eq!(
 			NormalizedEntryIdentifier::parse("a:b:c"),
 			Err(IdentifierError::ExtraColon { pos: 3 })
 		);
-		assert_eq!(NormalizedEntryIdentifier::parse(":a"), Err(IdentifierError::EmptyNamespace));
-		assert_eq!(NormalizedEntryIdentifier::parse("a:"), Err(IdentifierError::EmptyLocalPart));
+		assert_eq!(
+			NormalizedEntryIdentifier::parse(":a"),
+			Err(IdentifierError::EmptyNamespace)
+		);
+		assert_eq!(
+			NormalizedEntryIdentifier::parse("a:"),
+			Err(IdentifierError::EmptyLocalPart)
+		);
 	}
 
 	#[test]
@@ -94,7 +103,10 @@ mod tests {
 	fn lookup_by_str_does_not_need_an_owned_key() {
 		let mut store = std::collections::HashMap::new();
 
-		store.insert(NormalizedEntryIdentifier::parse("latin:c_let_a").unwrap(), 1);
+		store.insert(
+			NormalizedEntryIdentifier::parse("latin:c_let_a").unwrap(),
+			1,
+		);
 
 		assert_eq!(store.get("latin:c_let_a"), Some(&1));
 		assert_eq!(store.get("latin:c-let-a"), None);

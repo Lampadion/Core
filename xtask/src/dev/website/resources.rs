@@ -15,7 +15,13 @@ pub(super) fn copy_rel(src: &Path, root: &Path, out_root: &Path) {
 	let _ = fs::copy(src, dst);
 }
 
-pub(super) fn collect_by_ext(dir: &Path, root: &Path, out_root: &Path, target_ext: &str, out_list: &mut Vec<String>) {
+pub(super) fn collect_by_ext(
+	dir: &Path,
+	root: &Path,
+	out_root: &Path,
+	target_ext: &str,
+	out_list: &mut Vec<String>,
+) {
 	let Ok(entries) = fs::read_dir(dir) else {
 		return;
 	};

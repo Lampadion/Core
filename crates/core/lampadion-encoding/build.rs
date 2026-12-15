@@ -163,7 +163,8 @@ const CODE_PAGES: &[(&str, &str, &str)] = &[
 fn main() {
 	println!("cargo:rerun-if-changed=build.rs");
 
-	let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR not set"));
+	let manifest_dir =
+		PathBuf::from(env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR not set"));
 	let dest = manifest_dir.join("src").join("code_page").join("tables.rs");
 	let mut f = fs::File::create(&dest).expect("failed to create tables.rs");
 }

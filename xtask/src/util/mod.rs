@@ -55,7 +55,10 @@ pub fn copy_dir_or_warn(src: &Path, dst: &Path) -> Res<()> {
 	if src.is_dir() {
 		copy_dir(src, dst)?;
 	} else {
-		eprintln!("warning: {} not found, creating empty directory", src.display());
+		eprintln!(
+			"warning: {} not found, creating empty directory",
+			src.display()
+		);
 		fs::create_dir_all(dst)?;
 	}
 	Ok(())

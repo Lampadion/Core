@@ -3,7 +3,9 @@
 
 use std::borrow::Cow;
 
-use lampadion_core::common::identifier::{IdentifierError, NormalizedEntryIdentifier, split_namespace, validate_qualified};
+use lampadion_core::common::identifier::{
+	IdentifierError, NormalizedEntryIdentifier, split_namespace, validate_qualified,
+};
 
 const SKIP_MARKER: &str = "!";
 
@@ -209,7 +211,11 @@ mod tests {
 	use proptest::prelude::*;
 
 	fn normalized(raw: &str) -> String {
-		RegistryStrID::parse(raw).unwrap().normalize().unwrap().to_string()
+		RegistryStrID::parse(raw)
+			.unwrap()
+			.normalize()
+			.unwrap()
+			.to_string()
 	}
 
 	#[test]
@@ -221,8 +227,14 @@ mod tests {
 		);
 		assert_eq!(normalized("latin:c-lig-ae+acute"), "latin:c_lig_ae_acute");
 		assert_eq!(normalized("c-let-a"), "c_let_a");
-		assert_eq!(normalized("latin:s-let-a+breve+acute"), "latin:s_let_a_breve_acute");
-		assert_eq!(normalized("alchemical:n-sym-silver-2"), "alchemical:n_sym_silver_2");
+		assert_eq!(
+			normalized("latin:s-let-a+breve+acute"),
+			"latin:s_let_a_breve_acute"
+		);
+		assert_eq!(
+			normalized("alchemical:n-sym-silver-2"),
+			"alchemical:n_sym_silver_2"
+		);
 	}
 
 	#[test]
@@ -232,9 +244,18 @@ mod tests {
 			RegistryStrID::parse("C-let-a"),
 			Err(IdentifierError::InvalidChar { ch: 'C', pos: 0 })
 		);
-		assert_eq!(RegistryStrID::parse("a:b:c"), Err(IdentifierError::ExtraColon { pos: 3 }));
-		assert_eq!(RegistryStrID::parse(":a"), Err(IdentifierError::EmptyNamespace));
-		assert_eq!(RegistryStrID::parse("a:"), Err(IdentifierError::EmptyLocalPart));
+		assert_eq!(
+			RegistryStrID::parse("a:b:c"),
+			Err(IdentifierError::ExtraColon { pos: 3 })
+		);
+		assert_eq!(
+			RegistryStrID::parse(":a"),
+			Err(IdentifierError::EmptyNamespace)
+		);
+		assert_eq!(
+			RegistryStrID::parse("a:"),
+			Err(IdentifierError::EmptyLocalPart)
+		);
 		assert_eq!(
 			RegistryStrID::parse("a b"),
 			Err(IdentifierError::InvalidChar { ch: ' ', pos: 1 })
@@ -247,11 +268,26 @@ mod tests {
 
 	#[test]
 	fn part_structure_errors_are_reported() {
-		assert_eq!(RegistryStrID::parse("a--b"), Err(IdentifierError::EmptyPart { pos: 2 }));
-		assert_eq!(RegistryStrID::parse("-a"), Err(IdentifierError::EmptyPart { pos: 0 }));
-		assert_eq!(RegistryStrID::parse("a-"), Err(IdentifierError::EmptyPart { pos: 2 }));
-		assert_eq!(RegistryStrID::parse("a+"), Err(IdentifierError::EmptyPart { pos: 2 }));
-		assert_eq!(RegistryStrID::parse("x:a--b"), Err(IdentifierError::EmptyPart { pos: 4 }));
+		assert_eq!(
+			RegistryStrID::parse("a--b"),
+			Err(IdentifierError::EmptyPart { pos: 2 })
+		);
+		assert_eq!(
+			RegistryStrID::parse("-a"),
+			Err(IdentifierError::EmptyPart { pos: 0 })
+		);
+		assert_eq!(
+			RegistryStrID::parse("a-"),
+			Err(IdentifierError::EmptyPart { pos: 2 })
+		);
+		assert_eq!(
+			RegistryStrID::parse("a+"),
+			Err(IdentifierError::EmptyPart { pos: 2 })
+		);
+		assert_eq!(
+			RegistryStrID::parse("x:a--b"),
+			Err(IdentifierError::EmptyPart { pos: 4 })
+		);
 	}
 
 	#[test]
@@ -268,8 +304,14 @@ mod tests {
 			RegistryStrID::parse("a+!"),
 			Err(IdentifierError::MisplacedSkipMarker { pos: 2 })
 		);
-		assert_eq!(RegistryStrID::parse("!"), Err(IdentifierError::EmptyLocalPart));
-		assert_eq!(RegistryStrID::parse("x:!-!"), Err(IdentifierError::EmptyLocalPart));
+		assert_eq!(
+			RegistryStrID::parse("!"),
+			Err(IdentifierError::EmptyLocalPart)
+		);
+		assert_eq!(
+			RegistryStrID::parse("x:!-!"),
+			Err(IdentifierError::EmptyLocalPart)
+		);
 	}
 
 	#[test]
@@ -277,7 +319,10 @@ mod tests {
 		let raw = RegistryStrID::parse("latin:c_let_a").unwrap();
 
 		assert!(raw.is_normalized());
-		assert!(matches!(raw.normalized_str(), Cow::Borrowed("latin:c_let_a")));
+		assert!(matches!(
+			raw.normalized_str(),
+			Cow::Borrowed("latin:c_let_a")
+		));
 
 		let raw = RegistryStrID::parse("latin:c-let-a").unwrap();
 
@@ -301,7 +346,9 @@ mod tests {
 	fn normalize_into_replaces_the_buffer_content() {
 		let mut buffer = String::from("stale");
 
-		RegistryStrID::parse("rune-!-ansuz").unwrap().normalize_into(&mut buffer);
+		RegistryStrID::parse("rune-!-ansuz")
+			.unwrap()
+			.normalize_into(&mut buffer);
 
 		assert_eq!(buffer, "rune_ansuz");
 	}
@@ -316,7 +363,8 @@ mod tests {
 
 		assert_eq!(ron::de::from_str::<RegistryStrID>(&plain).unwrap(), id);
 
-		let named = ron::ser::to_string_pretty(&id, ron::ser::PrettyConfig::new().struct_names(true)).unwrap();
+		let named =
+			ron::ser::to_string_pretty(&id, ron::ser::PrettyConfig::new().struct_names(true)).unwrap();
 
 		assert_eq!(named, "RegistryStrID(\"rune-!-ansuz\")");
 		assert!(ron::de::from_str::<RegistryStrID>("RegistryStrID(\"Rune-Ansuz\")").is_err());

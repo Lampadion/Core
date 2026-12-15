@@ -16,7 +16,10 @@ pub fn spawn(addr: &'static str, dev_root: PathBuf) {
 				return;
 			}
 		};
-		eprintln!("[dev-server] serving {} at http://{addr}/", dev_root.display());
+		eprintln!(
+			"[dev-server] serving {} at http://{addr}/",
+			dev_root.display()
+		);
 
 		for stream in listener.incoming() {
 			let Ok(stream) = stream else { continue };
@@ -33,7 +36,9 @@ fn handle(mut stream: TcpStream, root: &Path) {
 		return;
 	}
 	let req = String::from_utf8_lossy(&buf[..n]);
-	let Some(line) = req.lines().next() else { return };
+	let Some(line) = req.lines().next() else {
+		return;
+	};
 	let mut parts = line.split_whitespace();
 	let (Some("GET"), Some(path), _) = (parts.next(), parts.next(), parts.next()) else {
 		let _ = respond(&mut stream, 405, "Method Not Allowed", b"");

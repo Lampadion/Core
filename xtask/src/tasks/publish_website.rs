@@ -62,7 +62,14 @@ pub fn publish(opts: Opts) -> Res<()> {
 	}
 	fs::create_dir_all(&work)?;
 	run_git(&work, &["init"])?;
-	run_git(&work, &["symbolic-ref", "HEAD", &format!("refs/heads/{PAGES_BRANCH}")])?;
+	run_git(
+		&work,
+		&[
+			"symbolic-ref",
+			"HEAD",
+			&format!("refs/heads/{PAGES_BRANCH}"),
+		],
+	)?;
 	run_git(&work, &["remote", "add", "origin", &opts.repo])?;
 
 	let cname = git_out(&work, &["fetch", "--depth", "1", "origin", PAGES_BRANCH])
@@ -83,6 +90,9 @@ pub fn publish(opts: Opts) -> Res<()> {
 	run_git(&work, &["commit", "-m", &message])?;
 	run_git(&work, &["push", "--force", "origin", PAGES_BRANCH])?;
 
-	println!("Published as a single commit: {} ({PAGES_BRANCH})", opts.repo);
+	println!(
+		"Published as a single commit: {} ({PAGES_BRANCH})",
+		opts.repo
+	);
 	Ok(())
 }

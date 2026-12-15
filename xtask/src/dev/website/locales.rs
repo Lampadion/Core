@@ -28,7 +28,13 @@ fn sync(root: &Path, out_root: &Path) {
 				map.entry(lang_id).or_default().push(name.to_string());
 			} else if path.is_dir() {
 				let lang_id = name.to_string();
-				collect_by_ext(&path, root, out_root, "ftl", map.entry(lang_id).or_default());
+				collect_by_ext(
+					&path,
+					root,
+					out_root,
+					"ftl",
+					map.entry(lang_id).or_default(),
+				);
 			}
 		}
 	}

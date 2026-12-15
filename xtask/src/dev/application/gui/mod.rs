@@ -9,5 +9,9 @@ pub use paths::GuiPaths;
 
 pub fn run(args: impl Iterator<Item = String>) -> Res<()> {
 	let paths = GuiPaths::new()?;
-	dx(&paths.app_dir, &["serve", "--desktop", "--package", paths::GUI_PACKAGE], args)
+	dx(
+		&paths.app_dir,
+		&["serve", "--desktop", "--package", paths::GUI_PACKAGE],
+		args,
+	)
 }

@@ -71,12 +71,6 @@ lint = [ "rustfmt" ]
 [code-block-tools.languages.toml]
 format = [ "taplo" ]
 
-[code-block-tools.languages.json]
-format = [ "prettier" ]
-
-[code-block-tools.languages.yaml]
-format = [ "prettier" ]
-
 [code-block-tools.languages.css]
 format = [ "prettier" ]
 

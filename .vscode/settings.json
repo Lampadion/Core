@@ -18,8 +18,27 @@
 		"**/node_modules": true,
 		".dx": true,
 		"dist": true,
-		".rumdl_cache": true,
-		"*.lock": true,
+		"**/.rumdl_cache": true,
+		"**/*.lock": true,
+		"**/.mise": true,
+		"design/": true,
+
+
+		"**/.browserslistrc": true,
+		// "**/.clippy.toml": true,
+		// "**/.deny.toml": true,
+		// "**/.dockerignore": true,
+		// "**/.editorconfig": true,
+		// "**/.gitattributes": true,
+		// "**/.prettierignore": true,
+		// "**/.prettierrc": true,
+		// "**/.rumdl.toml": true,
+		// "**/.rustfmt.toml": true,
+		// "**/.taplo.toml": true,
+		// "**/.typos.toml": true,
+		// "**/about.hbs": true,
+		// "**/about.toml": true,
+		"**/THIRD-PARTY-LICENSES.html": true
 	},
 
 	"search.exclude": {

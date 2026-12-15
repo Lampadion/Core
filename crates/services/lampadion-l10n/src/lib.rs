@@ -31,7 +31,8 @@ mod dev_runtime {
 	use super::EmbeddedLocale;
 
 	static WATCHER: OnceLock<DirWatcher> = OnceLock::new();
-	static CACHE: OnceLock<HotCell<Arc<[EmbeddedLocale]>, fn() -> Arc<[EmbeddedLocale]>>> = OnceLock::new();
+	static CACHE: OnceLock<HotCell<Arc<[EmbeddedLocale]>, fn() -> Arc<[EmbeddedLocale]>>> =
+		OnceLock::new();
 
 	fn watcher() -> &'static DirWatcher {
 		WATCHER.get_or_init(|| {
@@ -66,7 +67,8 @@ mod dev_runtime {
 			paths.sort();
 			let mut sources = Vec::with_capacity(paths.len());
 			for p in paths {
-				let content = fs::read_to_string(&p).unwrap_or_else(|e| format!("# FTL READ ERROR in {}: {e}\n", p.display()));
+				let content = fs::read_to_string(&p)
+					.unwrap_or_else(|e| format!("# FTL READ ERROR in {}: {e}\n", p.display()));
 				sources.push(&*Box::leak(content.into_boxed_str()));
 			}
 			result.push(EmbeddedLocale {

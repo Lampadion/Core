@@ -14,7 +14,12 @@ const fn is_base_char(ch: char) -> bool {
 	matches!(ch, 'a'..='z' | '0'..='9' | '_')
 }
 
-fn check_chars(value: &str, offset: usize, extra: &[char], qualified: bool) -> Result<(), IdentifierError> {
+fn check_chars(
+	value: &str,
+	offset: usize,
+	extra: &[char],
+	qualified: bool,
+) -> Result<(), IdentifierError> {
 	for (index, ch) in value.char_indices() {
 		if is_base_char(ch) || extra.contains(&ch) {
 			continue;
@@ -86,9 +91,18 @@ mod tests {
 	fn qualified_validation_splits_at_the_first_colon() {
 		assert_eq!(validate_qualified("a:b", &[]), Ok(()));
 		assert_eq!(validate_qualified("", &[]), Err(IdentifierError::Empty));
-		assert_eq!(validate_qualified(":b", &[]), Err(IdentifierError::EmptyNamespace));
-		assert_eq!(validate_qualified("a:", &[]), Err(IdentifierError::EmptyLocalPart));
-		assert_eq!(validate_qualified("a:b:c", &[]), Err(IdentifierError::ExtraColon { pos: 3 }));
+		assert_eq!(
+			validate_qualified(":b", &[]),
+			Err(IdentifierError::EmptyNamespace)
+		);
+		assert_eq!(
+			validate_qualified("a:", &[]),
+			Err(IdentifierError::EmptyLocalPart)
+		);
+		assert_eq!(
+			validate_qualified("a:b:c", &[]),
+			Err(IdentifierError::ExtraColon { pos: 3 })
+		);
 		assert_eq!(validate_qualified("a:b-c", &['-']), Ok(()));
 		assert_eq!(
 			validate_qualified("a-b:c", &['-']),

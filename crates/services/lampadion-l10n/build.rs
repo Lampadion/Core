@@ -33,7 +33,12 @@ fn main() {
 				locales.entry(lang_id).or_default().push(name.to_string());
 			} else if path.is_dir() {
 				let lang_id = name.to_string();
-				collect_dir(&path, locales_root, &out_dir, locales.entry(lang_id).or_default());
+				collect_dir(
+					&path,
+					locales_root,
+					&out_dir,
+					locales.entry(lang_id).or_default(),
+				);
 			}
 		}
 	}
@@ -78,7 +83,12 @@ fn collect_dir(dir: &Path, root: &Path, out_root: &Path, out_list: &mut Vec<Stri
 
 		if path.extension().is_some_and(|ext| ext == "ftl") {
 			validate_and_copy(&path, root, out_root);
-			let rel = path.strip_prefix(root).unwrap().to_str().unwrap().to_string();
+			let rel = path
+				.strip_prefix(root)
+				.unwrap()
+				.to_str()
+				.unwrap()
+				.to_string();
 			out_list.push(rel);
 		}
 	}
@@ -87,7 +97,8 @@ fn collect_dir(dir: &Path, root: &Path, out_root: &Path, out_list: &mut Vec<Stri
 fn validate_and_copy(src: &Path, root: &Path, out_root: &Path) {
 	println!("cargo:rerun-if-changed={}", src.display());
 
-	let content = fs::read_to_string(src).unwrap_or_else(|e| panic!("Failed to read FTL {:?}: {}", src, e));
+	let content =
+		fs::read_to_string(src).unwrap_or_else(|e| panic!("Failed to read FTL {:?}: {}", src, e));
 
 	if let Err((_, errors)) = fluent_syntax::parser::parse(content.as_str()) {
 		panic!("Fluent syntax error in {:?}:\n{:?}", src, errors);

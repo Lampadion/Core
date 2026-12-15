@@ -9,7 +9,13 @@ use super::paths::BuildPaths;
 
 pub fn generate(paths: &BuildPaths) -> Res<()> {
 	if !paths.base.public.is_dir() {
-		return Err(format!("{} not found: dx bundle did not create the dist", paths.base.public.display()).into());
+		return Err(
+			format!(
+				"{} not found: dx bundle did not create the dist",
+				paths.base.public.display()
+			)
+			.into(),
+		);
 	}
 
 	let status = Command::new("cargo")

@@ -7,7 +7,9 @@ use crate::windows::common::{base_config, frameless};
 use lampadion_styles::desktop::{UI_MAIN, WINDOW_MAIN};
 use lampadion_styles::shared::UI_RESET;
 use lampadion_ui::desktop::shared::controls::WindowControls;
-use lampadion_ui::desktop::windows::main::{DesktopApplicationLayout, MainWindowActions, use_window_context};
+use lampadion_ui::desktop::windows::main::{
+	DesktopApplicationLayout, MainWindowActions, use_window_context,
+};
 use lampadion_ui::shared::ScopedStyle;
 
 use dioxus::desktop::{Config, LogicalSize, use_window};

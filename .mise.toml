@@ -1,6 +1,14 @@
 [settings]
 lockfile = true
 
+[tasks.format]
+description = "Format Rust, TOML, and Markdown files"
+run = [
+  "cargo fmt --all",
+  "taplo format",
+  "rumdl fmt .",
+]
+
 [tools]
 
 # ─────────────────────────────────────────────────────────────────────────────

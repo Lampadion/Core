@@ -46,11 +46,17 @@ impl TabRegistry {
 	}
 
 	pub fn register_group(&mut self, decl: TabGroupDecl, source: TabSource) {
-		self.groups.write().insert(decl.id.clone(), GroupSpec { decl, source });
+		self
+			.groups
+			.write()
+			.insert(decl.id.clone(), GroupSpec { decl, source });
 	}
 
 	pub fn register(&mut self, decl: TabDecl, source: TabSource) {
-		self.tabs.write().insert(decl.id.clone(), TabSpec { decl, source });
+		self
+			.tabs
+			.write()
+			.insert(decl.id.clone(), TabSpec { decl, source });
 	}
 
 	pub fn unregister_source(&mut self, ext: &str) {
@@ -65,7 +71,11 @@ impl TabRegistry {
 
 		for t in tabs.values() {
 			if !groups.contains_key(&t.decl.group) {
-				tracing::warn!("tab {} refers to unknown group {}", t.decl.id.as_str(), t.decl.group.as_str());
+				tracing::warn!(
+					"tab {} refers to unknown group {}",
+					t.decl.id.as_str(),
+					t.decl.group.as_str()
+				);
 			}
 		}
 
@@ -75,7 +85,10 @@ impl TabRegistry {
 		let buckets: Vec<(&GroupSpec, Vec<&TabSpec>)> = ordered
 			.into_iter()
 			.map(|g| {
-				let mut items: Vec<&TabSpec> = tabs.values().filter(|t| t.decl.group == g.decl.id).collect();
+				let mut items: Vec<&TabSpec> = tabs
+					.values()
+					.filter(|t| t.decl.group == g.decl.id)
+					.collect();
 				items.sort_by_key(|t| (t.decl.order, t.decl.id.clone()));
 				(g, items)
 			})

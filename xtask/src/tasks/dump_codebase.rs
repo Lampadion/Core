@@ -243,7 +243,11 @@ fn char_literal_end(bytes: &[u8], start: usize) -> Option<usize> {
 	if i >= bytes.len() || ch_start == start + 1 && bytes.get(i) != Some(&b'\'') {
 		return None;
 	}
-	if bytes.get(i) == Some(&b'\'') { Some(i + 1) } else { None }
+	if bytes.get(i) == Some(&b'\'') {
+		Some(i + 1)
+	} else {
+		None
+	}
 }
 
 fn drop_blank_lines(src: &str) -> String {

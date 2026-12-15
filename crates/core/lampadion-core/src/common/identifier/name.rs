@@ -42,16 +42,34 @@ mod tests {
 	#[test]
 	fn invalid_names_report_position_and_character() {
 		assert_eq!(Name::parse(""), Err(IdentifierError::Empty));
-		assert_eq!(Name::parse("a-b"), Err(IdentifierError::InvalidChar { ch: '-', pos: 1 }));
-		assert_eq!(Name::parse("Ab"), Err(IdentifierError::InvalidChar { ch: 'A', pos: 0 }));
-		assert_eq!(Name::parse("a b"), Err(IdentifierError::InvalidChar { ch: ' ', pos: 1 }));
-		assert_eq!(Name::parse("a${b}"), Err(IdentifierError::InvalidChar { ch: '$', pos: 1 }));
-		assert_eq!(Name::parse("aé"), Err(IdentifierError::InvalidChar { ch: 'é', pos: 1 }));
+		assert_eq!(
+			Name::parse("a-b"),
+			Err(IdentifierError::InvalidChar { ch: '-', pos: 1 })
+		);
+		assert_eq!(
+			Name::parse("Ab"),
+			Err(IdentifierError::InvalidChar { ch: 'A', pos: 0 })
+		);
+		assert_eq!(
+			Name::parse("a b"),
+			Err(IdentifierError::InvalidChar { ch: ' ', pos: 1 })
+		);
+		assert_eq!(
+			Name::parse("a${b}"),
+			Err(IdentifierError::InvalidChar { ch: '$', pos: 1 })
+		);
+		assert_eq!(
+			Name::parse("aé"),
+			Err(IdentifierError::InvalidChar { ch: 'é', pos: 1 })
+		);
 	}
 
 	#[test]
 	fn a_colon_is_not_allowed_in_a_simple_name() {
-		assert_eq!(Name::parse("a:b"), Err(IdentifierError::InvalidChar { ch: ':', pos: 1 }));
+		assert_eq!(
+			Name::parse("a:b"),
+			Err(IdentifierError::InvalidChar { ch: ':', pos: 1 })
+		);
 	}
 
 	#[test]

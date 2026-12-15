@@ -11,7 +11,14 @@ const WEB_PROFILE: &str = "web-release";
 pub fn run(paths: &BuildPaths, args: impl Iterator<Item = String>) -> Res<()> {
 	dx(
 		&paths.base.app_dir,
-		&["bundle", "--web", "--package", shared::WEB_PACKAGE, "--profile", WEB_PROFILE],
+		&[
+			"bundle",
+			"--web",
+			"--package",
+			shared::WEB_PACKAGE,
+			"--profile",
+			WEB_PROFILE,
+		],
 		args,
 	)
 }
