@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 use dioxus::prelude::LaunchBuilder;
-use lampadion_ui::website::App;
+use lampadion_ui::web::propylaion::App;
 
 fn main() {
 	// dioxus::logger::init(dioxus::logger::tracing::Level::INFO).expect("logger");

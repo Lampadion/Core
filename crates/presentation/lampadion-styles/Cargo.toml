@@ -34,7 +34,10 @@ grass.workspace = true
 
 [features]
 default = [  ]
-desktop = [  ]
+propylaion = []
+web = []
+bibliophylakion = []
+desktop = []
 
 [lints]
 workspace = true

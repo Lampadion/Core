@@ -4,3 +4,4 @@
 pub mod input_hint;
 pub mod main;
 pub mod mode_picker;
+pub mod search_prompt;

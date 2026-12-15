@@ -23,13 +23,15 @@ pub fn Icon(icon: IconRef) -> Element {
 		rev()
 	};
 
-	#[cfg(all(debug_assertions, target_arch = "wasm32", feature = "website"))]
+	#[cfg(all(debug_assertions, target_arch = "wasm32", feature = "web"))]
 	let _rev = {
 		let mut rev = use_signal(|| 0u64);
 
 		let icon_for_memo = icon.clone();
 		let rel_path: Memo<Option<&'static str>> = use_memo(move || match &icon_for_memo {
-			IconRef::Builtin(id) => Some(Box::leak(format!("{}.svg", id.replace('.', "/")).into_boxed_str()) as &'static str),
+			IconRef::Builtin(id) => {
+				Some(Box::leak(format!("{}.svg", id.replace('.', "/")).into_boxed_str()) as &'static str)
+			}
 			IconRef::Extension { .. } => None,
 		});
 

@@ -33,3 +33,10 @@ svg-to-icons.workspace = true
 
 [lints]
 workspace = true
+
+[features]
+default = []
+desktop = []
+web = []
+propylaion = []
+bibliophylakion = []

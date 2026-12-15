@@ -4,7 +4,7 @@
 use crate::windows::common::{base_config, frameless};
 use lampadion_styles::desktop::{UI_INPUT_HINT, WINDOW_INPUT_HINT};
 use lampadion_styles::shared::UI_RESET;
-use lampadion_ui::desktop::windows::input_hint::DekstopInputHintLayout;
+use lampadion_ui::desktop::windows::input_hint::DesktopInputHintLayout;
 use lampadion_ui::shared::ScopedStyle;
 
 use dioxus::desktop::{Config, LogicalSize, use_window};
@@ -25,6 +25,6 @@ pub fn Root() -> Element {
 					ScopedStyle { sheet: &UI_RESET }
 					ScopedStyle { sheet: &WINDOW_INPUT_HINT }
 					ScopedStyle { sheet: &UI_INPUT_HINT }
-					DekstopInputHintLayout {}
+					DesktopInputHintLayout {}
 	}
 }

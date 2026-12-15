@@ -3,7 +3,7 @@
 
 use dioxus::prelude::*;
 
-use crate::website::components::page::{Footer, Header, Main};
+use super::components::page::{Footer, Header, Main};
 
 #[component]
 pub fn WebsiteLayout() -> Element {

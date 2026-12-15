@@ -69,7 +69,7 @@ pub fn ScopedStyle(sheet: &'static StyleSheet) -> Element {
 		return rsx! {};
 	}
 
-	#[cfg(all(debug_assertions, target_arch = "wasm32", feature = "website"))]
+	#[cfg(all(debug_assertions, target_arch = "wasm32", feature = "web"))]
 	{
 		let mut live_css = use_signal(|| Option::<String>::None);
 		let url = sheet.dev_url();

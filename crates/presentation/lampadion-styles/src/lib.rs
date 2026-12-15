@@ -43,9 +43,12 @@ mod dev_runtime {
 				HotCell::new(Box::new(move || {
 					let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("styles");
 					let src = root.join(format!("{rel_path}.scss"));
-					let options = grass::Options::default().style(grass::OutputStyle::Expanded).load_path(&root);
+					let options = grass::Options::default()
+						.style(grass::OutputStyle::Expanded)
+						.load_path(&root);
 
-					let css = grass::from_path(&src, &options).unwrap_or_else(|e| format!("/* SCSS ERROR in {rel_path}: {e} */"));
+					let css = grass::from_path(&src, &options)
+						.unwrap_or_else(|e| format!("/* SCSS ERROR in {rel_path}: {e} */"));
 					Box::leak(css.into_boxed_str())
 				}))
 			});
@@ -183,6 +186,10 @@ macro_rules! scss {
 	};
 }
 
+#[cfg(any(feature = "desktop", feature = "propylaion"))]
 pub mod desktop;
+
 pub mod shared;
-pub mod website;
+
+#[cfg(feature = "web")]
+pub mod web;

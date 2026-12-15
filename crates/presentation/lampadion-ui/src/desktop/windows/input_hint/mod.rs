@@ -3,4 +3,4 @@
 
 mod layout;
 
-pub use layout::DekstopInputHintLayout;
+pub use layout::DesktopInputHintLayout;
