@@ -17,6 +17,7 @@
 │       ├── feature.domain.yaml
 │       └── feature.ime.yaml
 ├── .gitignore
+├── .mise.toml
 ├── .prettierignore
 ├── .prettierrc
 ├── .rumdl.toml
@@ -405,8 +406,12 @@
 │   │   │   │   ├── lib.rs
 │   │   │   │   ├── shared/
 │   │   │   │   │   └── mod.rs
-│   │   │   │   └── website/
-│   │   │   │       └── mod.rs
+│   │   │   │   └── web/
+│   │   │   │       ├── bibliophylakion/
+│   │   │   │       │   └── mod.rs
+│   │   │   │       ├── mod.rs
+│   │   │   │       └── propylaion/
+│   │   │   │           └── mod.rs
 │   │   │   └── styles/
 │   │   │       ├── desktop/
 │   │   │       │   └── windows/
@@ -480,28 +485,34 @@
 │   │           │       │   │   └── test.rs
 │   │           │       │   └── window.rs
 │   │           │       ├── mod.rs
-│   │           │       └── mode_picker/
-│   │           │           ├── layout/
-│   │           │           │   └── mod.rs
+│   │           │       ├── mode_picker/
+│   │           │       │   ├── layout/
+│   │           │       │   │   └── mod.rs
+│   │           │       │   └── mod.rs
+│   │           │       └── search_prompt/
 │   │           │           └── mod.rs
 │   │           ├── lib.rs
 │   │           ├── shared/
 │   │           │   ├── icon.rs
 │   │           │   ├── mod.rs
 │   │           │   └── scoped_style.rs
-│   │           └── website/
-│   │               ├── components/
-│   │               │   ├── mod.rs
-│   │               │   └── page/
-│   │               │       ├── footer.rs
-│   │               │       ├── header.rs
-│   │               │       ├── main.rs
-│   │               │       └── mod.rs
-│   │               ├── hooks/
+│   │           └── web/
+│   │               ├── bibliophylakion/
 │   │               │   └── mod.rs
-│   │               ├── layout/
-│   │               │   └── mod.rs
-│   │               └── mod.rs
+│   │               ├── mod.rs
+│   │               └── propylaion/
+│   │                   ├── components/
+│   │                   │   ├── mod.rs
+│   │                   │   └── page/
+│   │                   │       ├── footer.rs
+│   │                   │       ├── header.rs
+│   │                   │       ├── main.rs
+│   │                   │       └── mod.rs
+│   │                   ├── hooks/
+│   │                   │   └── mod.rs
+│   │                   ├── layout/
+│   │                   │   └── mod.rs
+│   │                   └── mod.rs
 │   └── services/
 │       ├── lampadion-compiler/
 │       │   ├── Cargo.toml

@@ -2,6 +2,153 @@
 
 A concise overview of auxiliary utilities used for validation, formatting, security, building, and packaging, along with installation instructions.
 
+## Installation with mise
+
+[mise](https://mise.jdx.dev) is the primary way to install the project tools. The repository's `.mise.toml` declares the Rust toolchain, Cargo utilities, Dioxus and WebAssembly tools, Node.js, Python-based utilities, and command-line tools.
+
+Install mise itself on Windows using PowerShell:
+
+```powershell
+irm https://mise.run/powershell | iex
+```
+
+On Linux or macOS:
+
+```sh
+curl -fsSL https://mise.run | sh
+```
+
+Other installation methods are listed in [Installing mise](https://mise.jdx.dev/installing-mise.html).
+
+From the repository root, review `.mise.toml`, then install everything it declares:
+
+```sh
+mise trust
+mise install
+```
+
+There is no need to run the standalone installation commands below after `mise install`. Useful commands for checking and using the installation:
+
+```sh
+mise ls --current
+mise doctor
+mise exec -- cargo deny check
+```
+
+### Shell activation
+
+Activation puts the tools selected for the current project on `PATH` automatically, so commands can be run directly without `mise exec -- <command>`.
+
+For PowerShell, activate mise in the current session:
+
+```powershell
+mise activate pwsh | Out-String | Invoke-Expression
+```
+
+To activate it automatically in every new PowerShell session, add the command to `$PROFILE` once:
+
+```powershell
+if (-not (Test-Path $PROFILE)) {
+  New-Item -ItemType File -Path $PROFILE -Force | Out-Null
+}
+Add-Content $PROFILE 'mise activate pwsh | Out-String | Invoke-Expression'
+```
+
+Then open a new terminal or reload the current profile:
+
+```powershell
+. $PROFILE
+```
+
+For Bash, Zsh, or Fish, add the corresponding activation line to the shell startup file:
+
+```sh
+# Bash: ~/.bashrc
+eval "$(mise activate bash)"
+
+# Zsh: ~/.zshrc
+eval "$(mise activate zsh)"
+
+# Fish: ~/.config/fish/config.fish
+mise activate fish | source
+```
+
+Restart the shell after editing its startup file. See [Shell setup](https://mise.jdx.dev/shell-setup.html) for other shells and setup options. Docker, editor extensions, and the planned Miri setup are installed separately.
+
+The commands in the individual tool sections are standalone alternatives for installations without mise.
+
+---
+
+## Rust Toolchain and Cargo Utilities
+
+### [Rust](https://www.rust-lang.org)
+
+The Rust toolchain for the workspace. `.mise.toml` selects the toolchain version, while `rust-toolchain.toml` declares components and compilation targets.
+
+Standalone installation uses [rustup](https://rustup.rs):
+
+```sh
+rustup toolchain install 1.100.1 --profile default
+```
+
+### [cargo-msrv](https://github.com/foresterre/cargo-msrv)
+
+Checks and manages the minimum supported Rust version (MSRV) declared by the project.
+
+```sh
+cargo install --locked cargo-msrv
+```
+
+### [cargo-binstall](https://github.com/cargo-bins/cargo-binstall)
+
+Installs prebuilt binaries of Rust command-line tools instead of compiling them from source. The mise Cargo backend can use it automatically.
+
+```sh
+cargo install --locked cargo-binstall
+```
+
+### [cargo-reclaim](https://crates.io/crates/cargo-reclaim)
+
+Reclaims disk space occupied by Cargo build artifacts.
+
+```sh
+cargo install --locked cargo-reclaim
+```
+
+---
+
+## Dioxus and WebAssembly
+
+### [Dioxus CLI](https://github.com/DioxusLabs/dioxus)
+
+Provides the `dx` command for serving, building, and bundling Dioxus desktop and web applications. `.mise.toml` selects the Dioxus 0.7 CLI line.
+
+```sh
+cargo install --locked dioxus-cli --version "0.7"
+```
+
+### [twiggy](https://github.com/rustwasm/twiggy)
+
+Analyzes the code size of WebAssembly binaries and helps locate size regressions.
+
+```sh
+cargo install --locked twiggy
+```
+
+### [wasm-tools](https://github.com/bytecodealliance/wasm-tools)
+
+Command-line utilities for inspecting, validating, and transforming WebAssembly binaries.
+
+```sh
+cargo install --locked wasm-tools
+```
+
+### [Binaryen](https://github.com/WebAssembly/binaryen)
+
+WebAssembly compiler infrastructure and optimization tools, including `wasm-opt`. `.mise.toml` installs Binaryen through the mise Aqua backend (`aqua:WebAssembly/binaryen`).
+
+For standalone installation, download an archive for your platform from [Binaryen releases](https://github.com/WebAssembly/binaryen/releases) and add its `bin` directory to `PATH`.
+
 ---
 
 ## Licensing, SBOM, and Dependency Auditing
@@ -94,7 +241,15 @@ Visual Studio Code extension: [rumdl - Markdown Linter](https://marketplace.visu
 
 ### [prettier](https://prettier.io)
 
-Code formatter for web, markup, and text files.
+Code formatter for web, markup, and text files. `.mise.toml` installs Prettier 3 as a command-line tool together with Node.js 26.
+
+For a standalone global CLI installation:
+
+```sh
+npm install --global prettier@3
+```
+
+To install it as a project dependency instead:
 
 ```sh
 npm install --save-dev --save-exact prettier
@@ -136,6 +291,12 @@ Visual Studio Code extension: [EditorConfig](https://marketplace.visualstudio.co
 
 ## Building, Cross-Compilation, Fuzzing, and Environment
 
+### [Zig](https://ziglang.org)
+
+Compiler and linker used by `cargo-zigbuild` for cross-compilation.
+
+For standalone installation, download a package for your platform from [Zig downloads](https://ziglang.org/download/) and add its directory to `PATH`.
+
 ### [cargo-zigbuild](https://github.com/rust-cross/cargo-zigbuild)
 
 Cross-compiles Rust using Zig with support for targeting specific glibc and OS versions.
@@ -169,6 +330,70 @@ Isolated build, testing, and development environments (including Dev Containers 
 - Docker Desktop (Windows/macOS) or Docker Engine (Linux) from official Docker distribution sources.
 
 Visual Studio Code extension: [Docker](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-docker)
+
+---
+
+## Font Processing
+
+### [fonttools](https://github.com/fonttools/fonttools)
+
+Python library and command-line utilities for inspecting, converting, and manipulating font files.
+
+```sh
+pipx install fonttools
+```
+
+### [font-splitter](https://github.com/VdustR/font-splitter)
+
+Splits fonts into subsets for web delivery. `.mise.toml` installs version 0.2.2 directly from the project's Git repository.
+
+```sh
+pipx install "git+https://github.com/VdustR/font-splitter.git@v0.2.2"
+```
+
+---
+
+## Command-Line and Environment Utilities
+
+### [uv](https://github.com/astral-sh/uv)
+
+Python package and tool manager used by mise for Python-based command-line tools.
+
+For standalone installation on Windows:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+On Linux or macOS:
+
+```sh
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+### [ripgrep](https://github.com/BurntSushi/ripgrep)
+
+Fast recursive text search through the `rg` command.
+
+```sh
+cargo install --locked ripgrep
+```
+
+### [fd](https://github.com/sharkdp/fd)
+
+Fast and convenient file and directory search. The Cargo package is named `fd-find`.
+
+```sh
+cargo install --locked fd-find
+```
+
+### [eza](https://github.com/eza-community/eza)
+
+Command-line directory listing with file metadata, Git status, and tree output.
+
+```sh
+cargo install --locked eza
+```
 
 ---
 

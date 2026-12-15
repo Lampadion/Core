@@ -57,4 +57,4 @@ all-features = false
 create-release = false
 
 # CI
-ci = []
+ci = [  ]

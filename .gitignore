@@ -2,12 +2,15 @@
 # Build and compiler artifacts
 # =============================================================================
 **/target/
+**/target*/
 out/
 **/*.rs.bk
 *.dump.rs
 *.pdb
 *.exe
 *.dSYM/
+
+reclaim*.json
 
 # =============================================================================
 # Web, WASM and bundler artifacts

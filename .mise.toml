@@ -1,0 +1,79 @@
+[tools]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Rust toolchain
+# ─────────────────────────────────────────────────────────────────────────────
+
+rust = { version = "1.100.1", profile = "default" }
+zig = "latest"
+
+"cargo:cargo-msrv" = "latest"
+"cargo:cargo-binstall" = "latest"
+"cargo:cargo-reclaim" = "latest"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Dioxus and WebAssembly
+# ─────────────────────────────────────────────────────────────────────────────
+
+"cargo:dioxus-cli" = "0.7"
+"cargo:twiggy" = "latest"
+"cargo:wasm-tools" = "latest"
+"aqua:WebAssembly/binaryen" = "latest"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Licensing, SBOM and dependency auditing
+# ─────────────────────────────────────────────────────────────────────────────
+
+"pipx:reuse" = "latest"
+
+"cargo:cargo-about" = "latest"
+"cargo:cargo-cyclonedx" = "latest"
+"cargo:cargo-deny" = "latest"
+"cargo:cargo-auditable" = "latest"
+"cargo:cargo-audit" = "latest"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Formatting, linting and documentation
+# ─────────────────────────────────────────────────────────────────────────────
+
+"cargo:taplo-cli" = "latest"
+"cargo:rumdl" = "latest"
+"cargo:typos-cli" = "latest"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Web tooling
+# ─────────────────────────────────────────────────────────────────────────────
+
+node = "26"
+"npm:prettier" = "3"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Cross-compilation, fuzzing and packaging
+# ─────────────────────────────────────────────────────────────────────────────
+
+"cargo:cargo-zigbuild" = "latest"
+"cargo:cargo-fuzz" = "latest"
+"cargo:cargo-dist" = "latest"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Fonts
+# ─────────────────────────────────────────────────────────────────────────────
+
+"pipx:fonttools" = "latest"
+"pipx:git+https://github.com/VdustR/font-splitter.git" = "v0.2.2"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLI and environment
+# ─────────────────────────────────────────────────────────────────────────────
+
+uv = "latest"
+
+"cargo:ripgrep" = "latest"
+"cargo:fd-find" = "latest"
+"cargo:eza" = "latest"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Planned
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Miri will be configured separately through nightly rustup.

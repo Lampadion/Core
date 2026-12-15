@@ -38,22 +38,22 @@ tokio = { workspace = true, features = [ "time" ] }
 workspace = true
 
 [features]
-default = []
+default = [  ]
 
 web = [
-    "dep:gloo-net",
-    "dep:gloo-timers",
-    "lampadion-styles/web",
+  "dep:gloo-net",
+  "dep:gloo-timers",
+  "lampadion-styles/web",
 ]
 
 desktop = [
-    "lampadion-styles/desktop",
+  "lampadion-styles/desktop",
 ]
 
 propylaion = [
-    "lampadion-styles/propylaion",
+  "lampadion-styles/propylaion",
 ]
 
 bibliophylakion = [
-    "lampadion-styles/bibliophylakion",
+  "lampadion-styles/bibliophylakion",
 ]

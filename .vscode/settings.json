@@ -51,7 +51,7 @@
 		"Cargo.toml": "Cargo.lock, Cargo.toml.orig",
 
 		// Rust toolchain and configuration
-		"rust-toolchain.toml": "rust-toolchain, rust-toolchain.lock, .clippy.toml, clippy.toml, .deny.toml, deny.toml, .rustfmt.toml, rustfmt.toml, about.toml, taplo.toml, .taplo.toml, taplo.toml, .typos.toml, typos.toml, .rumdl.toml, rumdl.toml, hawk.toml, dist-workspace.toml",
+		"rust-toolchain.toml": "rust-toolchain, rust-toolchain.lock, .clippy.toml, clippy.toml, .deny.toml, deny.toml, .rustfmt.toml, rustfmt.toml, about.toml, taplo.toml, .taplo.toml, taplo.toml, .typos.toml, typos.toml, .rumdl.toml, rumdl.toml, hawk.toml, dist-workspace.toml, mise.toml, .mise.toml",
 
     // Snapshot files
     "workspace-snapshot.txt": "workspace-snapshot.*.txt",
