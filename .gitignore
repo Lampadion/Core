@@ -75,6 +75,7 @@ crates/presentation/lampadion-assets/assets/fonts/
 *.af~lock~
 
 .DSL-KeyPad.ref
+.legacy-reference
 
 # =============================================================================
 # Environment, logs, temporary and backup files

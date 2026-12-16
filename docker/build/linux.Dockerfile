@@ -2,6 +2,7 @@
 
 ARG RUST_VERSION=1.100.1
 ARG DEBIAN_CODENAME=bookworm
+ARG CARGO_ABOUT_VERSION=0.9.3
 
 FROM rust:${RUST_VERSION}-${DEBIAN_CODENAME} AS builder
 
@@ -11,70 +12,67 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
 	build-essential \
+	ca-certificates \
 	clang \
-	llvm \
 	cmake \
-	pkg-config \
-	libgtk-3-dev \
-	libwebkit2gtk-4.1-dev \
 	libayatana-appindicator3-dev \
+	libgtk-3-dev \
 	librsvg2-dev \
 	libssl-dev \
+	libwebkit2gtk-4.1-dev \
 	libxdo-dev \
-	ca-certificates \
+	llvm \
+	pkg-config \
 	&& rm -rf /var/lib/apt/lists/*
 
 WORKDIR /workspace
 
-COPY Cargo.toml Cargo.lock* rust-toolchain.toml ./
-
+COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
+COPY about.toml about.hbs ./
 COPY crates/ ./crates/
-COPY apps/ ./apps/
+COPY apps/desktop/ ./apps/desktop/
+COPY apps/web/ ./apps/web/
 COPY xtask/ ./xtask/
 
-RUN find crates apps xtask -name "*.rs" -type f -delete \
-	&& for dir in crates/*/* apps/* xtask; do \
-	if [ -f "$dir/Cargo.toml" ]; then \
-	mkdir -p "$dir/src"; \
-	if grep -q '\[\[bin\]\]' "$dir/Cargo.toml"; then \
-	echo "fn main() {}" > "$dir/src/main.rs"; \
-	else \
-	echo "" > "$dir/src/lib.rs"; \
-	fi; \
-	fi; \
-	done
-
+ARG CARGO_ABOUT_VERSION
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
 	--mount=type=cache,target=/usr/local/cargo/git \
 	--mount=type=cache,target=/workspace/target \
-	cargo build --workspace --release --locked
-
-COPY crates/ ./crates/
-COPY apps/ ./apps/
-COPY xtask/ ./xtask/
-
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
-	--mount=type=cache,target=/usr/local/cargo/git \
-	--mount=type=cache,target=/workspace/target \
-	find crates apps xtask -name "*.rs" -exec touch {} + \
-	&& cargo build --workspace --release --locked \
-	&& mkdir -p /out/bin \
-	&& find /workspace/target/release -maxdepth 1 -type f -executable ! -name "*.d" ! -name "*.so" -exec cp -t /out/bin/ {} +
+	mkdir -p /out \
+	&& cargo install --locked cargo-about --version "${CARGO_ABOUT_VERSION}" --features cli \
+	&& cargo build --release --locked \
+		--package lampadion-launcher \
+		--package lampadion-host \
+		--package lampadion-gui \
+		--package lampadion-cli \
+	&& cargo about generate --locked \
+		--output-file /out/THIRD-PARTY-LICENSES.html about.hbs \
+	&& install -Dm755 -t /out/bin \
+		target/release/lampadion \
+		target/release/lampadion-host \
+		target/release/lampadion-gui \
+		target/release/lampadion-cli
 
 FROM debian:${DEBIAN_CODENAME}-slim AS runtime
 
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-	libgtk-3-0 \
-	libwebkit2gtk-4.1-0 \
+	ca-certificates \
 	libayatana-appindicator3-1 \
+	libgtk-3-0 \
 	librsvg2-2 \
 	libssl3 \
+	libwebkit2gtk-4.1-0 \
 	libxdo3 \
-	ca-certificates \
-	&& rm -rf /var/lib/apt/lists/*
+	&& rm -rf /var/lib/apt/lists/* \
+	&& useradd --create-home --shell /usr/sbin/nologin lampadion
 
 COPY --from=builder /out/bin/ /usr/local/bin/
+COPY --from=builder /out/THIRD-PARTY-LICENSES.html /usr/local/share/doc/lampadion/
+COPY LICENSE /usr/local/share/doc/lampadion/
 
-WORKDIR /app
+USER lampadion
+WORKDIR /home/lampadion
+
+CMD ["lampadion"]

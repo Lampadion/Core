@@ -23,6 +23,8 @@
 		"**/.mise": true,
 		"design/": true,
 
+		"**/.git-inter": true,
+
 
 		"**/.browserslistrc": true,
 		// "**/.clippy.toml": true,
@@ -70,6 +72,7 @@
 		// Cargo
 		"Cargo.toml": "Cargo.lock, Cargo.toml.orig",
 		".mise.toml": "mise.lock",
+		".gitinter": ".gitinter.lock",
 
 		// Rust toolchain and configuration
 		"rust-toolchain.toml": "rust-toolchain, rust-toolchain.lock, .clippy.toml, clippy.toml, .deny.toml, deny.toml, .rustfmt.toml, rustfmt.toml, about.toml, taplo.toml, .taplo.toml, taplo.toml, .typos.toml, typos.toml, .rumdl.toml, rumdl.toml, hawk.toml, dist-workspace.toml, mise.toml, .mise.toml",
@@ -83,7 +86,7 @@
 		"main.rs": "main_test.rs",
 
 		// Git
-		".gitignore": ".gitattributes, .gitmodules, .gitkeep, .git-blame-ignore-revs",
+		".gitignore": ".gitattributes, .gitmodules, .gitkeep, .git-blame-ignore-revs, .gitinter",
 
 		// REUSE and licensing
 		"about.toml": "about.hbs",

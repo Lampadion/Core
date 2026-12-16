@@ -197,6 +197,46 @@ backend = "pipx:reuse"
 specifiers = ["latest"]
 uv = { path = ".mise/locks/pipx-reuse/6.3.0", digest = "sha256:3dcf2b77e1d6c5602b0a7951df4b9f9d5fceceac0fe578911639f01a774319a2" }
 
+[[tools.python]]
+version = "3.13.18"
+backend = "core:python"
+specifiers = ["3.13"]
+
+[tools.python."platforms.linux-arm64"]
+checksum = "sha256:6e0b9d535850b27141d953ebeec44a92e6bef5fe4e72987b14527e4942b1e6f9"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.13.18+20261211-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.linux-arm64-musl"]
+checksum = "sha256:c021bdecfda9657e4ef77d02c5df32fcf638293a62fc9a470875c9872e6854dd"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.13.18+20261211-aarch64-unknown-linux-musl-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.linux-x64"]
+checksum = "sha256:611aa9224aa2888f72cb561e68938a16fd6fdfef92a2bbdaee439adf54b61dca"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.13.18+20261211-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.linux-x64-musl"]
+checksum = "sha256:8a2778d5e9790d3ece1944660d616399eb4170659a52f52aa28ae6ff20767537"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.13.18+20261211-x86_64-unknown-linux-musl-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.macos-arm64"]
+checksum = "sha256:20f92cc152f5aa46ea47acace237833feb7c1b2a538e7845cca186aa69f99041"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.13.18+20261211-aarch64-apple-darwin-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.macos-x64"]
+checksum = "sha256:55b6910ea46be6277d7076bae8a837f941907af146cba5327076a6d3e22d63ae"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.13.18+20261211-x86_64-apple-darwin-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.windows-x64"]
+checksum = "sha256:4a00e4412e88a7fd2ca85331432f975f1da007e125b304a36c5b21a7a443bdfc"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.13.18+20261211-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
 [[tools.rust]]
 version = "1.100.1"
 backend = "core:rust"

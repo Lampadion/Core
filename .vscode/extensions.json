@@ -1,4 +1,4 @@
-{
+	{
 	"recommendations": [
 		// Rust and tooling
 		"rust-lang.rust-analyzer",
@@ -9,6 +9,7 @@
 		"dustypomerleau.rust-syntax",
 		"usernamehw.errorlens",
 		"tekumara.typos-vscode",
+		"rvben.rumdl",
 
 		// Frameworks and scripting
 		"dioxuslabs.dioxus",
@@ -33,6 +34,5 @@
 		// Containers and DevOps
 		"ms-azuretools.vscode-docker"
 	],
-	"unwantedRecommendations": [
-	]
-}
+	"unwantedRecommendations": []
+	}

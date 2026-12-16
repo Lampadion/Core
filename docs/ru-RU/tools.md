@@ -374,6 +374,35 @@ cargo install cargo-dist --locked
 
 Расширение Visual Studio Code: [Docker](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-docker)
 
+#### Контейнер разработки Linux
+
+При установленном расширении VS Code **Dev Containers** выберите **Reopen in Container**. Первая сборка может занять несколько минут.
+
+Запуск через Compose:
+
+```sh
+docker compose -f docker/compose.yaml --profile dev build linux-dev
+docker compose -f docker/compose.yaml --profile dev run --rm linux-dev
+```
+
+Изменения исходников сохраняются на хосте, кэши Cargo и mise — в именованных томах. После изменения конфигурации или lock-файлов mise выполните `mise install --locked` в контейнере либо пересоберите образ.
+
+#### Образы сборки и запуска desktop-приложения Linux
+
+Сборка desktop-исполняемых файлов в `dist/linux/bin/`:
+
+```sh
+docker compose -f docker/compose.yaml --profile build run --rm linux-build
+```
+
+Сборка runtime-образа:
+
+```sh
+docker compose -f docker/compose.yaml --profile runtime build linux-runtime
+```
+
+Доступ к GUI и глобальному вводу требует настройки под конкретный хост и по умолчанию не включён.
+
 ---
 
 ## Обработка шрифтов
@@ -400,7 +429,7 @@ pipx install "git+https://github.com/VdustR/font-splitter.git@v0.2.2"
 
 ### [uv](https://github.com/astral-sh/uv)
 
-Менеджер Python-пакетов и инструментов, используемый mise для установки Python-утилит командной строки.
+Менеджер Python-пакетов и инструментов, используемый mise для установки Python-утилит командной строки. Запись `python = "3.13"` в `.mise.toml` предоставляет управляемый интерпретатор, необходимый для воспроизведения зафиксированных графов зависимостей PyPI; одной системной установки Python для `mise install --locked` недостаточно.
 
 Для автономной установки в Windows:
 

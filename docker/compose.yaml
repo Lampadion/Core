@@ -1,41 +1,55 @@
+name: lampadion
+
 services:
-  linux-build:
-    profiles: ["build"]
-    build:
-      context: ..
-      dockerfile: docker/build/linux.Dockerfile
-      target: builder
-    volumes:
-      - ../dist/linux/bin:/out/bin
+ linux-build:
+  profiles: ['build']
+  build:
+   context: ..
+   dockerfile: docker/build/linux.Dockerfile
+   target: builder
+  image: lampadion/linux-builder:local
+  volumes:
+   - ../dist/linux/bin:/artifacts
+  command: ['sh', '-c', 'cp -a /out/bin/. /artifacts/']
 
-  linux-runtime:
-    profiles: ["runtime"]
-    build:
-      context: ..
-      dockerfile: docker/build/linux.Dockerfile
-      target: runtime
-    volumes:
-      - ../dist/linux/bin:/opt/lampadion/bin:ro
-    command: ["sleep", "infinity"]
+ linux-runtime:
+  profiles: ['runtime']
+  build:
+   context: ..
+   dockerfile: docker/build/linux.Dockerfile
+   target: runtime
+  image: lampadion/linux-runtime:local
+  command: ['lampadion']
 
-  linux-dev:
-    profiles: ["dev"]
-    build:
-      context: ..
-      dockerfile: docker/dev/linux.Dockerfile
-    user: "${UID:-1000}:${GID:-1000}"
-    working_dir: /workspace
-    volumes:
-      - ..:/workspace
-      - lampadion-cargo-registry:/home/vscode/.cargo/registry
-      - lampadion-cargo-git:/home/vscode/.cargo/git
-      - lampadion-cargo-target:/cargo-target
-    environment:
-      CARGO_HOME: /home/vscode/.cargo
-      CARGO_TARGET_DIR: /cargo-target
-      CARGO_TERM_COLOR: always
+ linux-dev:
+  profiles: ['dev']
+  build:
+   context: ..
+   dockerfile: docker/dev/linux.Dockerfile
+  image: lampadion/linux-dev:local
+  working_dir: /workspace
+  stdin_open: true
+  tty: true
+  volumes:
+   - ..:/workspace
+   - lampadion-cargo-registry:/home/vscode/.cargo/registry
+   - lampadion-cargo-git:/home/vscode/.cargo/git
+   - lampadion-cargo-target:/cargo-target
+   - lampadion-mise-data:/home/vscode/.local/share/mise
+   - lampadion-mise-cache:/home/vscode/.cache/mise
+  environment:
+   CARGO_HOME: /home/vscode/.cargo
+   CARGO_TARGET_DIR: /cargo-target
+   CARGO_TERM_COLOR: always
+   MISE_DATA_DIR: /home/vscode/.local/share/mise
+   MISE_CACHE_DIR: /home/vscode/.cache/mise
+   MISE_YES: '1'
+  entrypoint: ['/usr/local/bin/mise', 'exec', '--']
+  command: ['bash']
 
 volumes:
-  lampadion-cargo-registry:
-  lampadion-cargo-git:
-  lampadion-cargo-target:
+ lampadion-cargo-registry:
+ lampadion-cargo-git:
+ lampadion-cargo-target:
+ lampadion-mise-data:
+ lampadion-mise-cache:

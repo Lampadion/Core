@@ -374,6 +374,35 @@ Isolated build, testing, and development environments (including Dev Containers 
 
 Visual Studio Code extension: [Docker](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-docker)
 
+#### Linux development container
+
+With the VS Code **Dev Containers** extension installed, select **Reopen in Container**. The first build may take several minutes.
+
+To use Compose instead:
+
+```sh
+docker compose -f docker/compose.yaml --profile dev build linux-dev
+docker compose -f docker/compose.yaml --profile dev run --rm linux-dev
+```
+
+Source changes remain on the host; Cargo and mise caches persist in named volumes. After changing the mise configuration or lockfiles, run `mise install --locked` in the container or rebuild the image.
+
+#### Linux desktop build and runtime images
+
+Build the desktop executables into `dist/linux/bin/`:
+
+```sh
+docker compose -f docker/compose.yaml --profile build run --rm linux-build
+```
+
+Build the runtime image:
+
+```sh
+docker compose -f docker/compose.yaml --profile runtime build linux-runtime
+```
+
+GUI display and global input access require host-specific configuration and are not enabled by default.
+
 ---
 
 ## Font Processing
@@ -400,7 +429,7 @@ pipx install "git+https://github.com/VdustR/font-splitter.git@v0.2.2"
 
 ### [uv](https://github.com/astral-sh/uv)
 
-Python package and tool manager used by mise for Python-based command-line tools.
+Python package and tool manager used by mise for Python-based command-line tools. The `python = "3.13"` entry in `.mise.toml` provides the managed interpreter required to replay locked PyPI dependency graphs; a system Python installation alone is not sufficient for `mise install --locked`.
 
 For standalone installation on Windows:
 

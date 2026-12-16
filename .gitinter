@@ -1,0 +1,25 @@
+[source "reference"]
+  repository = "https://github.com/Archivum-Marmoreum/DSL-KeyPad"
+
+[artifact "reference"]
+  source = "src/Data"
+  target = ".legacy-reference/Data"
+
+[artifact "reference"]
+  source = "src/Lib"
+  target = ".legacy-reference/Lib"
+
+[artifact "reference"]
+  source = "src/Locale"
+  target = ".legacy-reference/Locale"
+
+[artifact "reference"]
+  source = "src/DSLKeyPad.ahk"
+  target = ".legacy-reference/DSLKeyPad.ahk"
+
+[source "graphics"]
+  repository = "https://github.com/NKARDAZ/Graphics"
+
+[artifact "graphics"]
+  source = "export/projects/lampadion"
+  target = "crates/presentation/lampadion-assets/assets/graphics"

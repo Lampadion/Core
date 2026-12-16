@@ -1,22 +1,42 @@
-# Rust
-target/
+# Build artifacts and caches
 **/target/
-
-# Build artifacts
 dist/
 build/
 out/
+.dx/
+node_modules/
+.rumdl_cache/
+**/__pycache__/
+**/.gradle/
+**/.kotlin/
 
-# Git
+# VCS and local editor state
 .git/
 .github/
-
-# Editors
 .vscode/
 .idea/
 
-# Runtime data
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+**/*.local
+**/*.local.toml
+**/*.local.lock
+local.properties
+**/.mise.local/
+**/.mise/*.local.toml
+
+# Runtime and generated data
 user/
+dev-styles/
+dev-locales/
+dev-data/
+dev-icons/
+**/proptest-regressions/
+**/fuzz/corpus/
+**/fuzz/artifacts/
+**/fuzz/coverage/
 
 # Platform artifacts
 **/*.apk
@@ -26,10 +46,18 @@ user/
 **/*.so
 **/*.dylib
 
-# Temporary files
+# Temporary files and logs
 *.log
 *.tmp
+*.bak
+*.swp
+*.swo
+*~
 .DS_Store
 Thumbs.db
+ehthumbs.db
+Desktop.ini
 
-.DSL-KeyPad.ref
+# Local reference material is not needed for container builds
+.DSL-KeyPad.ref/
+.legacy-reference/

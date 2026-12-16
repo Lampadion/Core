@@ -1,7 +1,11 @@
 [ Source: https://github.com/Archivum-Marmoreum/DSL-KeyPad/tree/main/src ]
-
+│
+# Contains the entire core source code and data of the DSL KeyPad application as a reference of legacy code.
+|
+# Synced via `git inter sync reference`.
+│
 [ Lampadion Workspace ]
-└── .DSL-KeyPad.ref
+└── .legacy-reference
     ├── Data
     │   ├── characters
     │   │   ├── data_set_10000_diacritics.json
@@ -168,7 +172,6 @@
     │   │   ├── function_gui_button_icon.ahk
     │   │   ├── JSON.ahk
     │   │   └── TooltipOptions.ahk
-    │   ├── Functions
     │   ├── powershell
     │   │   ├── download.ps1
     │   │   ├── pack_bundle.ps1
