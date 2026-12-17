@@ -11,6 +11,7 @@ exclude = [
   "CHANGELOG.md",
   "TERMS_OF_USE.md",
   "LICENSES/**",
+  ".github/instructions/**",
 ]
 
 [per-file-ignores]

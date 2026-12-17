@@ -3,19 +3,11 @@
 
 [artifact "reference"]
   source = "src/Data"
-  target = ".legacy-reference/Data"
-
-[artifact "reference"]
   source = "src/Lib"
-  target = ".legacy-reference/Lib"
-
-[artifact "reference"]
   source = "src/Locale"
-  target = ".legacy-reference/Locale"
-
-[artifact "reference"]
   source = "src/DSLKeyPad.ahk"
-  target = ".legacy-reference/DSLKeyPad.ahk"
+  target = ".legacy-reference/*"
+  mode = mixed
 
 [source "graphics"]
   repository = "https://github.com/NKARDAZ/Graphics"
@@ -23,3 +15,18 @@
 [artifact "graphics"]
   source = "export/projects/lampadion"
   target = "crates/presentation/lampadion-assets/assets/graphics"
+
+[source "ai"]
+  repository = "https://github.com/NKARDAZ/AI-Instructions"
+
+[artifact "ai"]
+  source = "instructions/documentation/*"
+  source = "instructions/rust/*"
+  source = "instructions/code-review.instructions.md"
+  source = "instructions/debugging-and-bugfix.instructions.md"
+  source = "instructions/global.instructions.md"
+  source = "instructions/licensing-and-compliance.instructions.md"
+  source = "instructions/logic-security.instructions.md"
+  source = "instructions/user.preferences.instructions.md"
+  target = ".github/instructions/*"
+  mode = mixed
