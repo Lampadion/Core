@@ -22,10 +22,6 @@ exclude = [
 "docs/repository/*.md" = [
   "MD033", # Inline HTML
   "MD041", # First line in file should be a top-level heading
-  "MD013", # Line length
-]
-"docs/**/*.md" = [
-  "MD013", # Line length
 ]
 
 [MD013]
