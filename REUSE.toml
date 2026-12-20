@@ -5,11 +5,11 @@ version = 1
 path = [
   ".cargo/**",
   ".vscode/**",
+  ".mise/**",
   "apps/**",
   "crates/**",
   "data/**",
   "docker/**",
-  "docs/**",
   "fuzz/**",
   "locale/**",
   "xtask/**",
@@ -21,7 +21,10 @@ path = [
   ".editorconfig",
   ".gitattributes",
   ".gitignore",
-  ".gitmodules",
+  ".gitinter",
+  ".gitinter.lock",
+  ".prettierignore",
+  ".prettierrc",
   ".rustfmt.toml",
   ".mise.toml",
   ".clippy.toml",
@@ -36,16 +39,31 @@ path = [
   "CHANGELOG.md",
   "CODE_OF_CONDUCT.md",
   "CONTRIBUTING.md",
+  "dist-workspace.toml",
+  "hawk.toml",
   "Makefile",
+  "mise.lock",
   "README.md",
   "SECURITY.md",
   "TERMS_OF_USE.md",
   "NOTICE",
   "rust-toolchain.toml",
+  "docs/*.ron",
   "workspace-snapshot.txt",
+  "workspace-snapshot.legacy-reference.txt",
 ]
 SPDX-FileCopyrightText = "© 2026 Yalla Nkardaz"
 SPDX-License-Identifier = "MPL-2.0"
+precedence = "aggregate"
+
+# Documentation
+[[annotations]]
+path = [
+  "docs/*.md",
+  "docs/**/*.md",
+]
+SPDX-FileCopyrightText = "© 2026 Yalla Nkardaz"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
 precedence = "aggregate"
 
 # Graphics assets.

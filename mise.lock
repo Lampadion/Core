@@ -195,7 +195,9 @@ specifiers = ["v0.2.2"]
 version = "6.3.0"
 backend = "pipx:reuse"
 specifiers = ["latest"]
-uv = { path = ".mise/locks/pipx-reuse/6.3.0", digest = "sha256:3dcf2b77e1d6c5602b0a7951df4b9f9d5fceceac0fe578911639f01a774319a2" }
+
+[tools."pipx:reuse".options]
+uvx_args = "--with charset-normalizer"
 
 [[tools.python]]
 version = "3.13.18"

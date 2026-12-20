@@ -35,7 +35,7 @@ zig = "latest"
 # Licensing, SBOM and dependency auditing
 # ─────────────────────────────────────────────────────────────────────────────
 
-"pipx:reuse" = "latest"
+"pipx:reuse" = { version = "latest", uvx_args = "--with charset-normalizer" }
 
 "cargo:cargo-about" = "latest"
 "cargo:cargo-cyclonedx" = "latest"
