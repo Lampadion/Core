@@ -1,3 +1,5 @@
+<!-- # @agent-ignore: DO NOT EDIT OR MODIFY THIS FILE UNDER ANY CIRCUMSTANCES -->
+
 # Lampadion Project Manifesto
 
 Lampadion is a cross-platform application designed to extend user keyboard

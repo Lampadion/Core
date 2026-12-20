@@ -21,10 +21,10 @@
   local = ".github/instructions/debugging-and-bugfix.instructions.md"
   commit = "921e6705385a56aeb819f8c31412eef8af984b4bfbec6ec1b22c1ecfb53dbf00"
 
-[artifact "ai: instructions/documentation -> .github/instructions"]
+[artifact "ai: instructions/documentation -> .github/instructions/documentation"]
   source = "ai"
   remote = "instructions/documentation"
-  local = ".github/instructions"
+  local = ".github/instructions/documentation"
   commit = "921e6705385a56aeb819f8c31412eef8af984b4bfbec6ec1b22c1ecfb53dbf00"
 
 [artifact "ai: instructions/global.instructions.md -> .github/instructions/global.instructions.md"]
@@ -45,10 +45,10 @@
   local = ".github/instructions/logic-security.instructions.md"
   commit = "921e6705385a56aeb819f8c31412eef8af984b4bfbec6ec1b22c1ecfb53dbf00"
 
-[artifact "ai: instructions/rust -> .github/instructions"]
+[artifact "ai: instructions/rust -> .github/instructions/rust"]
   source = "ai"
   remote = "instructions/rust"
-  local = ".github/instructions"
+  local = ".github/instructions/rust"
   commit = "921e6705385a56aeb819f8c31412eef8af984b4bfbec6ec1b22c1ecfb53dbf00"
 
 [artifact "ai: instructions/user.preferences.instructions.md -> .github/instructions/user.preferences.instructions.md"]

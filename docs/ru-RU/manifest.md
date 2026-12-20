@@ -1,3 +1,5 @@
+<!-- # @agent-ignore: DO NOT EDIT OR MODIFY THIS FILE UNDER ANY CIRCUMSTANCES -->
+
 # Манифест проекта «Лампадион»
 
 Лампадион — кроссплатформенное приложение для расширения возможностей

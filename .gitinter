@@ -20,8 +20,8 @@
   repository = "https://github.com/NKARDAZ/AI-Instructions"
 
 [artifact "ai"]
-  source = "instructions/documentation/*"
-  source = "instructions/rust/*"
+  source = "instructions/documentation"
+  source = "instructions/rust"
   source = "instructions/code-review.instructions.md"
   source = "instructions/debugging-and-bugfix.instructions.md"
   source = "instructions/global.instructions.md"
