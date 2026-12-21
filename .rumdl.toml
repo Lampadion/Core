@@ -13,14 +13,13 @@ exclude = [
   "LICENSES/**",
   ".github/instructions/**",
 ]
+disable = [ "MD033" ]
 
 [per-file-ignores]
 "README.md" = [
-  "MD033", # Inline HTML
   "MD041", # First line in file should be a top-level heading
 ]
 "docs/repository/*.md" = [
-  "MD033", # Inline HTML
   "MD041", # First line in file should be a top-level heading
 ]
 
