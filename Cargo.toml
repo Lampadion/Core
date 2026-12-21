@@ -186,6 +186,13 @@ keytap = "0.4.0" # Keyboard input handling and key event processing.
 
 
 # =============================================================================
+# IPC
+# =============================================================================
+
+interprocess = "2.4.11"
+# shared_memory = "0.12.4" maybe later?
+
+# =============================================================================
 # Operating System Integration
 # =============================================================================
 
@@ -203,7 +210,7 @@ ron = "0.12.3" # Human-readable configuration and structured data format.
 serde = { version = "1.0.229", features = [
   "derive",
 ] } # Serialization framework and data model derives.
-serde_json = "1.0.157" # JSON serialization and deserialization.
+# serde_json = "1.0.157" # JSON serialization and deserialization.
 
 
 # =============================================================================
