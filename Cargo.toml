@@ -167,6 +167,8 @@ lampadion-unihan = { path = "crates/services/lampadion-unihan" }
 
 # ICU: Unicode properties, segmentation, normalization, locale data and more.
 icu = { version = "2.4.0", features = [ "compiled_data", "serde", "sync" ] }
+# Matches characters and its names bidirectionally
+unicode_names2 = "4.0.0"
 
 # Localization
 fluent-bundle = "0.16.0"  # Fluent translation bundles and message formatting.
