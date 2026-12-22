@@ -1,4 +1,7 @@
 (
-	StaticID(0x0001, "germanic"),
-	StaticID(0x0002, "glagolitic"),
+	reserved: Range(0x0000, 0x0064),
+	entries: (
+		StaticID(0x0001, "germanic"),
+		StaticID(0x0002, "glagolitic"),
+	),
 )

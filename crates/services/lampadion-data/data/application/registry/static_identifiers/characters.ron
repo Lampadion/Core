@@ -7,10 +7,14 @@
 // первое свободное число.
 
 (
+	reserved: Range(0x0000, 0x4E20),
+	entries: (
+		// Latin Script
 		StaticID(0x0001, "latin:c_let_a"),
 		StaticID(0x0002, "latin:s_let_a"),
 		StaticID(0x0003, "latin:c_let_a_acute"),
 		StaticID(0x0004, "latin:s_let_a_acute"),
 		StaticID(0x0005, "latin:c_let_a_breve"),
 		StaticID(0x0006, "latin:s_let_a_breve"),
+	),
 )
