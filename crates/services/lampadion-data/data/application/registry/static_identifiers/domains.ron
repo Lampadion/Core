@@ -1,0 +1,4 @@
+(
+	StaticID(0x0001, "germanic"),
+	StaticID(0x0002, "glagolitic"),
+)
