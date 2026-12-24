@@ -97,9 +97,9 @@ backend = "cargo:cargo-zigbuild"
 specifiers = ["latest"]
 
 [[tools."cargo:dioxus-cli"]]
-version = "0.7.12"
+version = "0.8.0-alpha.4"
 backend = "cargo:dioxus-cli"
-specifiers = ["0.7"]
+specifiers = ["0.8.0-alpha.4"]
 
 [[tools."cargo:eza"]]
 version = "0.23.5"
