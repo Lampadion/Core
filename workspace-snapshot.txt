@@ -302,6 +302,10 @@
 │   │   │   ├── Cargo.toml
 │   │   │   └── src/
 │   │   │       └── lib.rs
+│   │   ├── lampadion-expand/
+│   │   │   ├── Cargo.toml
+│   │   │   └── src/
+│   │   │       └── lib.rs
 │   │   ├── lampadion-forms/
 │   │   │   ├── Cargo.toml
 │   │   │   └── src/
@@ -655,10 +659,6 @@
 │       │   │   └── lib.rs
 │       │   └── tests/
 │       │       └── generic.rs
-│       ├── lampadion-expand/
-│       │   ├── Cargo.toml
-│       │   └── src/
-│       │       └── lib.rs
 │       ├── lampadion-hotswap/
 │       │   ├── Cargo.toml
 │       │   └── src/
@@ -700,6 +700,10 @@
 │       │   ├── Cargo.toml
 │       │   └── src/
 │       │       └── lib.rs
+│       ├── lampadion-unfold/
+│       │   ├── Cargo.toml
+│       │   └── src/
+│       │       └── lib.rs
 │       └── lampadion-unihan/
 │           ├── Cargo.toml
 │           └── src/
@@ -712,6 +716,7 @@
 │   └── dev/
 │       └── linux.Dockerfile
 ├── docs/
+│   ├── README.md
 │   ├── annotations_concept.ron
 │   ├── binding_entry_concept.ron
 │   ├── binding_set_concept.ron
@@ -746,6 +751,7 @@
 │   ├── repository/
 │   │   └── README.ru-RU.md
 │   ├── ru-RU/
+│   │   ├── README.md
 │   │   ├── concepts/
 │   │   │   ├── character-entry-identifier-in-localization.md
 │   │   │   ├── character-entry.md

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MPL-2.0
 
 # ╔══════════════════════════════════════════════════════════════════════════╗
-# ║ lampadion-expand                                                         ║
+# ║ lampadion-unfold                                                         ║
 # ╟──────────────────────────────────────────────────────────────────────────╢
 # ║ RU: Раскрытие GroupEntry (members), матриц (MatrixEntry) и производных   ║
 # ║     записей (PhantomEntry) с учётом переопределений.                     ║
@@ -11,7 +11,7 @@
 # ╚══════════════════════════════════════════════════════════════════════════╝
 
 [package]
-name = "lampadion-expand"
+name = "lampadion-unfold"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

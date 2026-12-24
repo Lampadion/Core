@@ -137,7 +137,7 @@ lampadion-db = { path = "crates/services/lampadion-db" }
 lampadion-domains = { path = "crates/input/lampadion-domains" }
 lampadion-encoding = { path = "crates/core/lampadion-encoding" }
 lampadion-env = { path = "crates/integration/lampadion-env" }
-lampadion-expand = { path = "crates/services/lampadion-expand" }
+lampadion-expand = { path = "crates/input/lampadion-expand" }
 lampadion-extensions = { path = "crates/extensions/lampadion-extensions" }
 lampadion-ffi = { path = "crates/integration/lampadion-ffi" }
 lampadion-forms = { path = "crates/input/lampadion-forms" }
@@ -159,6 +159,7 @@ lampadion-scripting = { path = "crates/extensions/lampadion-scripting" }
 lampadion-search = { path = "crates/services/lampadion-search" }
 lampadion-styles = { path = "crates/presentation/lampadion-styles" }
 lampadion-ui = { path = "crates/presentation/lampadion-ui" }
+lampadion-unfold = { path = "crates/services/lampadion-unfold" }
 lampadion-unicode = { path = "crates/core/lampadion-unicode" }
 lampadion-unihan = { path = "crates/services/lampadion-unihan" }
 
