@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MPL-2.0
 
 # ╔══════════════════════════════════════════════════════════════════════════╗
-# ║ lampadion-hot-reload                                                     ║
+# ║ lampadion-hotswap                                                        ║
 # ╟──────────────────────────────────────────────────────────────────────────╢
 # ║ RU: Горячая перезагрузка конфигураций, наборов данных, локализаций и     ║
 # ║     скриптов расширений при изменении файлов.                            ║
@@ -11,7 +11,7 @@
 # ╚══════════════════════════════════════════════════════════════════════════╝
 
 [package]
-name = "lampadion-hot-reload"
+name = "lampadion-hotswap"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

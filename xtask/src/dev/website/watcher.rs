@@ -4,7 +4,7 @@
 use std::thread;
 use std::time::Duration;
 
-use lampadion_hot_reload::{DirWatcher, FileFilter};
+use lampadion_hotswap::{DirWatcher, FileFilter};
 
 use super::paths::DevPaths;
 use super::{locales, resources, scss};

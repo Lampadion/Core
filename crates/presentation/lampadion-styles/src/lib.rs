@@ -9,7 +9,7 @@ mod dev_runtime {
 	use std::path::Path;
 	use std::sync::OnceLock;
 
-	use lampadion_hot_reload::{DirWatcher, FileFilter, HotCell};
+	use lampadion_hotswap::{DirWatcher, FileFilter, HotCell};
 
 	static STYLES_WATCHER: OnceLock<DirWatcher> = OnceLock::new();
 
@@ -64,7 +64,7 @@ mod dev_runtime {
 
 #[cfg(all(debug_assertions, target_arch = "wasm32"))]
 mod web_dev_runtime {
-	use lampadion_hot_reload::WebAssetStore;
+	use lampadion_hotswap::WebAssetStore;
 
 	static STYLES: WebAssetStore = WebAssetStore::new("http://127.0.0.1:41730/dev-styles");
 

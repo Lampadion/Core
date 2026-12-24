@@ -12,7 +12,7 @@ repository.workspace = true
 
 [dependencies]
 grass.workspace = true
-lampadion-hot-reload.workspace = true
+lampadion-hotswap.workspace = true
 
 [lints]
 workspace = true

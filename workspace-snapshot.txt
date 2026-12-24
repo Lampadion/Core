@@ -1,4 +1,4 @@
-2026/12/15
+2026/12/24
 ├── .browserslistrc
 ├── .cargo/
 │   ├── audit.toml
@@ -17,6 +17,18 @@
 │       ├── feature.domain.yaml
 │       └── feature.ime.yaml
 ├── .gitignore
+├── .gitinter
+├── .gitinter.lock
+├── .mise/
+│   └── locks/
+│       ├── npm-prettier/
+│       │   └── 3.10.3/
+│       │       ├── aube-lock.yaml
+│       │       └── package.json
+│       └── pipx-fonttools/
+│           └── 4.69.1/
+│               ├── pyproject.toml
+│               └── uv.lock
 ├── .mise.toml
 ├── .prettierignore
 ├── .prettierrc
@@ -28,10 +40,12 @@
 │   ├── extensions.json
 │   └── settings.json
 ├── CHANGELOG.md
+├── Cargo.lock
 ├── Cargo.toml
 ├── LICENSE
 ├── LICENSES/
 │   ├── CC-BY-NC-SA-4.0.txt
+│   ├── CC-BY-SA-4.0.txt
 │   ├── LicenseRef-PublicDomain.txt
 │   ├── MIT.txt
 │   ├── MPL-2.0.txt
@@ -255,15 +269,6 @@
 │   │   │           ├── entry.rs
 │   │   │           ├── mod.rs
 │   │   │           └── registry.rs
-│   │   ├── lampadion-hot-reload/
-│   │   │   ├── Cargo.toml
-│   │   │   └── src/
-│   │   │       ├── cell.rs
-│   │   │       ├── filter.rs
-│   │   │       ├── lib.rs
-│   │   │       ├── revision.rs
-│   │   │       ├── watcher.rs
-│   │   │       └── web.rs
 │   │   ├── lampadion-package/
 │   │   │   ├── Cargo.toml
 │   │   │   └── src/
@@ -361,39 +366,6 @@
 │   ├── presentation/
 │   │   ├── lampadion-assets/
 │   │   │   ├── Cargo.toml
-│   │   │   ├── assets/
-│   │   │   │   └── graphics/
-│   │   │   │       └── icons/
-│   │   │   │           ├── application/
-│   │   │   │           │   ├── cli.svg
-│   │   │   │           │   ├── host.svg
-│   │   │   │           │   └── logo.svg
-│   │   │   │           ├── domain/
-│   │   │   │           │   ├── ancient-north-arabian.svg
-│   │   │   │           │   ├── ancient-south-arabian.svg
-│   │   │   │           │   ├── carian.svg
-│   │   │   │           │   ├── germanic-runes.svg
-│   │   │   │           │   ├── glagolitic.svg
-│   │   │   │           │   ├── gothic.svg
-│   │   │   │           │   ├── lycian.svg
-│   │   │   │           │   ├── lydian.svg
-│   │   │   │           │   ├── old-hungarian.svg
-│   │   │   │           │   ├── old-italic.svg
-│   │   │   │           │   ├── old-permic.svg
-│   │   │   │           │   ├── old-persian.svg
-│   │   │   │           │   ├── old-turkic.svg
-│   │   │   │           │   ├── phoenician.svg
-│   │   │   │           │   ├── tifinagh.svg
-│   │   │   │           │   └── ugaritic.svg
-│   │   │   │           └── ui/
-│   │   │   │               ├── control/
-│   │   │   │               │   ├── close.svg
-│   │   │   │               │   ├── maximize.svg
-│   │   │   │               │   └── minimize.svg
-│   │   │   │               └── tab/
-│   │   │   │                   ├── compose.svg
-│   │   │   │                   ├── hotkey.svg
-│   │   │   │                   └── script.svg
 │   │   │   ├── build.rs
 │   │   │   └── src/
 │   │   │       └── lib.rs
@@ -623,6 +595,10 @@
 │       │   │   │   │   ├── phak_fa_su.ron
 │       │   │   │   │   ├── tieng_viet.ron
 │       │   │   │   │   └── toloi_jorai.ron
+│       │   │   │   ├── registry/
+│       │   │   │   │   └── static_identifiers/
+│       │   │   │   │       ├── characters.ron
+│       │   │   │   │       └── domains.ron
 │       │   │   │   ├── simulated_layout/
 │       │   │   │   │   ├── default.ron
 │       │   │   │   │   └── latin/
@@ -679,6 +655,15 @@
 │       │   ├── Cargo.toml
 │       │   └── src/
 │       │       └── lib.rs
+│       ├── lampadion-hotswap/
+│       │   ├── Cargo.toml
+│       │   └── src/
+│       │       ├── cell.rs
+│       │       ├── filter.rs
+│       │       ├── lib.rs
+│       │       ├── revision.rs
+│       │       ├── watcher.rs
+│       │       └── web.rs
 │       ├── lampadion-icu/
 │       │   ├── Cargo.toml
 │       │   └── src/
@@ -715,9 +700,6 @@
 │           ├── Cargo.toml
 │           └── src/
 │               └── lib.rs
-├── design/
-│   ├── app-icons.af
-│   └── ui-icons.af
 ├── dist-workspace.toml
 ├── docker/
 │   ├── build/
@@ -746,6 +728,7 @@
 │   │   ├── crates.md
 │   │   ├── distribution/
 │   │   │   └── distribution-compliance.md
+│   │   ├── manifest.md
 │   │   ├── stack.md
 │   │   ├── terms.md
 │   │   └── tools.md
@@ -774,6 +757,7 @@
 │   │   ├── distribution/
 │   │   │   ├── distribution-compliance.md
 │   │   │   └── release-files-sketch.md
+│   │   ├── manifest.md
 │   │   ├── stack.md
 │   │   ├── terms.md
 │   │   └── tools.md
@@ -784,8 +768,9 @@
 │   └── fuzz_targets/
 │       └── fuzz_target_1.rs
 ├── hawk.toml
+├── mise.lock
 ├── rust-toolchain.toml
-├── workspace-snapshot.DSL-KeyPad.ref.txt
+├── workspace-snapshot.legacy-reference.txt
 ├── workspace-snapshot.txt
 └── xtask/
     ├── Cargo.toml

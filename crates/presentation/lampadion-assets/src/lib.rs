@@ -20,7 +20,7 @@ mod dev_runtime {
 	use std::path::Path;
 	use std::sync::{OnceLock, RwLock};
 
-	use lampadion_hot_reload::{DirWatcher, FileFilter};
+	use lampadion_hotswap::{DirWatcher, FileFilter};
 
 	static WATCHER: OnceLock<DirWatcher> = OnceLock::new();
 	static CACHE: OnceLock<RwLock<(u64, HashMap<&'static str, &'static str>)>> = OnceLock::new();
@@ -73,7 +73,7 @@ pub use dev_runtime::current_revision;
 
 #[cfg(all(debug_assertions, target_arch = "wasm32"))]
 mod web_dev_runtime {
-	use lampadion_hot_reload::WebAssetStore;
+	use lampadion_hotswap::WebAssetStore;
 
 	static SVGS: WebAssetStore = WebAssetStore::new("http://127.0.0.1:41730/dev-icons");
 

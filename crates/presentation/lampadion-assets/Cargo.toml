@@ -25,7 +25,7 @@ publish.workspace = true
 
 [dependencies]
 dioxus.workspace = true
-lampadion-hot-reload.workspace = true
+lampadion-hotswap.workspace = true
 lampadion-model.workspace = true
 
 [build-dependencies]

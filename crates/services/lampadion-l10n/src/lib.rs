@@ -26,7 +26,7 @@ mod dev_runtime {
 	use std::path::{Path, PathBuf};
 	use std::sync::{Arc, OnceLock};
 
-	use lampadion_hot_reload::{DirWatcher, FileFilter, HotCell};
+	use lampadion_hotswap::{DirWatcher, FileFilter, HotCell};
 
 	use super::EmbeddedLocale;
 
@@ -110,7 +110,7 @@ mod web_dev_runtime {
 	use std::collections::BTreeMap;
 	use std::sync::{OnceLock, RwLock};
 
-	use lampadion_hot_reload::Revision;
+	use lampadion_hotswap::Revision;
 
 	use super::{EmbeddedLocale, embedded};
 

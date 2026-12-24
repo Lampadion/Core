@@ -2,7 +2,7 @@
 
 ## Приложения `apps`
 
-Директория, содержащая все исполняемые варианты «Лампадиона».
+Исполняемые формы «Лампадиона».
 
 ### Настольное приложение `desktop`
 
@@ -10,7 +10,7 @@
 ![Static Badge](https://img.shields.io/badge/Linux-F4BC00)
 ![Static Badge](https://img.shields.io/badge/macOS-666)
 
-Основная версия приложения, разделённая на взаимосвязанные подприложения.
+Основная форма приложения, разделённая на взаимосвязанные подприложения.
 
 - **host**-подприложение отвечает за всю основную логику приложения: данные,
   ввод, поиск, обработка и прочее.
@@ -28,8 +28,8 @@
 - **launcher** — супервизор над процессами **host** и **gui**, запускает их и
   следит за их состоянием.
 - **cli** — вспомогательное подприложение командной строки, которое может:
-  - Создавать новые модификации.
-  - Компилировать созданные модификации и упаковывать в `lec`.
+  - Создавать новые дополнения.
+  - Компилировать созданные дополнения и упаковывать в `lec`.
 
 ### Мобильные приложения `mobile`
 
@@ -38,7 +38,7 @@
 ![Static Badge](https://img.shields.io/badge/Kotlin-7F52FF)
 ![Static Badge](https://img.shields.io/badge/Swift-F05138)
 
-Директория, содержащая реализации «Лампадиона» для разных мобильных платформ.
+Реализация «Лампадиона» под основные мобильные платформы.
 
 - **android** — UI-слой и интеграция с системой Android на Kotlin поверх общей
   Rust-библиотеки (`.so`).
@@ -54,6 +54,121 @@
 - **Библиофилакий** (`bibliophylakion`) — веб-версия приложения «Лампадион»,
   содержащая только визуализацию данных (курируемая библиотека, карта символов
   Unicode, привязки, последовательности композиции и прочее).
+
+## Библиотеки `crates`
+
+### Ядро `core`
+
+#### Конфигурация `config`
+
+#### Ядро `core`
+
+#### Кодировка `encoding`
+
+#### Модель `model`
+
+#### Unicode `unicode`
+
+### Дополнения `extensions`
+
+#### Дополнения `extensions`
+
+#### Пакет `package`
+
+#### Сценарии `scripting`
+
+### Ввод `input`
+
+#### Привязки `binding`
+
+#### Композиция `compose`
+
+#### Домены `domains`
+
+#### IME `ime`
+
+#### Клавиатура `keyboard`
+
+#### Раскладки `layout`
+
+#### Режимы `modes`
+
+#### Конвейер `pipeline`
+
+#### Платформы `platform`
+
+### Интеграция `integration`
+
+#### Окружение `env`
+
+#### Интерфейс внешних функций `ffi`
+
+#### Межпроцессорное взаимодействие `ipc`
+
+### Представление `presentation`
+
+Библиотеки, отвечающие за формирование и организацию пользовательского
+представления приложения.
+
+#### Ресурсы `assets`
+
+![Static Badge](https://img.shields.io/badge/dioxus-grey)
+![Static Badge](https://img.shields.io/badge/core/model-fff800)
+![Static Badge](https://img.shields.io/badge/services/hotswap-fff800)
+
+Содержит графические, шрифтовые и иные ресурсы, а так же связанную с ними
+логику.
+
+#### Стили `styles`
+
+![Static Badge](https://img.shields.io/badge/grass-grey)
+![Static Badge](https://img.shields.io/badge/services/hotswap-fff800)
+
+Содержит таблицы стилей SCSS и связанную с ними логику.
+
+#### Пользовательский интерфейс `ui`
+
+![Static Badge](https://img.shields.io/badge/dioxus-grey)
+![Static Badge](https://img.shields.io/badge/gloo-net-white)
+![Static Badge](https://img.shields.io/badge/gloo-timers-white)
+![Static Badge](https://img.shields.io/badge/tokio-grey)
+![Static Badge](https://img.shields.io/badge/core/model-fff800)
+![Static Badge](https://img.shields.io/badge/presentation/assets-fff800)
+![Static Badge](https://img.shields.io/badge/presentation/styles-fff800)
+![Static Badge](https://img.shields.io/badge/services/l10n-fff800)
+
+Содержит полную реализацию переиспользуемых компонентов графического
+пользовательского интерфейса.
+
+### Сервисы `services`
+
+#### Компилятор `compiler`
+
+![Static Badge](https://img.shields.io/badge/rkyv-grey)
+
+#### Данные `data`
+
+![Static Badge](https://img.shields.io/badge/ron-grey)
+
+#### База данных `db`
+
+#### Расширение текста `expand`
+
+#### Горячая замена `hotswap`
+
+#### ICU `icu`
+
+![Static Badge](https://img.shields.io/badge/icu-grey)
+
+#### Локализация `l10n`
+
+#### Запросы `query`
+
+#### Схемы `schema`
+
+#### Поиск `search`
+
+#### UniHan `unihan`
 
 ---
 
@@ -345,7 +460,7 @@ CJK-символов для полной карты Unicode и поиска.
 Компиляция и выполнение скриптов/модов на Rune (`.rn` / `.unit`) и
 предоставление им хост-API.
 
-#### `lampadion-hot-reload`
+#### `lampadion-hotswap`
 
 Отслеживание изменений и горячая перезагрузка конфигураций, наборов данных,
 локализаций и скриптов расширений.
@@ -410,7 +525,7 @@ crates/
         lampadion-unicode
     extensions/
         lampadion-extensions
-        lampadion-hot-reload
+        lampadion-hotswap
         lampadion-package
         lampadion-scripting
     input/
