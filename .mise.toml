@@ -26,7 +26,7 @@ zig = "latest"
 # Dioxus and WebAssembly
 # ─────────────────────────────────────────────────────────────────────────────
 
-"cargo:dioxus-cli" = "0.7"
+"cargo:dioxus-cli" = "0.8.0-alpha.4"
 "cargo:twiggy" = "latest"
 "cargo:wasm-tools" = "latest"
 "aqua:WebAssembly/binaryen" = "latest"
