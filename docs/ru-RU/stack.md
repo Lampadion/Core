@@ -12,9 +12,65 @@
 # Технологический стек «Лампадиона»
 
 > Ревизия: пересмотренная, версия №2.\
-> Дата: 21.12.26
+> Дата: 24.12.26
 
-Документ описывает стек выбранных технологий и решений для проекта.
+Выбранные технологии, библиотеки и инструменты «Лампадиона», разделённые по
+слоям: общее ядро на Rust, платформенные адаптеры и вспомогательная
+инфраструктура сборки.
+
+```mermaid
+flowchart TB
+    subgraph CORE["Ядро и дополнения"]
+        direction LR
+        RUST["Rust"]:::core
+        RUNE["Rune"]:::core
+        CARGO["Cargo · xtask"]:::core
+    end
+
+    subgraph DATA["Данные и Unicode"]
+        direction LR
+        RON["ron"]:::data
+        SERDE["serde"]:::data
+        RKYV["rkyv"]:::data
+        FLUENT["Project Fluent<br/>dioxus-i18n"]:::data
+        ICU["ICU"]:::data
+        UNAMES["unicode_names2"]:::data
+    end
+
+    subgraph SYS["Системный слой и IPC"]
+        direction LR
+        TOKIO["tokio"]:::core
+        RAYON["rayon"]:::core
+        DASHMAP["dashmap"]:::core
+        NOTIFY["notify"]:::core
+        DIRS["directories"]:::core
+        KEYTAP["keytap"]:::platform
+        IMEKIT["imekit"]:::platform
+        ARBOARD["arboard"]:::platform
+        INTERPROC["interprocess"]:::platform
+    end
+
+    subgraph UI["Интерфейсы и платформы"]
+        direction LR
+        DIOXUS["Dioxus"]:::io
+        BLITZ["Blitz"]:::io
+        GRASS["grass (SCSS)"]:::io
+        GLOO["gloo (WASM)"]:::io
+        UNIFFI["UniFFI"]:::platform
+        KOTLIN["Kotlin · Compose"]:::platform
+        SWIFT["Swift · UIKit"]:::platform
+    end
+
+    CORE --- DATA
+    CORE --- SYS
+    SYS --- UI
+    DATA --- UI
+
+    classDef platform fill:#dbeafe,stroke:#3b82f6,color:#1e3a8a
+    classDef core fill:#fef3c7,stroke:#e2b041,color:#78350f
+    classDef data fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef io fill:#f3f4f6,stroke:#6b7280,color:#111827
+```
 
 ## Базовый стек
 

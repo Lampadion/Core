@@ -4,7 +4,7 @@
 -->
 
 <p align="center">
-  <img src="../../crates/presentation/lampadion-assets/assets/graphics/icons/application/logo.svg" width="96"/>
+  <img src="https://raw.githubusercontent.com/NKARDAZ/Graphics/refs/heads/shared/export/projects/lampadion/icons/application/logo.svg" width="96"/>
 </p>
 
 $$ \begin{array}{c} \Large \color{#e2b041}\mathbf{Lampadion} \\

@@ -3,10 +3,11 @@
   SPDX-License-Identifier: MPL-2.0
 -->
 
+[ [Documentation](./docs/README.md) ]
 [ [ru-RU](docs/repository/README.ru-RU.md) ]
 
 <p align="center">
-  <img src="crates/presentation/lampadion-assets/assets/graphics/icons/application/logo.svg" width="96"/>
+  <img src="https://raw.githubusercontent.com/NKARDAZ/Graphics/refs/heads/shared/export/projects/lampadion/icons/application/logo.svg" width="96"/>
 </p>
 
 $$ \begin{array}{c} \Large \color{#e2b041}\mathbf{Lampadion} \\
