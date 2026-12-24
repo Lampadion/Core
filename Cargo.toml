@@ -140,6 +140,7 @@ lampadion-env = { path = "crates/integration/lampadion-env" }
 lampadion-expand = { path = "crates/services/lampadion-expand" }
 lampadion-extensions = { path = "crates/extensions/lampadion-extensions" }
 lampadion-ffi = { path = "crates/integration/lampadion-ffi" }
+lampadion-forms = { path = "crates/input/lampadion-forms" }
 lampadion-hotswap = { path = "crates/services/lampadion-hotswap" }
 lampadion-icu = { path = "crates/services/lampadion-icu" }
 lampadion-ime = { path = "crates/input/lampadion-ime" }

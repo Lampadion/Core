@@ -5137,6 +5137,10 @@ name = "lampadion-ffi"
 version = "0.1.0"
 
 [[package]]
+name = "lampadion-forms"
+version = "0.1.0"
+
+[[package]]
 name = "lampadion-gui"
 version = "0.1.0"
 dependencies = [
