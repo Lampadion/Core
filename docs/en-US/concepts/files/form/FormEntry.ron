@@ -1,0 +1,11 @@
+FormEntry(
+	id: "math_bold",
+
+	logo?: Builtin("form.math-bold"),
+
+	preview?: "𝐌𝐚𝐭𝐡 𝐁𝐨𝐥𝐝",
+
+	target_layout_category?: "latin",
+
+	label_key?: "math_bold",
+)

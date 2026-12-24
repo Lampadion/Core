@@ -7,7 +7,7 @@
 // Concept of a character entry in a character set. This concept is used to define
 // the structure and properties of individual characters within a character set,
 // including their representations, input bindings, and relationships to other
-// characters. PhantomEntry is defined separately in phantom_entry_concept.ron.
+// characters.
 //
 // =============================================================================
 // General conventions

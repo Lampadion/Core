@@ -1,0 +1,18 @@
+ImeEntry(
+	id: "hanyu_pinyin",
+
+	logo?: Builtin("ime.hanyu-pinyin"),
+
+	preview?: "...",
+
+	target_layout_category?: "latin",
+
+	label_key?: "",
+
+	vocs: [
+		Voc(
+			id: "mandarin"
+			...
+		),
+	],
+)
