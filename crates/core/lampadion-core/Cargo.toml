@@ -25,7 +25,9 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+rustc-hash.workspace = true
 serde.workspace = true
+smallvec.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]

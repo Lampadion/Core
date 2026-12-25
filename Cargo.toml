@@ -263,9 +263,15 @@ rayon = "1.12.0"  # Data parallelism for Unicode processing, indexing and search
 # Memory Optimization and Data Structures
 # =============================================================================
 
-memchr = "^2.8.4"   # Fast byte and substring searching.
-smallvec = "1.16.6" # Small-vector optimization for collections with few elements.
+memchr = "^2.8.4" # Fast byte and substring searching.
+smallvec = "2"    # Small-vector optimization for collections with few elements.
 
+
+# =============================================================================
+# Hashing
+# =============================================================================
+
+rustc-hash = "2"
 
 # =============================================================================
 # Error Handling
