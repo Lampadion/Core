@@ -10,7 +10,7 @@
   <img src="https://raw.githubusercontent.com/NKARDAZ/Graphics/refs/heads/shared/export/projects/lampadion/icons/application/logo.svg" width="96"/>
 </p>
 
-$$ \begin{array}{c} \Large \color{#e2b041}\mathbf{Lampadion} \\
+$$ \begin{array}{c} \Large \color{#e2b041}\mathbf{Lampadion’s \ Core} \\
 \text{ } \\
 \normalsize \mathbf{Extended \ Unicode \ input \ for \ many \ languages \ and
 \ purposes} \\
@@ -40,9 +40,10 @@ $$
 
 ---
 
-> **⚠️ Work in progress.** Lampadion is being built from scratch and is not yet
-> ready for daily use. This README describes the project's goals and intended
-> architecture; details will change as the design settles.
+> [!WARNING]
+> The Lampadion project is currently in the early stages of development.\
+> This is the successor to the
+> [DSL KeyPad](https://github.com/Archivum-Marmoreum/DSL-KeyPad) project.
 
 ## What is Lampadion?
 
