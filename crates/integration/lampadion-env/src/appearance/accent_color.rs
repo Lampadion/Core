@@ -3,8 +3,6 @@
 
 use native_theme::{Color, Error, Theme};
 
-use super::format_color_hex;
-
 /// Reads the live OS theme and returns its resolved accent fill color.
 ///
 /// # Errors
@@ -23,6 +21,9 @@ pub fn system_accent_color_or_default() -> Color {
 		.accent
 		.fill
 }
+
+#[cfg(test)]
+use super::format_color_hex;
 
 #[cfg(test)]
 mod tests {

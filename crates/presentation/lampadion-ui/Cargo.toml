@@ -27,6 +27,7 @@ dioxus-html-macro.workspace = true
 gloo-net = { workspace = true, optional = true }
 gloo-timers = { workspace = true, features = [ "futures" ], optional = true }
 lampadion-assets.workspace = true
+lampadion-env.workspace = true
 lampadion-l10n.workspace = true
 lampadion-model.workspace = true
 lampadion-styles.workspace = true
@@ -44,10 +45,12 @@ web = [
   "dep:gloo-net",
   "dep:gloo-timers",
   "lampadion-styles/web",
+  "lampadion-env/web",
 ]
 
 desktop = [
   "lampadion-styles/desktop",
+  "lampadion-env/desktop",
 ]
 
 propylaion = [

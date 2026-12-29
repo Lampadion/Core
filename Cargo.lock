@@ -5160,6 +5160,7 @@ version = "0.1.0"
 dependencies = [
  "fontdb 0.24.0",
  "native-theme",
+ "web-sys",
 ]
 
 [[package]]
@@ -5323,6 +5324,7 @@ dependencies = [
  "gloo-net 0.8.0",
  "gloo-timers 0.4.1",
  "lampadion-assets",
+ "lampadion-env",
  "lampadion-l10n",
  "lampadion-model",
  "lampadion-styles",

@@ -205,6 +205,17 @@ native-theme = "0.8.2" # System theme, accent colors, icons, and appearance chan
 uniffi = "0.33.0"      # Rust bindings for Kotlin/Gradle Android integration.
 
 # =============================================================================
+# Web / WASM
+# =============================================================================
+
+web-sys = "0.3"
+
+gloo-net = "0.8.0" # Networking APIs for browser/WASM environments.
+gloo-timers = { version = "0.4.1", features = [
+  "futures",
+] } # Browser/WASM timers and asynchronous delays.
+
+# =============================================================================
 # Data Serialization and Storage
 # =============================================================================
 
@@ -222,7 +233,6 @@ serde = { version = "1.0.229", features = [
 
 rune = "0.14.2" # Embedded scripting language for extensions and UI mods.
 
-
 # =============================================================================
 # GUI and Presentation
 # =============================================================================
@@ -235,15 +245,10 @@ svg-to-icons = "0.3.0"          # SVG icon processing and conversion.
 
 
 # =============================================================================
-# Asynchronous Runtime and Networking
+# Asynchronous Runtime
 # =============================================================================
 
-gloo-net = "0.8.0" # Networking APIs for browser/WASM environments.
-gloo-timers = { version = "0.4.1", features = [
-  "futures",
-] } # Browser/WASM timers and asynchronous delays.
 tokio = "1.54.1" # Asynchronous runtime, tasks, synchronization and I/O.
-
 
 # =============================================================================
 # File Watching and Hot Reloading
