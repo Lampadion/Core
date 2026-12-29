@@ -200,9 +200,9 @@ interprocess = "2.4.11"
 
 arboard = "3.7.0"      # Cross-platform clipboard access.
 directories = "6.0.0"  # Platform-specific application directories and paths.
+fontdb = "0.24.0"
 native-theme = "0.8.2" # System theme, accent colors, icons, and appearance change detection.
 uniffi = "0.33.0"      # Rust bindings for Kotlin/Gradle Android integration.
-
 
 # =============================================================================
 # Data Serialization and Storage

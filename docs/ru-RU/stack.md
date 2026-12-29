@@ -44,6 +44,7 @@ flowchart TB
         NOTIFY["notify"]:::core
         DIRS["directories"]:::core
         NTHEME["native-theme"]:::platform
+        FDB["fontdb"]:::platform
         KEYTAP["keytap"]:::platform
         IMEKIT["imekit"]:::platform
         ARBOARD["arboard"]:::platform
@@ -85,7 +86,7 @@ flowchart TB
 - **Ввод и связанные механизмы:** `keytap` `imekit` `arboard`
 - **Асинхронность:** `tokio`
 - **Параллелизм и конкурентный доступ:** `rayon` `dashmap`
-- **Интеграция с системным окружением:** `directories` `native-theme`
+- **Интеграция с системным окружением:** `directories` `native-theme` `fontdb`
 - **Слежение за файлами:** `notify`
 - **Генерация межъязыковых привязок:** `uniffi`
 - **Межпроцессное взаимодействие:** `interprocess` `rkyv`
@@ -393,6 +394,7 @@ Unix Domain Sockets и Windows Named Pipes. Через установленно�
 
 ![Static Badge](https://img.shields.io/badge/directories-grey)
 ![Static Badge](https://img.shields.io/badge/native--theme-grey)
+![Static Badge](https://img.shields.io/badge/fontdb-grey)
 
 Для определения системных каталогов приложения используется **directories**.
 Библиотека предоставляет платформозависимые пути к каталогам конфигурации,
@@ -411,6 +413,11 @@ Unix Domain Sockets и Windows Named Pipes. Через установленно�
 изменения в реальном времени и передаёт в слой представления без
 обязательного навязывания конкретным темам оформления; для веб- и мобильных
 реализаций используются собственные механизмы окружения.
+
+Для вспомогательной проверки наличия шрифтов в системе используется `fontdb`.
+В настольном контуре он позволяет отмечать для пользователя символы и
+семейства, которые доступны внутри приложения, но отсутствуют в системе и
+могут отображаться как `.notdef` (квадратик) за его пределами.
 
 ### Настольная среда
 
