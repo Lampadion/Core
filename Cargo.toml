@@ -198,9 +198,10 @@ interprocess = "2.4.11"
 # Operating System Integration
 # =============================================================================
 
-arboard = "3.7.0"     # Cross-platform clipboard access.
-directories = "6.0.0" # Platform-specific application directories and paths.
-uniffi = "0.33.0"     # Rust bindings for Kotlin/Gradle Android integration.
+arboard = "3.7.0"      # Cross-platform clipboard access.
+directories = "6.0.0"  # Platform-specific application directories and paths.
+native-theme = "0.8.2" # System theme, accent colors, icons, and appearance change detection.
+uniffi = "0.33.0"      # Rust bindings for Kotlin/Gradle Android integration.
 
 
 # =============================================================================
